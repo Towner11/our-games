@@ -6,7 +6,7 @@ main a{display:block;background:#fff;border-radius:28px;overflow:hidden;color:in
 main img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:8px}#st{align-self:center;margin:0;padding:8px 20px;border-radius:16px;background:#fff}#st.ok{background:#d5f5cf}
 </style></head><body><h1>Our Games</h1><main><a href="sky-roller/"><img src="sky-roller.jpg" alt=""><span data-save="skyrollername">Colour Roll Parade</span></a><a href="willow-stable/"><img src="willow-stable.jpg" alt=""><span>Willow Stable</span></a></main><p id="st" role="status">Saving games… stay on Wi-Fi</p><script>
 document.querySelectorAll('[data-save]').forEach(e=>{try{const n=JSON.parse(localStorage.getItem(e.dataset.save));if(typeof n==='string'&&n.trim())e.textContent=n.trim().slice(0,24)}catch{}});
-(async()=>{const st=document.getElementById('st'),need=["./","icon-180.png","icon-512.png","manifest.json","sky-roller.jpg","sky-roller/","willow-stable.jpg","willow-stable/"];
+(async()=>{const st=document.getElementById('st'),need=["./","icon-180.png","icon-512.png","manifest.json","sky-roller.jpg","sky-roller/","sky-roller/voice.js","willow-stable.jpg","willow-stable/"];
 try{await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(e=>{if(!navigator.serviceWorker.controller)throw e});await navigator.serviceWorker.ready;try{await navigator.storage.persist()}catch{}
 const got=await Promise.all(need.map(u=>caches.match(new URL(u,location.href).href)));if(!got.every(Boolean))throw 0;st.textContent='Ready for the plane ✓';st.className='ok'}catch{st.textContent='Not saved yet. Connect to Wi-Fi and open again'}})()
 </script></body></html>
