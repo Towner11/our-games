@@ -93,7 +93,7 @@ if(!S.v){S.own=S.own.map(i=>i>8?i+1:i);if(S.ball>8)S.ball++;S.v=1}
 const save=()=>store.set('skyroller',S);
 
 /* ---------- math: S.math is 0 off, 1 counting, 2 add to 10, 3 add and take away to 20, 4 times 2/5/10, 5 times 3/4 ---------- */
-const MAXM=5,PACE=[0,7,8,8,7,7],ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const MAXM=5,PACE=[0,8,9,9,8,8],ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function question(k){let a,b,n,q,v,dots=0,step=1;
  if(k<=1){n=ri(2,10);if(Math.random()<.6){dots=n;q='';v='How many dots?'}else{q=''+n;v='Find number '+n}}
  else if(k===2){n=ri(3,10);a=ri(1,n-1);b=n-a;q=a+' + '+b;v='What is '+a+' plus '+b+'?'}
@@ -103,7 +103,7 @@ function question(k){let a,b,n,q,v,dots=0,step=1;
  const near=[n-step,n+step,n+2*step,n-2*step].filter(x=>x>0),c=[n];
  while(c.length<(k<=1?2:3))c.push(near.splice(ri(0,Math.min(1,near.length-1)),1)[0]);
  for(let i=c.length-1;i>0;i--){const j=ri(0,i);[c[i],c[j]]=[c[j],c[i]]}
- return{n,q,v,dots,c,yes:dots?''+n:q===''+n?q:q+' = '+n,sayYes:dots||q===''+n?'Yes! '+n+'!':'Yes! '+v.slice(8,-1)+' is '+n+'!'}}
+ return{n,q,v:v.replace(/^What is (.*)\?$/,'$1!'),dots,c,yes:dots?''+n:q===''+n?q:q+' = '+n,sayYes:['Yes! ','Woohoo! ','Zoom! '][ri(0,2)]+n+'!'}}
 /* five first-try answers in a row moves up; three misses in a row moves down */
 const SKILL=['','Counting to 10','Adding to 10','Adding and taking away to 20','Times 2, 5 and 10','Times 3 and 4'];
 function learned(ok){const st=S.stat[S.math]??=[0,0];st[0]++;if(ok)st[1]++;S.run=ok?Math.max(0,S.run)+1:Math.min(0,S.run)-1;const k=S.math;if(S.run>=5&&k<MAXM)S.math++;if(S.run<=-3&&k>1)S.math--;if(S.math!==k)S.run=0;save();return S.math!==k}
@@ -168,7 +168,7 @@ function make(level){
   boost(){add(6);boosts.push(T.length);const y0=y;add(12);add(9,(p,t)=>p.y=y0+2.8*t);y=y0;for(let i=0;i<4;i++)coins.push({s:T.length+1+i*3,o:0,h:3.8-i*.5});add(11,()=>{},true);add(26,p=>p.w=10)}};
  const pool=['curve','slope','blocks'];if(level>1)pool.push('humps','jump');if(level>2)pool.push('wave','slider');if(level>3)pool.push('narrow','boost');if(level>4)pool.push('spin');
  add(16);line(3);add(12);
- const N=Math.min(5+level,14),G=!S.math?[]:N<11?[1,N>>1]:[1,N>>1,N-3];let last='';
+ const N=Math.min(5+level,14),G=!S.math?[]:N<12?[N>>1]:[2,N-3];let last='';
  const gatePiece=()=>{add(6,(p,t)=>p.w=8+3*smooth(t));add(52,p=>p.w=11);gates.push({s:T.length,x,y});add(4,p=>p.w=11);line(5);add(16,p=>p.w=11);add(6,(p,t)=>p.w=11-3*smooth(t));checks.push(T.length+2);add(8)};
  for(let i=0;i<N;i++){let k=i===0&&level>1&&level<6?['','','jump','slider','boost','spin'][level]:'';while(!k||k===last&&i)k=pool[Math.floor(r()*pool.length)];pc[k]();last=k;if(i<N-1){checks.push(T.length+2);add(8);if(G.includes(i))gatePiece()}}
  add(10);finish=T.length;add(26,(p,t)=>p.w=8+4*Math.min(1,t*3));
@@ -226,7 +226,7 @@ function gateStep(os,dt){
  if(g&&g!==cur){cur=g;$('tip').hidden=true;clue(g);say((S.met?'':'Roll through the right door. ')+g.v);if(!S.met){S.met=1;save()}}
  if(!g){if(cur&&!cur.done){cur=null;clue(null)}return}
  const n=g.c.length,i=Math.max(0,Math.min(n-1,Math.floor((B.x-g.x+5.5)/(11/n))));
- if(g.c[i]===g.n&&B.s>=g.s-2.5){g.done=true;[659,880,1175].forEach((f,i)=>tone(f,.18,'triangle',.18,f,i*.08));clue(g,true);say(g.sayYes);setTimeout(()=>{if(cur===g){cur=null;clue(null)}},1700);
+ if(g.c[i]===g.n&&B.s>=g.s-2.5){g.done=true;[659,880,1175].forEach((f,i)=>tone(f,.18,'triangle',.18,f,i*.08));const win5=g.miss?2:5;got+=win5;$('got').textContent=got;g.yes+='   +'+win5;B.zip=1;B.v=24;tone(300,.4,'sawtooth',.07,1200);clue(g,true);say(g.sayYes);setTimeout(()=>{if(cur===g){cur=null;clue(null)}},1700);
   const moved=learned(!g.miss);if(moved)for(const o of gates)if(!o.done&&o.s>g.s)doors(o)}
  else if(B.s>=g.s-1.2){B.s=g.s-1.25;B.v=-18;B.zip=0;B.want=0;wob=1;g.miss++;g.hit=i;g.shake=.6;if(!g.bad.has(i)){g.bad.add(i);paintDoor(g.d[i],g.c[i],true)}tone(180,.35,'sine',.28,420);say('Boing! Try another door. '+g.v)}}
 function at(s){const i=Math.max(0,Math.min(trk.length-2,Math.floor(s))),f=Math.max(0,Math.min(1,s-i)),a=trk[i],b=trk[i+1];return{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,w:a.w+(b.w-a.w)*f,gap:a.gap||b.gap||s>trk.length-1,slope:b.y-a.y}}
@@ -243,7 +243,7 @@ $('play').onclick=()=>{if(S.own.includes(view)){tone(520,.2,'triangle',.2,900);s
 $('bump').onclick=()=>{S.bumpers=!S.bumpers;save();home()};$('restart').onclick=()=>{S.level=1;save();home()};
 $('quit').onclick=home;$('go').onclick=()=>start(L+1);$('again').onclick=()=>start(L);
 function win(){mode='win';const tot=coins.length,n=got>=tot*.85?3:got>=tot*.5?2:1;S.coins+=got;S.level=L+1;save();[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.2,f,i*.11));
- clue(null);say('Level '+L+' done! You got '+got+' coins.');$('wt').textContent='Level '+L+' done!';$('wc').textContent='You got '+got+' of '+tot+' coins.';$('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24"><path fill="${i<n?'#ffc928':'#dbe6ef'}" stroke="${i<n?'#e09a00':'#c3d3e0'}" d="M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/></svg>`).join('');
+ clue(null);say('Level '+L+' done! You got '+got+' coins.');$('wt').textContent='Level '+L+' done!';$('wc').textContent='You got '+got+' coins!';$('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24"><path fill="${i<n?'#ffc928':'#dbe6ef'}" stroke="${i<n?'#e09a00':'#c3d3e0'}" d="M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/></svg>`).join('');
  const cs=['#ff5a5f','#ffc928','#2aa9e0','#3cc46b','#fff'];const g=new THREE.PlaneGeometry(.45,.3);for(let i=0;i<110;i++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:cs[i%5],side:THREE.DoubleSide}));m.position.set(B.x+(Math.random()-.5)*6,B.y+2,-B.s-6);world.add(m);conf.push({m,v:[(Math.random()-.5)*12,9+Math.random()*9,(Math.random()-.5)*8]})}
  setTimeout(()=>{if(mode==='win')$('win').hidden=false},1100)}
 let px=null,py=0;const c=$('c');
