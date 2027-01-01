@@ -43,7 +43,7 @@ button[aria-pressed=true]{background:#ffc928;color:#17325c;box-shadow:0 5px 0 #d
 <div class="mid"><button id="prev" class="quiet" aria-label="Last ball">◀</button><button id="next" class="quiet" aria-label="Next ball">▶</button></div>
 <div class="low"><div id="bname"></div><button id="play">Play</button><div class="row"><button id="bump" aria-pressed="false">Bumpers off</button><button id="restart" class="quiet">Start at level 1</button></div></div></div>
 <div id="hud" class="ui" hidden><div class="bar"><button id="quit" class="quiet">Home</button><div id="prog"><i></i></div><div class="pill" id="hearts" role="img"></div><div class="pill"><span class="coin"></span><span id="got">0</span></div></div><button id="clue" aria-label="Hear it again" hidden><span id="q"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 9.500v5h4l5 4v-13l-5 4z" fill="currentColor"/><path d="M15.500 9a4.500 4.500 0 010 6M18.300 6.200a8.500 8.500 0 010 11.600"/></svg></button><div id="pow" hidden></div><div id="tip">Slide your finger to steer</div></div>
-<div id="win" class="sheet" hidden><div class="card"><h2 id="wt"></h2><div id="stars"></div><p id="wc"></p><p id="hs"></p><button id="go">Next level</button> <button id="again" class="quiet">Play again</button></div></div>
+<div id="win" class="sheet" hidden><div class="card"><h2 id="wt"></h2><div id="stars"></div><p id="wc"></p><p id="hs"></p><button id="go">Next level</button> <button id="again" class="quiet">Play again</button> <button id="wh" class="quiet">Home</button></div></div>
 <div id="bye" class="sheet" hidden><div class="card"><h2>All done for today</h2><p>Great playing! Come back tomorrow.</p><button class="grown quiet">Grown-ups</button></div></div>
 <div id="adult" class="sheet" hidden><div class="card">
 <div id="ask"><h2>Grown-ups only</h2><form id="askform"><label for="ans" id="sum"></label><input id="ans" inputmode="numeric" autocomplete="off"><p id="wrong" role="status"></p><button>Open</button> <button type="button" id="closeAdult2" class="quiet">Cancel</button></form></div>
@@ -82,7 +82,7 @@ function marks(){document.querySelectorAll('#opts [data-m]').forEach(b=>b.setAtt
   if(S.lock)add('div','Staying where you set it');else if(S.place)add('div','Still finding the right level')}
  let any=0;for(let k=1;k<=MAXM;k++){const st=S.stat[k];if(st?.[0]){if(!any)add('b','So far');any=1;add('div',SKILL[k],st[1]+' of '+st[0])}}}
 document.querySelectorAll('#opts [data-m]').forEach(b=>b.onclick=()=>{T.lim=+b.dataset.m;T.used=0;store.set('playtime',T);marks();checkTime()});
-document.querySelectorAll('#opts [data-k]').forEach(b=>b.onclick=()=>{S.math=+b.dataset.k;S.sub=0;S.run=0;S.hist=[];S.ease=0;S.place=true;save();marks();if(mode==='home')home()});
+document.querySelectorAll('#opts [data-k]').forEach(b=>b.onclick=()=>{S.math=+b.dataset.k;S.sub=0;S.run=0;S.hist=[];S.ease=0;S.place=true;delete S.moved;save();marks();if(mode==='home')home()});
 document.querySelectorAll('#opts [data-l]').forEach(b=>b.onclick=()=>{S.lives=!!+b.dataset.l;save();marks();showHearts()});
 document.querySelectorAll('#opts [data-x]').forEach(b=>b.onclick=()=>{S.lock=!!+b.dataset.x;save();marks()});
 $('closeAdult').onclick=$('closeAdult2').onclick=()=>$('adult').hidden=true;
@@ -302,7 +302,7 @@ function showBall(i){view=(i+BALLS.length)%BALLS.length;const b=BALLS[view],own=
 $('prev').onclick=()=>{tone(420);showBall(view-1)};$('next').onclick=()=>{tone(500);showBall(view+1)};
 $('play').onclick=()=>{if(S.own.includes(view)){tone(520,.2,'triangle',.2,900);start(S.level)}else if(S.coins>=BALLS[view][1]){S.coins-=BALLS[view][1];S.own.push(view);[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.2,f,i*.1));showBall(view)}else tone(200,.2,'square',.06,150)};
 $('bump').onclick=()=>{S.bumpers=!S.bumpers;save();home()};$('restart').onclick=()=>{S.level=1;save();home()};
-$('quit').onclick=home;$('go').onclick=()=>start(L+1);$('again').onclick=()=>start(L);
+$('quit').onclick=$('wh').onclick=home;$('go').onclick=()=>start(L+1);$('again').onclick=()=>start(L);
 function win(){mode='win';const tot=coins.length,n=got>=tot*.85?3:got>=tot*.5?2:1;S.coins+=got;S.level=L+1;save();[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.2,f,i*.11));
  clue(null);say('Level '+L+' done!'+(got>150?'':' You got '+got+' coins.'));$('wt').textContent='Level '+L+' done!';$('wc').textContent='You got '+got+' coins!';$('hs').textContent=hstar?hstar.hit?'You found the horse star!':'The horse star is still hiding.':'';$('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24"><path fill="${i<n?'#ffc928':'#dbe6ef'}" stroke="${i<n?'#e09a00':'#c3d3e0'}" d="M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/></svg>`).join('');
  const cs=['#ff5a5f','#ffc928','#2aa9e0','#3cc46b','#fff'];const g=new THREE.PlaneGeometry(.45,.3);for(let i=0;i<110;i++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:cs[i%5],side:THREE.DoubleSide}));m.position.set(B.x+(Math.random()-.5)*6,B.y+2,-B.s-6);world.add(m);conf.push({m,v:[(Math.random()-.5)*12,9+Math.random()*9,(Math.random()-.5)*8]})}
