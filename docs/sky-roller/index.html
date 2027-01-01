@@ -217,7 +217,7 @@ function build(level){
  const i0=pos.length;
  for(const lp of loops){const n=48,P=i=>{const a=i/n*Math.PI*2;return[lp.x+(i/n-.5)*4.4,lp.y+LR*(1-Math.cos(a))+.05,-lp.s-LR*Math.sin(a)]};
   for(let i=0;i<n;i++){const[x0,y0,z0]=P(i),[x1,y1,z1]=P(i+1);quad([x0-1.9,y0,z0],[x0+1.9,y0,z0],[x1+1.9,y1,z1],[x1-1.9,y1,z1],RBC[(i>>1)%6])}}
- const rp=pos.splice(i0),rc=col.splice(i0);if(rp.length){const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(rp,3));rg.setAttribute('color',new THREE.Float32BufferAttribute(rc,3));world.add(new THREE.Mesh(rg,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})))}
+ const rp=pos.splice(i0),rc=col.splice(i0);if(rp.length){const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(rp,3));rg.setAttribute('color',new THREE.Float32BufferAttribute(rc,3));const rm=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:.62,depthWrite:false}));rm.renderOrder=2;world.add(rm)}
  for(const lp of loops){
   for(let k=0;k<3;k++){const z=-lp.s+3+k*2.5,x=lp.x-2.2;quad([x-1.2,lp.y+.06,z],[x,lp.y+.06,z-1.2],[x,lp.y+.06,z-.5],[x-1.2,lp.y+.06,z+.7],C[2]);quad([x,lp.y+.06,z-1.2],[x+1.2,lp.y+.06,z],[x+1.2,lp.y+.06,z+.7],[x,lp.y+.06,z-.5],C[2])}}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.computeVertexNormals();
@@ -306,11 +306,11 @@ function win(){mode='win';const tot=coins.length,n=got>=tot*.85?3:got>=tot*.5?2:
  setTimeout(()=>{if(mode==='win')$('win').hidden=false},1100)}
 let px=null,py=0;const c=$('c');
 c.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY;try{c.setPointerCapture(e.pointerId)}catch{}});
-c.addEventListener('pointermove',e=>{if(px===null||mode!=='play')return;B.want+=(e.clientX-px)*(19/Math.min(innerWidth,900));px=e.clientX;B.zip=Math.max(0,Math.min(1,B.zip+(py-e.clientY)/(innerHeight*.22)));py=e.clientY});
+c.addEventListener('pointermove',e=>{if(px===null||mode!=='play')return;if(B.loop)B.loop.push=Math.min(1,B.loop.push+(Math.abs(e.clientX-px)+Math.abs(e.clientY-py))/(Math.min(innerWidth,innerHeight)*.45));B.want+=(e.clientX-px)*(19/Math.min(innerWidth,900));px=e.clientX;B.zip=Math.max(0,Math.min(1,B.zip+(py-e.clientY)/(innerHeight*.22)));py=e.clientY});
 for(const k of['pointerup','pointercancel'])c.addEventListener(k,()=>px=null);
 const keys={};addEventListener('keydown',e=>keys[e.key]=1);addEventListener('keyup',e=>keys[e.key]=0);
 const camP=new THREE.Vector3(),camL=new THREE.Vector3();
-function camGoal(){const wide=cam.aspect>1;if(mode==='home')return[[B.x+1.2,B.y+2.300,-B.s+(wide?7:8.5)],[B.x,B.y-(wide?1.1:.6),-B.s-4]];const y=Math.max(B.y,refY-2),A=[B.x*.75+at(B.s+4).x*.25,y+5.6,-B.s+9.5],Q=[B.x*.5+at(B.s+12).x*.5,y-.2,-B.s-9];if(lz>.01&&lastLp){const l=lastLp,la=[l.x-11,l.y+5,-l.s+11],lb=[l.x,l.y+LR*.85,-l.s-1.5];for(let i=0;i<3;i++){A[i]+=(la[i]-A[i])*lz;Q[i]+=(lb[i]-Q[i])*lz}}return[A,Q]}
+function camGoal(){const wide=cam.aspect>1;if(mode==='home')return[[B.x+1.2,B.y+2.300,-B.s+(wide?7:8.5)],[B.x,B.y-(wide?1.1:.6),-B.s-4]];const y=Math.max(B.y,refY-2),A=[B.x*.75+at(B.s+4).x*.25,y+5.6,-B.s+9.5],Q=[B.x*.5+at(B.s+12).x*.5,y-.2,-B.s-9];if(lz>.01&&lastLp){const l=lastLp,la=[l.x-2.6,l.y+6.2,-l.s+14.5],lb=[l.x,l.y+LR*.8,-l.s-2];for(let i=0;i<3;i++){A[i]+=(la[i]-A[i])*lz;Q[i]+=(lb[i]-Q[i])*lz}}return[A,Q]}
 function snapCam(){const[a,b]=camGoal();camP.set(...a);camL.set(...b)}
 const ax=new THREE.Vector3(),qt=new THREE.Quaternion();
 function step(dt){clock+=dt;
@@ -318,9 +318,9 @@ function step(dt){clock+=dt;
  if(mode!=='play'&&mode!=='win')return;
  wob=Math.max(0,wob-dt*1.1);sq=Math.max(0,sq-dt*5);
  if(pw){pw.left-=dt;if(pw.t==='rainbow'&&!(cur&&!cur.done))B.zip=1;if(pw.left<=0)power()}
- if(B.loop){const lo=B.loop,lp=lo.lp;lo.t+=dt/1.15;const a=Math.min(1,lo.t)*Math.PI*2;B.s=lp.s;B.want=0;B.x=lp.x+(Math.min(1,lo.t)-.5)*4.4;B.y=lp.y+.95;B.oy=(LR-.95)*(1-Math.cos(a));B.oz=(LR-.95)*Math.sin(a);
-  qt.setFromAxisAngle(ax.set(-1,0,0),dt*24/.95);ball.quaternion.premultiply(qt);
-  if(lo.t>=1){B.loop=null;B.oy=B.oz=0;B.vy=0;B.air=false;B.v=24;B.zip=1;B.s=lp.s+.02}return}
+ if(B.loop){const lo=B.loop,lp=lo.lp;lo.push=Math.max(0,lo.push-dt*.6);lo.best=Math.max(lo.best,lo.push);lo.t+=dt/.78*(1+1.3*lo.push);const a=Math.min(1,lo.t)*Math.PI*2;B.s=lp.s;B.want=0;B.x=lp.x+(Math.min(1,lo.t)-.5)*4.4;B.y=lp.y+.95;B.oy=(LR-.95)*(1-Math.cos(a));B.oz=(LR-.95)*Math.sin(a);
+  qt.setFromAxisAngle(ax.set(-1,0,0),dt*30*(1+lo.push)/.95);ball.quaternion.premultiply(qt);
+  if(lo.t>=1){B.loop=null;B.oy=B.oz=0;B.vy=0;B.air=false;B.v=24+8*lo.best;B.zip=1;B.s=lp.s+.02;if(lo.best>.4){sparkle({x:B.x,y:B.y+1,s:B.s});tone(500,.35,'sawtooth',.07,1800)}}return}
  B.zip+=((keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0))*dt*2;B.zip=Math.max(0,Math.min(1,B.zip-dt*.22));
  const ask=mode==='play'&&cur&&!cur.done,fastV=(15.5+Math.min(4,L*.25))*(1+.45*B.zip),slowV=ask?cur.wait>0||cur.think>0?0:cur.tries?5:PACE[S.math]||7:0,top=mode==='win'?0:ask?slowV+(fastV-slowV)*Math.min(1,B.zip*2.5):fastV,ox=B.x,os=B.s;
  if(!B.air||mode==='play')B.v+=(top-B.v)*Math.min(1,dt*(B.v>top?ask?2:.7:B.zip>0?2.6:B.v<6?3:1.6));
@@ -340,7 +340,7 @@ function step(dt){clock+=dt;
    else{const dx=B.x-o.cx-o.o,qx=o.hw+.95-Math.abs(dx),qs=.75+.95-Math.abs(ds);if(qx>0&&qs>0){if(qx<qs*.8||qx<.45){B.x+=Math.sign(dx)*qx;B.want=0;B.kx=Math.sign(dx)*3}else if(ds<0){B.s=o.s-1.7;B.v=-8;B.zip=0;B.kx=Math.sign(dx||1)*4;tone(200,.18,'triangle',.25,90)}}}}
   gateStep(os,dt);
   for(const q of boosts)if(!B.air&&os<=q+2&&B.s>q+2){B.v=27;tone(300,.4,'sawtooth',.08,1200)}
-  for(const lp of loops)if(!B.air&&os<lp.s&&B.s>=lp.s&&B.v>0){B.loop={lp,t:0};lastLp=lp;tone(220,1.1,'sawtooth',.06,1500);break}
+  for(const lp of loops)if(!B.air&&os<lp.s&&B.s>=lp.s&&B.v>0){B.loop={lp,t:0,push:0,best:0};lastLp=lp;tone(220,1.1,'sawtooth',.06,1500);break}
   for(const q of pows)if(!q.hit&&Math.abs(q.s-B.s)<1.9&&Math.abs(q.x-B.x)<2.2&&Math.abs(q.y-B.y)<3){q.hit=true;q.m.visible=false;power(q.t);[523,784,1047,1568].forEach((f,i)=>tone(f,.16,'square',.07,f,i*.07))}
   if(hstar&&!hstar.hit&&Math.abs(hstar.s-B.s)<2&&Math.abs(hstar.x-B.x)<2.3&&Math.abs(hstar.y-B.y)<3.5){hstar.hit=true;hstar.m.visible=false;got+=20;$('got').textContent=got;[784,988,1175,1568,1976].forEach((f,i)=>tone(f,.24,'triangle',.16,f,i*.09));sparkle(hstar);$('tip').textContent='Horse star! +20';$('tip').hidden=false;setTimeout(()=>$('tip').hidden=true,2000)}
   if(pw?.t==='magnet')for(const q of coins)if(!q.hit&&q.s>B.s-2&&q.s-B.s<10&&Math.abs(q.x-B.x)<8){const e=Math.min(1,dt*9);q.x+=(B.x-q.x)*e;q.s+=(B.s+.5-q.s)*e;q.y+=(B.y-q.y)*e;q.m.position.set(q.x,q.y,-q.s)}
@@ -361,7 +361,7 @@ function frame(n){requestAnimationFrame(frame);let dt=Math.min(.05,(n-last)/1000
  if(hstar?.m){hstar.m.rotation.y=Math.sin(clock*2)*.7;hstar.m.position.y=hstar.y+Math.sin(clock*2.5)*.2;hstar.mat.color.setHSL(.77+.17*Math.sin(clock*1.3),.85,.58)}
  sparks=sparks.filter(q=>{q.life-=dt;q.v[1]-=14*dt;q.m.position.x+=q.v[0]*dt;q.m.position.y+=q.v[1]*dt;q.m.position.z+=q.v[2]*dt;q.m.rotation.z+=dt*6;q.m.rotation.y+=dt*4;if(q.life<=0){world.remove(q.m);q.m.material.dispose();return false}return true});
  for(const q of pows){q.m.rotation.y+=dt*2.2;q.m.position.y=q.y+Math.sin(clock*3)*.25}ball.position.set(B.x,B.y-sq*.28+(gsc-1)*.95+B.oy,-B.s-B.oz);
- lz+=((B.loop?1:0)-lz)*Math.min(1,dt*7);if(mode!=='play')lz=0;
+ lz+=((B.loop?1:0)-lz)*Math.min(1,dt*9);if(mode!=='play')lz=0;
  const[a,b]=camGoal(),e=1-Math.exp(-dt*9);camP.x+=(a[0]-camP.x)*e*.7;camP.y+=(a[1]-camP.y)*e*.8;camP.z=a[2]+(camP.z-a[2])*.0;camL.x+=(b[0]-camL.x)*e;camL.y+=(b[1]-camL.y)*e*.8;camL.z=b[2];
  cam.position.copy(camP);cam.lookAt(camL);sun.position.set(B.x+9,B.y+30,-B.s+8);sun.target.position.set(B.x,B.y,-B.s-8);sea.position.x=B.x;sea.position.z=-B.s;
  R.render(scene,cam)}
