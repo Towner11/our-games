@@ -1,0 +1,9 @@
+# Our Games
+
+Free games for kids. No ads, no purchases, no accounts, no tracking.
+
+Open the games page once on Wi-Fi, add it to the iPad Home Screen, and they work offline.
+
+- `docs/` is the finished website.
+- `games/` holds each game, and `node build.mjs` packs them into `docs/`.
+- Notices for the open-licensed parts are in `docs/licenses.txt`.
