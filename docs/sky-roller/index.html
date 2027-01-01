@@ -32,7 +32,7 @@ button[aria-pressed=true]{background:#ffc928;color:#17325c;box-shadow:0 5px 0 #d
 #clue.yes{background:#3cc46b;color:#fff;box-shadow:0 6px 0 #27934c}
 #clue svg{width:38px;height:38px;flex:none}#dots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#dots i{width:34px;height:34px;border-radius:50%;background:#ff5a5f}
 .sheet{position:fixed;inset:0;display:grid;place-items:center;background:#4a1f6b99;padding:16px;z-index:5}
-.card{background:#fff;border-radius:28px;padding:26px;max-width:440px;width:100%;text-align:center}.card p{margin:8px 0 14px}.card{max-height:100%;overflow:auto}#adult .card{max-width:520px}#opts h2+p{margin-top:4px}#opts .row+h2{margin-top:20px}
+.card{background:#fff;border-radius:28px;padding:26px;max-width:440px;width:100%;text-align:center}.card p{margin:8px 0 14px}.card{max-height:100%;overflow:auto}#adult .card{max-width:520px}#opts h2+p{margin-top:4px}#opts .row+h2{margin-top:20px}#how{text-align:left;background:#f3ecff;border-radius:16px;padding:10px 16px;font-size:16px}#how b{display:block;font-size:18px}#how div{display:flex;justify-content:space-between;gap:12px}
 #sum{display:block;font-size:30px;margin:10px}#ans{font:inherit;font-size:24px;width:130px;text-align:center;padding:8px;border:3px solid #b9cfe2;border-radius:14px;user-select:text;-webkit-user-select:text}
 #stars svg{width:72px;height:72px}
 #win{background:none;align-items:end;padding-bottom:7vh}
@@ -48,7 +48,7 @@ button[aria-pressed=true]{background:#ffc928;color:#17325c;box-shadow:0 5px 0 #d
 <div id="adult" class="sheet" hidden><div class="card">
 <div id="ask"><h2>Grown-ups only</h2><form id="askform"><label for="ans" id="sum"></label><input id="ans" inputmode="numeric" autocomplete="off"><p id="wrong" role="status"></p><button>Open</button> <button type="button" id="closeAdult2" class="quiet">Cancel</button></form></div>
 <div id="opts" hidden><h2>Play time each day</h2><p id="left"></p><div class="row"><button data-m="0">No limit</button><button data-m="10">10 min</button><button data-m="20">20 min</button><button data-m="30">30 min</button><button data-m="45">45 min</button></div><p>Picking a time starts today's count again.</p>
-<h2>Math on this iPad</h2><p>Pick a starting point. It gets harder or easier as they play.</p><div class="row"><button data-k="0">No math</button><button data-k="1">Counting</button><button data-k="2">Add to 10</button><button data-k="3">Add and take away to 20</button><button data-k="4">Times 2, 5, 10</button><button data-k="5">Times 3, 4</button></div>
+<h2>Math</h2><p>Pick a grade to start from. It moves up after 5 right in a row, and down after 3 misses in a row.</p><div class="row"><button data-k="0">No math</button><button data-k="1">Kindergarten</button><button data-k="2">Grade 1</button><button data-k="3">Grade 2</button><button data-k="4">Grade 3</button><button data-k="5">Grade 4</button></div><div id="how"></div>
 <h2>Game name</h2><div class="row"><button data-n="Colour Roll">Colour Roll</button><button data-n="Colour Roll Parade">Colour Roll Parade</button></div><button id="closeAdult">Done</button></div>
 </div></div>
 
@@ -72,7 +72,9 @@ setInterval(()=>{if(document.hidden||timeUp&&T.day===dayKey())return;T.used++;if
 function openGate(){const a=12+Math.floor(Math.random()*7),b=6+Math.floor(Math.random()*4);gate=a*b;$('sum').textContent=a+' × '+b+' = ?';$('ans').value='';$('ask').hidden=false;$('opts').hidden=true;$('wrong').textContent='';$('adult').hidden=false}
 document.querySelectorAll('.grown').forEach(b=>b.onclick=openGate);
 $('askform').onsubmit=e=>{e.preventDefault();if(+$('ans').value===gate){$('ask').hidden=true;$('opts').hidden=false;marks()}else $('wrong').textContent='Not quite. Try again.'};
-function marks(){document.querySelectorAll('#opts [data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===T.lim));document.querySelectorAll('#opts [data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===S.math));document.querySelectorAll('#opts [data-n]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===gname))}
+function marks(){document.querySelectorAll('#opts [data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===T.lim));document.querySelectorAll('#opts [data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===S.math));document.querySelectorAll('#opts [data-n]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===gname));
+ const how=$('how');how.textContent='';const add=(t,e,r)=>{const d=document.createElement(t);d.textContent=e;if(r){const s=document.createElement('span');s.textContent=r;d.append(s)}how.append(d)};
+ add('b',S.math?'Now on: '+SKILL[S.math]:'Math is off');let any=0;for(let k=1;k<=MAXM;k++){const st=S.stat[k];if(st?.[0]){any=1;add('div',SKILL[k],st[1]+' of '+st[0]+' right first try')}}if(!any)add('div','No number doors answered yet')}
 document.querySelectorAll('#opts [data-m]').forEach(b=>b.onclick=()=>{T.lim=+b.dataset.m;T.used=0;store.set('playtime',T);marks();checkTime()});
 document.querySelectorAll('#opts [data-k]').forEach(b=>b.onclick=()=>{S.math=+b.dataset.k;S.run=0;save();marks();if(mode==='home')home()});
 $('closeAdult').onclick=$('closeAdult2').onclick=()=>$('adult').hidden=true;
@@ -92,7 +94,7 @@ function hush(){try{synth?.cancel()}catch{}}
 function say(t){if(muted||!synth)return;try{hush();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=.92;u.pitch=1.1;synth.speak(u)}catch{}}
 
 /* ---------- saved things ---------- */
-const S=Object.assign({coins:0,level:1,own:[0],ball:0,bumpers:false,math:1,run:0},store.get('skyroller',{}));
+const S=Object.assign({coins:0,level:1,own:[0],ball:0,bumpers:false,math:1,run:0,stat:{}},store.get('skyroller',{}));
 if(!S.v){S.own=S.own.map(i=>i>8?i+1:i);if(S.ball>8)S.ball++;S.v=1}
 const save=()=>store.set('skyroller',S);
 
@@ -109,7 +111,8 @@ function question(k){let a,b,n,q,v,dots=0,step=1;
  for(let i=c.length-1;i>0;i--){const j=ri(0,i);[c[i],c[j]]=[c[j],c[i]]}
  return{n,q,v,dots,c,yes:dots?''+n:q===''+n?q:q+' = '+n,sayYes:dots||q===''+n?'Yes! '+n+'!':'Yes! '+v.slice(8,-1)+' is '+n+'!'}}
 /* five first-try answers in a row moves up; three misses in a row moves down */
-function learned(ok){S.run=ok?Math.max(0,S.run)+1:Math.min(0,S.run)-1;const k=S.math;if(S.run>=5&&k<MAXM)S.math++;if(S.run<=-3&&k>1)S.math--;if(S.math!==k)S.run=0;save();return S.math!==k}
+const SKILL=['','Counting to 10','Adding to 10','Adding and taking away to 20','Times 2, 5 and 10','Times 3 and 4'];
+function learned(ok){const st=S.stat[S.math]??=[0,0];st[0]++;if(ok)st[1]++;S.run=ok?Math.max(0,S.run)+1:Math.min(0,S.run)-1;const k=S.math;if(S.run>=5&&k<MAXM)S.math++;if(S.run<=-3&&k>1)S.math--;if(S.math!==k)S.run=0;save();return S.math!==k}
 
 /* ---------- balls: name, price, painter on a 256x128 map ---------- */
 const P=(c,f)=>{c.fillStyle=f;c.fillRect(0,0,256,128)};
