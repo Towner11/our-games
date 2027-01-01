@@ -207,13 +207,13 @@ function mkRider(rider,stand){const y=1.5,lip=std('#c46a66',.5),dark=std('#1b101
 const rider=mkRider(at('body',new T.Group()),false),walker=new T.Group(),walk=mkRider(new T.Group(),true);S.add(walker);walker.add(walk);walk.position.y=-(1.5-.905);walker.visible=false;
 const floor=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({color:0x2a1f4a,opacity:.34}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
 /* ---------- horse, pony and foal: one model, reshaped; tack and movement follow along ---------- */
-const BU={horse:{k:1,leg:1,dep:1,len:1,wid:1,head:1,neck:1,tail:1,hair:1,puff:0,rider:1,eye:1},pony:{k:.86,leg:.8,dep:1.06,len:.93,wid:1.16,head:1.02,neck:.9,tail:1.05,hair:1.1,puff:.006,rider:.936,eye:1.08},foal:{k:.66,leg:1.12,dep:.76,len:.74,wid:.8,head:.88,neck:.86,tail:.42,hair:.42,puff:0,rider:.9,eye:1.25}};
+const BU={horse:{k:1,leg:1,dep:1,len:1,wid:1,head:1,neck:1,tail:1,hair:1,puff:0,rider:1,eye:1,ear:1},pony:{k:.86,leg:.8,dep:1.06,len:.93,wid:1.16,head:1.02,neck:.9,tail:1.05,hair:1.1,puff:.006,rider:.936,eye:1.08,ear:1.05},foal:{k:.66,leg:1.12,dep:.76,len:.74,wid:.8,head:.88,neck:.86,tail:.42,hair:.42,puff:0,rider:.9,eye:1.25,ear:1.15}};
 let bu=BU.horse;const LY=.98,sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},crest=x=>DATA.crest.reduce((a,c)=>a*x+c,0);
-function D(x,y,z,kind){const b=bu;if(kind==='tail'){const f=sm(-.82,-.95,x);y=1.49+(y-1.49)*(1+(b.tail-1)*sm(1.49,1.3,y));x=-.86+(x+.86)*(1+(Math.min(1,b.tail+.25)-1)*f);z*=b.tail<1?.8:b.tail}
+function D(x,y,z,kind){const b=bu;if(kind==='body'){const e=sm(.045,.07,Math.abs(z))*sm(1.97,2.03,y)*b.ear;if(e>0){y+=(y-1.99)*.95*e;x+=(x-1.0)*.35*e+(y-1.99)*.1*e;z*=1+.22*e}}if(kind==='tail'){const f=sm(-.82,-.95,x);y=1.49+(y-1.49)*(1+(b.tail-1)*sm(1.49,1.3,y));x=-.86+(x+.86)*(1+(Math.min(1,b.tail+.25)-1)*f);z*=b.tail<1?.8:b.tail}
  if(kind==='mane'&&x<.95){const c=crest(Math.max(.36,Math.min(.93,x)));y=c-(c-y)*b.hair;z*=b.hair<1?.6+.4*b.hair:1.04}
  const hw=sm(.84,.98,x)*sm(1.5,1.62,y);x=.9+(x-.9)*(1+(b.head-1)*hw);y=2+(y-2)*(1+(b.head-1)*hw);let w=b.wid;w=1+(w-1)*(1-.55*hw);const up=Math.max(0,y-LY),nk=sm(.35,.9,x)*Math.max(0,y-1.62);
  return[(x<.45?x:.45+(x-.45)*(1+(b.neck-1)*.6))*b.len+(x-x*b.len)*hw*0,Math.min(y,LY)*b.leg+up*b.dep+nk*(b.neck-b.dep),z*w]}
-const KIND={tail:'tail',mane:'mane',plaits:'mane'},eyes=[];
+const KIND={body:'body',tail:'tail',mane:'mane',plaits:'mane'},eyes=[];
 
 const SHP={};let built='';
 /* a foal grows part of the way towards the horse or pony it will become */
@@ -230,10 +230,18 @@ const reins=[-1,1].map(s=>{const m=new T.Mesh(new T.BufferGeometry(),rbm(std('#5
 const CB=new Int16Array(buf(DATA.clips)),CLIP={};for(const k in DATA.cm){const[d,f,o]=DATA.cm[k];CLIP[k]={d,f,o:o/2}}
 const GA={walk:{c:'Walk',s:1.25,v:1.05,b:0},trot:{c:'Trot',s:.68,v:2.5,b:.05},canter:{c:'Gallop',s:.62,v:4.4,b:.07}};
 let ph=0,time=0,amt=0,cur='walk',speed=0,dist=0;const mi=new T.Matrix4(),rel=o=>new T.Matrix4().multiplyMatrices(mi.copy(horse.matrixWorld).invert(),o.matrixWorld);const v3=new T.Vector3(),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},qa=new T.Quaternion(),qb=new T.Quaternion(),ZZ=new T.Vector3(0,0,1),turn=(k,a,w)=>{if(w>0)B[k].quaternion.slerp(qa.setFromAxisAngle(ZZ,a),w)},addz=(k,a)=>B[k].quaternion.premultiply(qa.setFromAxisAngle(ZZ,a));
-function clip(c,p,w){const{f,o}=CLIP[c],x=p*f,i=Math.floor(x)%f,j=(i+1)%f,t=x-Math.floor(x),n=bones.length;bones.forEach((b,k)=>{b.quaternion.identity();b.position.copy(b.userData.p);if(b.name.startsWith('tail'))return;const a=o+(i*n+k)*7,e=o+(j*n+k)*7,g=(q,z)=>CB[q+z]/8000;qa.set(g(a,3),g(a,4),g(a,5),g(a,6)).normalize();qb.set(g(e,3),g(e,4),g(e,5),g(e,6)).normalize();qa.slerp(qb,t);b.quaternion.slerp(qa,w);{const o=b.userData.o,p=b.userData.p;v3.set(mix(g(a,0),g(e,0),t)-o[0]+p.x,(mix(g(a,1),g(e,1),t)-o[1])*bu.leg+p.y,mix(g(a,2),g(e,2),t)-o[2]+p.z)}b.position.lerp(v3,w)})}
+function clip(c,p,w,keep,fh){const{f,o}=CLIP[c],x=p*f,i=Math.floor(x)%f,j=(i+1)%f,t=x-Math.floor(x),n=bones.length;bones.forEach((b,k)=>{if(!keep){b.quaternion.identity();b.position.copy(b.userData.p)}if(b.name.startsWith('tail'))return;const a=o+(i*n+k)*7,e=o+(j*n+k)*7,g=(q,z)=>CB[q+z]/8000;qa.set(g(a,3),g(a,4),g(a,5),g(a,6)).normalize();qb.set(g(e,3),g(e,4),g(e,5),g(e,6)).normalize();qa.slerp(qb,t);const ww=fh&&b.name.length===3?w*fh[b.name[0]==="F"?0:1]:w;b.quaternion.slerp(qa,ww);{const o=b.userData.o,p=b.userData.p;v3.set(mix(g(a,0),g(e,0),t)-o[0]+p.x,(mix(g(a,1),g(e,1),t)-o[1])*bu.leg+p.y,mix(g(a,2),g(e,2),t)-o[2]+p.z)}b.position.lerp(v3,ww)})}
 
 const tuck=(s,f,e=1)=>{turn('F'+s+0,.55*e,f);turn('F'+s+1,.75,f);turn('F'+s+2,-1.85*e,f);turn('F'+s+3,-.7,f)},fold=(s,f,e=1)=>{turn('H'+s+0,.05,f);turn('H'+s+1,-.95*e,f);turn('H'+s+2,.55,f);turn('H'+s+3,-.9,f)};
-function pose(o,RID,reinsOn){world.updateMatrixWorld(true);const tt=o.t||0,g=GA[o.gait]?o.gait:null,G=GA[g||'walk'],am=g?(o.w==null?1:o.w):0,p=(((o.p||0)%1)+1)%1,A=Math.PI*2;clip(G.c,p,am);
+/* stride length (horse units) and natural speed of each pace. A pace is played with shorter steps when the ground moves slower than that,
+   and the stride follows the distance travelled, so the hooves stay put on the ground. */
+const PACE={walk:{st:.95,vn:.78,lo:.7},trot:{st:1.88,vn:2.76,lo:.6},canter:{st:2,vn:3.9,lo:.6}},STT=new WeakMap(),frac=x=>((x%1)+1)%1;
+function stride(h,o){const g=GA[o.gait]?o.gait:null;if(o.d==null)return{g:g||'walk',g2:null,x:1,p:frac(o.p||0),w:g?(o.w==null?1:o.w):0};
+ const key=o.key||h,t=o.t||0;let s=STT.get(key);if(!s){s={d:o.d,p:0,g:g||'walk',g2:null,x:1,am:g?1:0,amp:.7,t};STT.set(key,s)}
+ const dt=Math.min(.1,Math.max(0,t-s.t));s.t=t;let dd=o.d-s.d;s.d=o.d;if(dd<0||dd>300)dd=0;if(g&&g!==s.g){s.g2=s.g;s.g=g;s.x=0}s.x=Math.min(1,s.x+dt*4);s.am+=((g?1:0)-s.am)*Math.min(1,dt*7);
+ const P=PACE[s.g],sz=bu.k*Math.min(1,bu.leg)*PPU,v=o.v!=null?o.v:dt>0?dd/dt:0,want=Math.min(1,Math.max(P.lo,v/sz/P.vn));s.amp+=(want-s.amp)*Math.min(1,dt*3);s.p=frac(s.p+dd/(P.st*s.amp*sz));s.ph=s.p;
+ return{g:s.g,g2:s.x<1?s.g2:null,x:s.x,p:s.p,w:s.am*s.amp}}
+function pose(o,RID,reinsOn,q){world.updateMatrixWorld(true);q=q||stride(null,{gait:o.gait,p:o.p,w:o.w});const tt=o.t||0,g=q.w>0?q.g:null,G=GA[q.g],am=q.w,p=q.p,A=Math.PI*2;if(q.g2){clip(GA[q.g2].c,p,am,false,PACE[q.g2].fh);clip(G.c,p,q.x*Math.max(am,.3),true,PACE[q.g].fh)}else clip(G.c,p,am,false,PACE[q.g].fh);
  const calm=1-am,c=Math.sin(A*p),c2=Math.sin(A*2*p);addz('neck0',(Math.sin(tt*.9)*.014-.02)*calm);addz('head',(Math.sin(tt*.7)*.03)*calm);for(const q of'LR')addz('F'+q+0,-.085*calm);B.head.quaternion.premultiply(qa.setFromAxisAngle(v3.set(0,1,0),Math.sin(tt*.45)*.1*calm));
  if(o.chew)addz('head',Math.sin(tt*14)*.035);if(o.happy){addz('neck0',.05+Math.sin(tt*9)*.03);addz('head',-.08)}
  const run=g==='canter'?1:g==='trot'?.55:.1;['tail0','tail1','tail2','tail3'].forEach((k,i)=>{const b=B[k];b.rotation.set(0,0,0);b.rotation.z=-run*[.55,.3,.12,.1][i]*am+(i?.07:0)*Math.sin(A*p-i*.8)*am+(o.happy&&i?Math.sin(tt*11-i)*.12:0);b.rotation.x=Math.sin(tt*1.6-i*.7)*(.03+.04*i)});
@@ -244,7 +252,7 @@ function pose(o,RID,reinsOn){world.updateMatrixWorld(true);const tt=o.t||0,g=GA[
  if(o.rear)for(const s of'LR')tuck(s,Math.min(1,o.rear),s==='L'?1:.9);
  if(o.lift){const i=o.lift[0],f=Math.min(1,o.lift[1])*.8,s=i>1?'R':'L';if(i%2)fold(s,f);else tuck(s,f)}
  /* put the lowest hoof on the ground */
- tilt.position.set(0,0,0);horse.position.set(0,0,0);horse.updateMatrixWorld(true);let lo=9;for(const k of['FL','FR','HL','HR'])for(const dx of[-.02,.09]){v3.set(dx,-rest[k+3][1],0).applyMatrix4(B[k+3].matrixWorld);lo=Math.min(lo,v3.y/bu.k)}
+ tilt.position.set(0,0,0);horse.position.set(0,0,0);horse.updateMatrixWorld(true);let lo=9;for(const k of['FL','FR','HL','HR']){for(const dx of[-.02,.09]){v3.set(dx,-rest[k+3][1],0).applyMatrix4(B[k+3].matrixWorld);lo=Math.min(lo,v3.y/bu.k)}v3.setFromMatrixPosition(B[k+3].matrixWorld);lo=Math.min(lo,v3.y/bu.k-.07)}
  tilt.position.y=-lo+(o.bob===false?0:G.b*am*Math.max(0,g==='trot'?Math.abs(c):Math.sin(A*(p+.12))));
  {const q=D(.02,1.6,0),z=rider.scale.x;rider.position.set(q[0]-rest.body[0]+(RX-.02)*z,q[1]-rest.body[1]-(1.6-RY)*z+(g==='trot'?.045*Math.max(0,c)*am:0),0)}for(const s of rider.sw)s.rotation.z=-.25*am*run-.15*c2*am*run+Math.sin(tt*1.3)*.05;
  horse.updateMatrixWorld(true);U.rInv.value.copy(rider.matrixWorld).invert();for(const r of reins){r.m.visible=reinsOn;if(!reinsOn)continue;const bt=D(1.168,1.642,r.s*.07),a=v3.set(bt[0]-rest.head[0],bt[1]-rest.head[1],bt[2]).applyMatrix4(rel(B.head)).clone(),e=RID?new T.Vector3(.285,1.66,r.s*.055).applyMatrix4(rel(rider)):new T.Vector3(.3-rest.body[0],D(.3,1.66,0)[1]-rest.body[1],r.s*.06).applyMatrix4(rel(B.body)),m=a.clone().lerp(e,.5);m.y-=.05;m.z+=r.s*.09;r.m.geometry.dispose();r.m.geometry=new T.TubeGeometry(new T.CatmullRomCurve3([a,m,e]),14,.0065,5)}}
@@ -270,8 +278,11 @@ function blit(ctx,x,y,z){const m=ctx.getTransform(),s=Math.max(Math.hypot(m.a,m.
 /* draw(ctx,h,o): call where the flat horse(h,o) was called (same origin: hooves 235 below it). Returns false if 3D is not available.
    o: t seconds; gait 'walk'|'trot'|'canter' (anything else stands); p stride, 0 to 1 and on; w 0-1 how much of the gait;
    gear {pad,saddle,girth,bridle,bonnet,wraps,blanket}; rider true to sit the rider on; look the rider save;
+   d distance travelled in canvas units (R.d) with v speed: use these instead of p and the stride follows the ground; key an object that stays the same for this horse;
    jump -1 (take off) to 1 (landing); rear 0-1; lift [leg 0-3 as in LEGS, 0-1]; happy, chew, bare; a view angle; shadow false for none */
-function draw(ctx,h,o){o=o||{};if(!init())return false;const[rid,bri]=look(h,o);horse.visible=true;walker.visible=false;world.rotation.y=o.a==null?-.3:o.a;U.tm.value=o.t||0;pose(o,rid,bri);floor.visible=o.shadow!==false;blit(ctx,OX,OY,1);return true}
+function draw(ctx,h,o){o=o||{};if(!init())return false;const[rid,bri]=look(h,o);horse.visible=true;walker.visible=false;world.rotation.y=o.a==null?-.3:o.a;U.tm.value=o.t||0;pose(o,rid,bri,stride(h,o));floor.visible=o.shadow!==false;blit(ctx,OX,OY,1);return true}
+/* where in the stride a horse drawn with d is, 0 to 1, for hoof sounds */
+function phase(h){const s=STT.get(h);return s?s.ph||0:0}
 /* drawRider(ctx,h,o): the rider on foot, feet at the origin. o: look the rider save; t; walk a growing number while walking; face -1 to look left; size */
 function drawRider(ctx,h,o){o=o||{};if(!init())return false;lookRider(h,o.look,walk);horse.visible=false;walker.visible=true;world.rotation.y=0;const z=o.size||.8,w=o.walk||0,tt=o.t||0;walker.scale.setScalar(z);walker.rotation.y=(o.face<0?Math.PI:0)+(o.a==null?.35:o.a)*(o.face<0?-1:1);
  walk.hips.forEach((q,i)=>q.rotation.z=(i?1:-1)*Math.sin(w*2)*.5);walk.arms.forEach((q,i)=>q.rotation.z=(i?-1:1)*Math.sin(w*2)*.35);for(const s of walk.sw)s.rotation.z=Math.sin(tt*1.3)*.05-Math.abs(Math.sin(w*2))*.1;walker.updateMatrixWorld(true);U.rInv.value.copy(walk.matrixWorld).invert();U.tm.value=tt;floor.visible=o.shadow!==false;blit(ctx,0,0,1);return true}
@@ -282,7 +293,7 @@ function snap(h,o){o=o||{};if(!init())return null;const w=Math.max(16,Math.round
  if(head){world.rotation.y=-Math.PI/2+(o.a==null?.32:o.a);pose(o,rid,bri);const hy=rest.head[1]*bu.k+tilt.position.y*bu.k,z=.2+.8*bu.k;cam2.fov=FOV*(cam2.aspect<1.15?1.15/cam2.aspect:1);cam2.position.set(0,hy*.96,4.3*z);cam2.lookAt(0,hy*.925,0);floor.visible=false}
  else{world.rotation.y=o.a==null?-.3:o.a;pose(o,rid,bri);cam2.fov=2*Math.atan(Math.tan(FOV*Math.PI/360)*Math.max(1,BW/BH/cam2.aspect))*180/Math.PI;cam2.position.copy(cam.position);cam2.quaternion.copy(cam.quaternion);floor.visible=o.shadow!==false}
  cam2.updateProjectionMatrix();cam2.updateMatrixWorld();const cs=sun.castShadow;if(head)sun.castShadow=false;R.setSize(w,hh,false);cvh=0;R.render(S,cam2);sun.castShadow=cs;const c=document.createElement('canvas');c.width=w;c.height=hh;c.getContext('2d').drawImage(cv,0,0);return c}
-return{draw,drawRider,snap,pal:PAL,get ready(){return init()},credit:'Horse: "Toon Horse with Saddle (Rigged, Animated)" by flairetic (Sketchfab), CC BY 4.0, changed.'}})();
+return{_:{B,rest,pose,look,horse,world,get bu(){return bu}},draw,drawRider,snap,phase,pal:PAL,get ready(){return init()},credit:'Horse: "Toon Horse with Saddle (Rigged, Animated)" by flairetic (Sketchfab), CC BY 4.0, changed.'}})();
 </script>
 <script>
 {
@@ -743,7 +754,7 @@ let fr0=0,time=0,last=performance.now(),slow=false,auto=true,ema=.016,fr=0,was3=
 const has3=typeof H3D!=='undefined',use3=()=>has3&&!LV.flat&&!slow&&H3D.ready;if(has3){$('cred').textContent=H3D.credit;$('pic3').hidden=false}
 function onFoot(x,face,walk){if(use3()){X.save();X.translate(x,0);const ok=H3D.drawRider(X,H(),{look:S.rider||{},t:time,walk,face,size:1});X.restore();if(ok!==false)return}X.save();X.scale(face*1.25,1.25);rider(face*x/1.25,-112,time,0,false,walk);X.restore()}
 function hs(o,y=0,tilt=0){const[a,b]=zf(),h=H(),tr=G.trick;X.save();X.translate(40,-y);was3=false;
- if(use3()){X.save();X.translate(-40,UP);if(tilt)X.rotate(tilt);was3=H3D.draw(X,G.dye&&G.dye.p>.5?{...h,mane:G.dye.c}:h,{...o,gait:o.m,look:S.rider||{},shadow:false,bob:false,rear:tr&&tr.n<2?Math.sin(tr.t*Math.PI):0})!==false;X.restore()}
+ if(use3()){X.save();X.translate(-40,UP);if(tilt)X.rotate(tilt);was3=H3D.draw(X,G.dye&&G.dye.p>.5?{...h,mane:G.dye.c}:h,{...o,key:h,gait:o.m,look:S.rider||{},shadow:false,bob:false,rear:tr&&tr.n<2?Math.sin(tr.t*Math.PI):0})!==false;X.restore()}
  X.scale(a,b);X.translate(-40,UP);if(tilt){X.rotate(tilt)}if(!was3)horse(h,o);
  return()=>X.restore()}
 function draw(){X.setTransform(dpr*k,0,0,dpr*k,ox*dpr,gy*dpr);
@@ -751,7 +762,7 @@ function draw(){X.setTransform(dpr*k,0,0,dpr*k,ox*dpr,gy*dpr);
   if(R.rain>0){X.globalAlpha=Math.min(.9,R.rain);['#e23b3b','#f59a2e','#ffd94a','#4fb860','#3f8fe0','#9a5fd0'].forEach((c,i)=>{X.strokeStyle=c;X.lineWidth=17;X.beginPath();for(let x=-130;x>-1300;x-=40){const y=-R.y-300+i*16+Math.sin(x/120+time*5)*14*Math.min(1,(-130-x)/200);x===-130?X.moveTo(x,y):X.lineTo(x,y)}X.stroke()});X.globalAlpha=1}for(const o of R.things)if(o.t==='apple'&&!o.h)foods.Apple(o.x-R.d,-o.y+Math.sin(time*3+o.x)*6);for(const o of R.things)if(o.t==='fence')fence(o,o.x-R.d);
   X.globalAlpha=.25;E('#3a2118',10,2,Math.max(140,240-R.y*.4)*zf()[0],14);X.globalAlpha=1;
   const m=R.v<12?null:R.v<200?'walk':R.v<360?'trot':'canter',air=R.y>0;const legs=air?[[-1.0,1.5],[.75,.35],[-1.15,1.7],[.85,.3]]:m?gait(m,R.p):still;const bob=m&&!air?Math.abs(Math.sin(R.p))*(m==='canter'?14:m==='trot'?9:3):0;
-  const lg=legs.map(a=>[...a]);pose(lg);hs({t:time,legs:lg,m,p:R.p/6.2832,jump:air?-R.vy/720:undefined,gear:G.gear,rider:!R.foot,run:R.v/1500,happy:G.happy>0},R.y+bob,air?-R.vy/720*.17:m==='canter'?Math.sin(R.p)*.035:0)();X.restore();
+  const lg=legs.map(a=>[...a]);pose(lg);hs({t:time,legs:lg,m,d:R.d,v:R.v,jump:air?-R.vy/720:undefined,gear:G.gear,rider:!R.foot,run:R.v/1500,happy:G.happy>0},R.y+bob,air?-R.vy/720*.17:m==='canter'?Math.sin(R.p)*.035:0)();X.restore();
   if(R.foot)onFoot(R.v>12?281:331,R.v>12?1:-1,R.v>12?R.w:0)}
  else{const pc=pic();if(pc){cover(pc);if(G.scene==='stable'&&!G.dress){line();cupsDraw()}X.globalAlpha=.3;E('#4a3550',40,4,250*zf()[0],17)}else{barn(G.scene==='work'&&G.step===5);X.globalAlpha=.25;E('#3a2118',40,2,235*zf()[0],15)}X.globalAlpha=1;
   const legs=still.map(a=>[...a]);if(G.liftT>0){const i=G.lift,f=Math.min(1,G.liftT*4);legs[i]=LEGS[i].f?[-.22*f,.42*f]:[-.1*f,.32*f]}
