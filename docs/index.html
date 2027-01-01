@@ -3,10 +3,17 @@
 h1{font-size:clamp(44px,9vw,84px);line-height:1;font-weight:800;color:#fff;text-align:center;margin:0;text-shadow:0 5px 0 #1b6fa8}
 main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;align-content:center;max-width:1000px;width:100%;margin:0 auto}
 main a{display:block;background:#fff;border-radius:28px;overflow:hidden;color:inherit;text-decoration:none;text-align:center;font-size:32px;font-weight:800;box-shadow:0 7px 0 #1b6fa8;padding-bottom:8px}main a:active{transform:translateY(5px);box-shadow:0 2px 0 #1b6fa8}main a:focus-visible{outline:5px solid #17325c}
-main img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:8px}#st{align-self:center;margin:0;padding:8px 20px;border-radius:16px;background:#fff}#st.ok{background:#d5f5cf}
-</style></head><body><h1>Our Games</h1><main><a href="sky-roller/"><img src="sky-roller.jpg" alt=""><span data-save="skyrollername">Colour Roll Parade</span></a><a href="willow-stable/"><img src="willow-stable.jpg" alt=""><span>Willow Stable</span></a></main><p id="st" role="status">Saving games… stay on Wi-Fi</p><script>
+main img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:8px}#st{align-self:center;margin:0;padding:8px 20px;border-radius:16px;background:#fff}#st.ok{background:#d5f5cf}#st.busy{background:#fff0c2}[hidden]{display:none!important}#up{align-self:center;min-height:76px;padding:12px 40px;border:0;border-radius:26px;background:#ffc928;color:#17325c;font:800 30px/1.2 "Baloo 2",ui-rounded,system-ui,sans-serif;box-shadow:0 7px 0 #c98a00;touch-action:manipulation}#up:active{transform:translateY(5px);box-shadow:0 2px 0 #c98a00}#up:focus-visible{outline:5px solid #17325c}
+</style></head><body><h1>Our Games</h1><main><a href="sky-roller/"><img src="sky-roller.jpg" alt=""><span data-save="skyrollername">Colour Roll Parade</span></a><a href="willow-stable/"><img src="willow-stable.jpg" alt=""><span>Willow Stable</span></a></main><button id="up" hidden>New version ready! Tap here</button><p id="st" role="status">Saving games… stay on Wi-Fi</p><script>
 document.querySelectorAll('[data-save]').forEach(e=>{try{const n=JSON.parse(localStorage.getItem(e.dataset.save));if(typeof n==='string'&&n.trim())e.textContent=n.trim().slice(0,24)}catch{}});
-(async()=>{const st=document.getElementById('st'),need=["./","icon-180.png","icon-512.png","manifest.json","sky-roller.jpg","sky-roller/","sky-roller/voice.js","willow-stable.jpg","willow-stable/","willow-stable/voice.js"];
-try{await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(e=>{if(!navigator.serviceWorker.controller)throw e});await navigator.serviceWorker.ready;try{await navigator.storage.persist()}catch{}
-const got=await Promise.all(need.map(u=>caches.match(new URL(u,location.href).href)));if(!got.every(Boolean))throw 0;st.textContent='Ready for the plane ✓';st.className='ok'}catch{st.textContent='Not saved yet. Connect to Wi-Fi and open again'}})()
+(async()=>{const st=document.getElementById('st'),up=document.getElementById('up'),sw=navigator.serviceWorker,need=["./","icon-180.png","icon-512.png","manifest.json","sky-roller.jpg","sky-roller/","sky-roller/voice.js","willow-stable.jpg","willow-stable/","willow-stable/voice.js"];
+const say=(t,c='')=>{st.textContent=t;st.className=c},ready=()=>say('Ready for the plane ✓','ok');
+// A new version downloads while the saved one keeps working. Say so, then offer one big button that loads it.
+let had=!!sw?.controller,fresh=false;up.onclick=()=>{up.disabled=true;location.reload()};
+const watch=w=>{if(!w||!had||fresh)return;say('Getting the new version… stay on Wi-Fi','busy');w.addEventListener('statechange',()=>{if(w.state==='redundant'&&!fresh)ready()})};
+try{sw.addEventListener('controllerchange',()=>{if(had){fresh=true;st.hidden=true;up.hidden=false;up.focus({preventScroll:true})}had=true});
+const reg=await sw.register('sw.js',{updateViaCache:'none'}).catch(e=>{if(!sw.controller)throw e;return sw.getRegistration()});await sw.ready;try{await navigator.storage.persist()}catch{}
+const got=await Promise.all(need.map(u=>caches.match(new URL(u,location.href).href)));if(!got.every(Boolean))throw 0;ready();
+reg.addEventListener('updatefound',()=>watch(reg.installing));watch(reg.installing);
+const check=()=>{if(!document.hidden&&!fresh)reg.update().catch(()=>{})};document.addEventListener('visibilitychange',check);addEventListener('online',check);check()}catch{if(!fresh)say('Not saved yet. Connect to Wi-Fi and open again')}})()
 </script></body></html>

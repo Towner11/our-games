@@ -36,6 +36,7 @@ for d in sorted(p.parent for p in packed):  # recorded voices sit beside each pa
         o.write_bytes(v.read_bytes())
     elif o.exists():
         o.unlink()
+(D / 'licenses.txt').write_bytes((A / 'licenses.txt').read_bytes())
 skip = ('sw.js', 'licenses.txt', '.DS_Store')
 files = [f.relative_to(D).as_posix() for f in D.rglob('*') if f.is_file() and f.suffix != '.html' and f.name not in skip]
 listed = '["./",' + ','.join(f'"{x}"' for x in sorted(files + [p.parent.name + '/' for p in packed])) + ']'
