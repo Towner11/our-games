@@ -122,7 +122,7 @@ const skel=new T.Skeleton(bones,bones.map(b=>new T.Matrix4().makeTranslation(...
 
 const world=new T.Group(),horse=new T.Group(),tilt=new T.Group();S.add(world);world.add(horse);horse.add(tilt);tilt.add(B.root);
 let texOk=false;const tex=new T.TextureLoader().load(DATA.mask,()=>{texOk=true});tex.flipY=false;tex.anisotropy=4;
-const u=v=>({value:v}),U={mask:u(tex),coat:u(C('#fff')),pts:u(C('#000')),h0:u(C('#000')),h1:u(C('#000')),rb:u(0),muz:u(C('#555')),cA:u(C(TK[0])),cB:u(C('#fff6e6')),leather:u(C('#5a3420')),rA:u(0),rC:u(0),rL:u(0),pat:u(0),tm:u(0),pcol:u(C('#fff6ea')),blaze:u(0),star:u(0),sockF:u(0),sockH:u(0),ptch:u(0),rInv:u(new T.Matrix4())};
+const u=v=>({value:v}),U={mask:u(tex),coat:u(C('#fff')),pts:u(C('#000')),h0:u(C('#000')),h1:u(C('#000')),rb:u(0),muz:u(C('#555')),cA:u(C(TK[0])),cB:u(C('#fff6e6')),leather:u(C('#5a3420')),rA:u(0),rC:u(0),rL:u(0),pat:u(0),tm:u(0),pcol:u(C('#fff6ea')),blaze:u(0),star:u(0),sockF:u(0),sockH:u(0),ptch:u(0),rInv:u(new T.Matrix4()),earL:u(0),earR:u(0),earP:u(new T.Vector3(1,1.99,0))};
 /* each cloth piece has its own colour, rainbow switch and pattern */
 const PU={};for(const k of['pad','bonnet','wraps','rug'])PU[k]={cA:u(C(TK[0])),rA:u(0),pat:u(0)};
 /* patterns: 1 stars, 2 hearts, 3 spots, 4 checks, 5 rainbow stripes, 6 sparkly pastel rainbow */
@@ -144,9 +144,9 @@ float rbox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min
 vec3 hairc(float t,float s){vec3 hc=rb>.5?rain(t):mix(h0,h1,t);return hc*(.8+.22*sin(s));}
 `;
 function skinMat(off,body,o={}){const m=new T.MeshStandardMaterial({roughness:o.r??.62,metalness:0,side:o.side||T.FrontSide});m.skinning=true;
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,o.u||{});s.vertexShader='attribute vec3 sn,rp;varying vec3 vR;varying vec2 vM;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position+sn*${off.toFixed(4)};vR=rp;vM=uv;`);
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,o.u||{});s.vertexShader='attribute vec3 sn,rp;varying vec3 vR;varying vec2 vM;uniform float earL,earR;uniform vec3 earP;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position+sn*${off.toFixed(4)};vR=rp;vM=uv;`+(o.ear?'float ew=smoothstep(.045,.07,abs(rp.z))*smoothstep(1.97,2.03,rp.y);if(ew>0.){float ea=(rp.z>0.?earR:earL)*ew,cs=cos(ea),si=sin(ea);vec2 d=transformed.xy-earP.xy;transformed.xy=earP.xy+vec2(cs*d.x-si*d.y,si*d.x+cs*d.y);}':''));
   s.fragmentShader=COMMON+s.fragmentShader.replace('#include <color_fragment>','vec3 p=vR;vec3 k=texture2D(mask,vM).rgb;vec3 c=vec3(1.);\n'+body+'\ndiffuseColor.rgb=c;')};
- m.customProgramCacheKey=()=>body+off;return m}
+ m.customProgramCacheKey=()=>body+off+(o.ear?'e':'');return m}
 const COAT=`float fr=1.12+(2.-p.y)*.63;vec3 wh=vec3(.93,.9,.85);c=mix(coat,pts,1.-smoothstep(.36,.68,p.y));
  if(ptch>.5){float n=sin(p.x*3.1+1.3)*sin(p.y*4.2+p.x*1.7+.4)+.55*sin(p.x*7.3+p.y*5.1+p.z*2.)*sin(p.y*6.7-p.x*2.3);c=mix(c,pcol,smoothstep(.14,.2,n)*smoothstep(.5,.62,p.y));}
  if(rC>.5)c=mix(loopr(p.x*.62+p.y*.35+.55),vec3(1.,.93,.96),.38);c*=mix(.66,1.,smoothstep(.3,.95,k.r));c=mix(c,c*1.1,smoothstep(1.3,1.6,p.y));c*=1.-.22*(1.-smoothstep(.9,1.12,p.y))*smoothstep(.68,.85,p.y);
@@ -158,8 +158,8 @@ const COAT=`float fr=1.12+(2.-p.y)*.63;vec3 wh=vec3(.93,.9,.85);c=mix(coat,pts,1
 const shell=(off,body,o)=>{const src=GEO.body,g=new T.BufferGeometry();for(const k in src.attributes)g.setAttribute(k,src.attributes[k]);const P=src.attributes.rp,I=src.index.array,J=[];for(let i=0;i<I.length;i+=3)for(let j=0;j<3;j++){const q=I[i+j];if(o.in(P.getX(q),P.getY(q))){J.push(I[i],I[i+1],I[i+2]);break}}g.setIndex(J);return add(g,skinMat(off,body,o))};
 const add=(g,m,cast)=>{const o=new T.SkinnedMesh(g,m);o.bind(skel,new T.Matrix4());o.frustumCulled=false;o.receiveShadow=true;o.castShadow=!!cast;horse.add(o);return o};
 
-const shell2=(k,off,body,o)=>shell(off,body,{...o,u:PU[k]});
-add(GEO.body,skinMat(0,COAT),true);
+const shell2=(k,off,body,o)=>shell(off,body,{...o,u:PU[k],ear:k==='bonnet'});
+add(GEO.body,skinMat(0,COAT,{ear:1}),true);
 const HC=`c=hairc(TAIL>.5?vM.y:vM.x,vM.x*260.+vM.y*5.);c*=.72+.28*smoothstep(0.,.3,vM.y+(1.-TAIL)*.15);`,hm=t=>skinMat(0,HC.replace(/TAIL/g,t),{r:.5,side:T.DoubleSide});
 const W={mane:add(GEO.mane,hm('0.'),true),plaits:add(GEO.plaits,skinMat(0,'c=hairc(vM.x,p.y*420.);',{r:.5}),true),tail:add(GEO.tail,hm('1.'),true)};
 
@@ -228,7 +228,7 @@ function shape(h){const s=h.size|0;if(s!==2)return s===1?['pony',BU.pony]:['hors
 function build(key,b){bu=b;let c=SHP[key];if(!c){c=SHP[key]={};for(const k in GEO){const g=GEO[k],Q=g.attributes.rp.array,N=g.attributes.sn.array,n=Q.length/3,pf=k==='mane'||k==='tail'?bu.puff:0,P=c[k]=new Float32Array(n*3);for(let i=0;i<n;i++){const p=D(Q[i*3],Q[i*3+1],Q[i*3+2],KIND[k]);P[i*3]=p[0]+N[i*3]*pf;P[i*3+1]=p[1]+N[i*3+1]*pf;P[i*3+2]=p[2]+N[i*3+2]*pf}}}
  for(const k in GEO){const P=GEO[k].attributes.position;P.array.set(c[k]);P.needsUpdate=true}
  DATA.bones.forEach(([,q,x],i)=>{const b=bones[i],t=b.name.startsWith('tail')?'tail':0;rest[b.name]=D(...x,t);b.userData.q=rest[b.name]});DATA.bones.forEach(([,p,x],i)=>{const b=bones[i],a=b.userData.q,c=p>=0?bones[p].userData.q:[0,0,0],o=p>=0?DATA.bones[p][2]:[0,0,0];b.userData.p.set(a[0]-c[0],a[1]-c[1],a[2]-c[2]);b.userData.o=[x[0]-o[0],x[1]-o[1],x[2]-o[2]];skel.boneInverses[i].makeTranslation(-a[0],-a[1],-a[2])});
- for(const[e,x]of eyes){const q=D(...x);e.position.set(q[0]-rest.head[0],q[1]-rest.head[1],q[2]);e.scale.setScalar(1.28*b.eye)}horse.scale.setScalar(b.k);rider.scale.setScalar(b.rider/b.k);built=key}
+ for(const[e,x]of eyes){const q=D(...x);e.position.set(q[0]-rest.head[0],q[1]-rest.head[1],q[2]);e.scale.setScalar(e.userData.s=1.28*b.eye)}{const q=D(1,1.99,0);U.earP.value.set(q[0],q[1],0)}horse.scale.setScalar(b.k);rider.scale.setScalar(b.rider/b.k);built=key}
 const RX=.075,RY=.105;
 for(const s of[-1,1]){const e=new T.Group();B.head.add(e);e.position.set(1.092-rest.head[0],1.886-rest.head[1],s*.0755);eyes.push([e,[1.092,1.886,s*.0755]]);mesh(new T.SphereGeometry(.0245,22,16),std('#23110a',.12),[0,0,0],e).scale.set(1.15,.92,.62);mesh(new T.SphereGeometry(.0062,10,8),std('#fff',.2,{emissive:new T.Color(.7,.7,.7)}),[.009,.0085,s*.0115],e);const lid=mesh(new T.TorusGeometry(.0265,.0042,8,22,Math.PI*1.05),std('#1c0f0a',.6),[0,.0005,s*.004],e);lid.scale.set(1.12,.92,1);lid.rotation.z=.06}
 
@@ -239,7 +239,7 @@ const GA={walk:{c:'Walk',s:1.25,v:1.05,b:0},trot:{c:'Trot',s:.68,v:2.5,b:.05},ca
 let ph=0,time=0,amt=0,cur='walk',speed=0,dist=0;const mi=new T.Matrix4(),rel=o=>new T.Matrix4().multiplyMatrices(mi.copy(horse.matrixWorld).invert(),o.matrixWorld);const v3=new T.Vector3(),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},qa=new T.Quaternion(),qb=new T.Quaternion(),ZZ=new T.Vector3(0,0,1),turn=(k,a,w)=>{if(w>0)B[k].quaternion.slerp(qa.setFromAxisAngle(ZZ,a),w)},addz=(k,a)=>B[k].quaternion.premultiply(qa.setFromAxisAngle(ZZ,a));
 function clip(c,p,w,keep,fh){const{f,o}=CLIP[c],x=p*f,i=Math.floor(x)%f,j=(i+1)%f,t=x-Math.floor(x),n=bones.length;bones.forEach((b,k)=>{if(!keep){b.quaternion.identity();b.position.copy(b.userData.p)}if(b.name.startsWith('tail'))return;const a=o+(i*n+k)*7,e=o+(j*n+k)*7,g=(q,z)=>CB[q+z]/8000;qa.set(g(a,3),g(a,4),g(a,5),g(a,6)).normalize();qb.set(g(e,3),g(e,4),g(e,5),g(e,6)).normalize();qa.slerp(qb,t);const ww=fh&&b.name.length===3?w*fh[b.name[0]==="F"?0:1]:w;b.quaternion.slerp(qa,ww);{const o=b.userData.o,p=b.userData.p;v3.set(mix(g(a,0),g(e,0),t)-o[0]+p.x,(mix(g(a,1),g(e,1),t)-o[1])*bu.leg+p.y,mix(g(a,2),g(e,2),t)-o[2]+p.z)}b.position.lerp(v3,ww)})}
 
-const tuck=(s,f,e=1)=>{turn('F'+s+0,.55*e,f);turn('F'+s+1,.75,f);turn('F'+s+2,-1.85*e,f);turn('F'+s+3,-.7,f)},fold=(s,f,e=1)=>{turn('H'+s+0,.05,f);turn('H'+s+1,-.95*e,f);turn('H'+s+2,.55,f);turn('H'+s+3,-.9,f)};
+const wi=new T.Matrix4(),tuck=(s,f,e=1)=>{turn('F'+s+0,.55*e,f);turn('F'+s+1,.75,f);turn('F'+s+2,-1.85*e,f);turn('F'+s+3,-.7,f)},fold=(s,f,e=1)=>{turn('H'+s+0,.05,f);turn('H'+s+1,-.95*e,f);turn('H'+s+2,.55,f);turn('H'+s+3,-.9,f)};
 /* stride length (horse units) and natural speed of each pace. A pace is played with shorter steps when the ground moves slower than that,
    and the stride follows the distance travelled, so the hooves stay put on the ground. */
 const PACE={walk:{st:.95,vn:.78,lo:.7},trot:{st:1.88,vn:2.76,lo:.6},canter:{st:2,vn:3.9,lo:.6}},STT=new WeakMap(),frac=x=>((x%1)+1)%1;
@@ -248,8 +248,15 @@ function stride(h,o){const g=GA[o.gait]?o.gait:null;if(o.d==null)return{g:g||'wa
  const dt=Math.min(.1,Math.max(0,t-s.t));s.t=t;let dd=o.d-s.d;s.d=o.d;if(dd<0||dd>300)dd=0;if(g&&g!==s.g){s.g2=s.g;s.g=g;s.x=0}s.x=Math.min(1,s.x+dt*4);s.am+=((g?1:0)-s.am)*Math.min(1,dt*7);
  const P=PACE[s.g],sz=bu.k*Math.min(1,bu.leg)*PPU,v=o.v!=null?o.v:dt>0?dd/dt:0,want=Math.min(1,Math.max(P.lo,v/sz/P.vn));s.amp+=(want-s.amp)*Math.min(1,dt*3);s.p=frac(s.p+dd/(P.st*s.amp*sz));s.ph=s.p;
  return{g:s.g,g2:s.x<1?s.g2:null,x:s.x,p:s.p,w:s.am*s.amp}}
-function pose(o,RID,reinsOn,q){world.updateMatrixWorld(true);q=q||stride(null,{gait:o.gait,p:o.p,w:o.w});const tt=o.t||0,g=q.w>0?q.g:null,G=GA[q.g],am=q.w,p=q.p,A=Math.PI*2;if(q.g2){clip(GA[q.g2].c,p,am,false,PACE[q.g2].fh);clip(G.c,p,q.x*Math.max(am,.3),true,PACE[q.g].fh)}else clip(G.c,p,am,false,PACE[q.g].fh);
+/* a horse that feels alive: it blinks and flicks its ears by itself, looks where it is asked to, and leans in when stroked */
+const LIFE=new WeakMap(),hsh=n=>{const x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x)},YY=new T.Vector3(0,1,0),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+function life(h,o){const key=o.key||h||LIFE;let s=LIFE.get(key);if(!s){s={t:o.t||0,yaw:0,pit:0,nz:0,seed:Math.random()*99};LIFE.set(key,s)}const t=o.t,on=t!=null&&o.alive!==false,dt=t==null?0:Math.min(.1,Math.max(0,t-s.t)),a=t==null?1:Math.min(1,dt*5);if(t!=null)s.t=t;
+ let yaw=0,pit=0;if(o.gaze){const dx=(o.gaze[0]-17-215*bu.k)/300,dy=(o.gaze[1]-235+465*bu.k)/300;yaw=cl(.55-dx*.45,0,1.1);pit=cl(-dy*.35,-.45,.3)}s.yaw+=(yaw-s.yaw)*a;s.pit+=(pit-s.pit)*a;s.nz+=((o.nuzzle||0)-s.nz)*a;
+ const ear=i=>{let e=-.12*(o.happy?1:0)+.3*s.nz+(o.gaze?-.1:0);if(on){const p=t/1.9+s.seed+i*.37,n=Math.floor(p);if(hsh(n+i*7.7)>.5)e+=Math.sin(Math.PI*Math.min(1,(p-n)*2.4))*.6}return e};
+ U.earL.value=ear(0);U.earR.value=ear(1);const bl=Math.max(on&&(t+s.seed)%3.9<.13?1:0,.6*s.nz,o.happy?.5:0);for(const[e]of eyes)e.scale.y=e.userData.s*(1-.9*bl);return s}
+function pose(o,RID,reinsOn,q,lf){world.updateMatrixWorld(true);q=q||stride(null,{gait:o.gait,p:o.p,w:o.w});const tt=o.t||0,g=q.w>0?q.g:null,G=GA[q.g],am=q.w,p=q.p,A=Math.PI*2;if(q.g2){clip(GA[q.g2].c,p,am,false,PACE[q.g2].fh);clip(G.c,p,q.x*Math.max(am,.3),true,PACE[q.g].fh)}else clip(G.c,p,am,false,PACE[q.g].fh);
  const calm=1-am,c=Math.sin(A*p),c2=Math.sin(A*2*p);addz('neck0',(Math.sin(tt*.9)*.014-.02)*calm);addz('head',(Math.sin(tt*.7)*.03)*calm);for(const q of'LR')addz('F'+q+0,-.085*calm);B.head.quaternion.premultiply(qa.setFromAxisAngle(v3.set(0,1,0),Math.sin(tt*.45)*.1*calm));
+ if(lf){const k=1-.6*am,y=(lf.yaw+.5*lf.nz)*k;B.neck1.quaternion.premultiply(qa.setFromAxisAngle(YY,-y*.45));B.head.quaternion.premultiply(qa.setFromAxisAngle(YY,-y*.55));addz('neck0',(lf.pit*.45-.3*lf.nz)*k);addz('head',(lf.pit*.5+.12*lf.nz)*k)}
  if(o.chew)addz('head',Math.sin(tt*14)*.035);if(o.happy){addz('neck0',.05+Math.sin(tt*9)*.03);addz('head',-.08)}
  const run=g==='canter'?1:g==='trot'?.55:.1;['tail0','tail1','tail2','tail3'].forEach((k,i)=>{const b=B[k];b.rotation.set(0,0,0);b.rotation.z=-run*[.55,.3,.12,.1][i]*am+(i?.07:0)*Math.sin(A*p-i*.8)*am+(o.happy&&i?Math.sin(tt*11-i)*.12:0);b.rotation.x=Math.sin(tt*1.6-i*.7)*(.03+.04*i)});
  if(o.jump!=null){const x=Math.max(-1,Math.min(1,o.jump))*1.7,j=1;
@@ -259,7 +266,7 @@ function pose(o,RID,reinsOn,q){world.updateMatrixWorld(true);q=q||stride(null,{g
  if(o.rear)for(const s of'LR')tuck(s,Math.min(1,o.rear),s==='L'?1:.9);
  if(o.lift){const i=o.lift[0],f=Math.min(1,o.lift[1])*.8,s=i>1?'R':'L';if(i%2)fold(s,f);else tuck(s,f)}
  /* put the lowest hoof on the ground */
- tilt.position.set(0,0,0);horse.position.set(0,0,0);horse.updateMatrixWorld(true);let lo=9;for(const k of['FL','FR','HL','HR']){for(const dx of[-.02,.09]){v3.set(dx,-rest[k+3][1],0).applyMatrix4(B[k+3].matrixWorld);lo=Math.min(lo,v3.y/bu.k)}v3.setFromMatrixPosition(B[k+3].matrixWorld);lo=Math.min(lo,v3.y/bu.k-.07)}
+ tilt.position.set(0,0,0);horse.position.set(0,0,0);horse.updateMatrixWorld(true);wi.copy(world.matrixWorld).invert();let lo=9;for(const k of['FL','FR','HL','HR']){for(const dx of[-.02,.09]){v3.set(dx,-rest[k+3][1],0).applyMatrix4(B[k+3].matrixWorld).applyMatrix4(wi);lo=Math.min(lo,v3.y/bu.k)}v3.setFromMatrixPosition(B[k+3].matrixWorld).applyMatrix4(wi);lo=Math.min(lo,v3.y/bu.k-.07)}
  tilt.position.y=-lo+(o.bob===false?0:G.b*am*Math.max(0,g==='trot'?Math.abs(c):Math.sin(A*(p+.12))));
  {const q=D(.02,1.6,0),z=rider.scale.x;rider.position.set(q[0]-rest.body[0]+(RX-.02)*z,q[1]-rest.body[1]-(1.6-RY)*z+(g==='trot'?.045*Math.max(0,c)*am:0),0)}for(const s of rider.sw)s.rotation.z=-.25*am*run-.15*c2*am*run+Math.sin(tt*1.3)*.05;
  horse.updateMatrixWorld(true);U.rInv.value.copy(rider.matrixWorld).invert();for(const r of reins){r.m.visible=reinsOn;if(!reinsOn)continue;const bt=D(1.168,1.642,r.s*.07),a=v3.set(bt[0]-rest.head[0],bt[1]-rest.head[1],bt[2]).applyMatrix4(rel(B.head)).clone(),e=RID?new T.Vector3(.285,1.66,r.s*.055).applyMatrix4(rel(rider)):new T.Vector3(.3-rest.body[0],D(.3,1.66,0)[1]-rest.body[1],r.s*.06).applyMatrix4(rel(B.body)),m=a.clone().lerp(e,.5);m.y-=.05;m.z+=r.s*.09;r.m.geometry.dispose();r.m.geometry=new T.TubeGeometry(new T.CatmullRomCurve3([a,m,e]),14,.0065,5)}}
@@ -286,8 +293,9 @@ function blit(ctx,x,y,z){const m=ctx.getTransform(),s=Math.max(Math.hypot(m.a,m.
    o: t seconds; gait 'walk'|'trot'|'canter' (anything else stands); p stride, 0 to 1 and on; w 0-1 how much of the gait;
    gear {pad,saddle,girth,bridle,bonnet,wraps,blanket}; rider true to sit the rider on; look the rider save;
    d distance travelled in canvas units (R.d) with v speed: use these instead of p and the stride follows the ground; key an object that stays the same for this horse;
+   gaze [x,y] a point to look at, in the same units and origin as the drawing; nuzzle 0-1 leans the head in with soft eyes; alive:false stops the blinking and ear flicks;
    jump -1 (take off) to 1 (landing); rear 0-1; lift [leg 0-3 as in LEGS, 0-1]; happy, chew, bare; a view angle; shadow false for none */
-function draw(ctx,h,o){o=o||{};if(!init())return false;const[rid,bri]=look(h,o);horse.visible=true;walker.visible=false;world.rotation.y=o.a==null?-.3:o.a;U.tm.value=o.t||0;pose(o,rid,bri,stride(h,o));floor.visible=o.shadow!==false;blit(ctx,OX,OY,1);return true}
+function draw(ctx,h,o){o=o||{};if(!init())return false;const[rid,bri]=look(h,o);horse.visible=true;walker.visible=false;world.rotation.y=o.a==null?-.3:o.a;U.tm.value=o.t||0;pose(o,rid,bri,stride(h,o),life(h,o));floor.visible=o.shadow!==false;blit(ctx,OX,OY,1);return true}
 /* where in the stride a horse drawn with d is, 0 to 1, for hoof sounds */
 function phase(h){const s=STT.get(h);return s?s.ph||0:0}
 /* drawRider(ctx,h,o): the rider on foot, feet at the origin. o: look the rider save; t; walk a growing number while walking; face -1 to look left; size */
@@ -297,10 +305,13 @@ function drawRider(ctx,h,o){o=o||{};if(!init())return false;lookRider(h,o.look,w
    o: w, h in pixels; view 'head' (head and neck, turned towards us, for over a stall door) or 'whole'; a turn; plus anything draw() takes (gear, rider, look, happy) */
 const cam2=new T.PerspectiveCamera(FOV,1,.1,100);
 function snap(h,o){o=o||{};if(!init())return null;const w=Math.max(16,Math.round(o.w||256)),hh=Math.max(16,Math.round(o.h||256)),head=o.view!=='whole',[rid,bri]=look(h,o);horse.visible=true;walker.visible=false;U.tm.value=o.t||0;cam2.aspect=w/hh;
- if(head){world.rotation.y=-Math.PI/2+(o.a==null?.32:o.a);pose(o,rid,bri);const hy=rest.head[1]*bu.k+tilt.position.y*bu.k,z=.2+.8*bu.k;cam2.fov=FOV*(cam2.aspect<1.15?1.15/cam2.aspect:1);cam2.position.set(0,hy*.96,4.3*z);cam2.lookAt(0,hy*.925,0);floor.visible=false}
- else{world.rotation.y=o.a==null?-.3:o.a;pose(o,rid,bri);cam2.fov=2*Math.atan(Math.tan(FOV*Math.PI/360)*Math.max(1,BW/BH/cam2.aspect))*180/Math.PI;cam2.position.copy(cam.position);cam2.quaternion.copy(cam.quaternion);floor.visible=o.shadow!==false}
+ if(head){world.rotation.y=-Math.PI/2+(o.a==null?.32:o.a);pose(o,rid,bri,null,life(h,o));const hy=rest.head[1]*bu.k+tilt.position.y*bu.k,z=.2+.8*bu.k;cam2.fov=FOV*(cam2.aspect<1.15?1.15/cam2.aspect:1);cam2.position.set(0,hy*.96,4.3*z);cam2.lookAt(0,hy*.925,0);floor.visible=false}
+ else{world.rotation.y=o.a==null?-.3:o.a;pose(o,rid,bri,null,life(h,o));cam2.fov=2*Math.atan(Math.tan(FOV*Math.PI/360)*Math.max(1,BW/BH/cam2.aspect))*180/Math.PI;cam2.position.copy(cam.position);cam2.quaternion.copy(cam.quaternion);floor.visible=o.shadow!==false}
  cam2.updateProjectionMatrix();cam2.updateMatrixWorld();const cs=sun.castShadow;if(head)sun.castShadow=false;R.setSize(w,hh,false);cvh=0;R.render(S,cam2);sun.castShadow=cs;const c=document.createElement('canvas');c.width=w;c.height=hh;c.getContext('2d').drawImage(cv,0,0);return c}
-return{_:{B,rest,pose,look,horse,world,get bu(){return bu}},draw,drawRider,snap,phase,pal:PAL,get ready(){return init()},credit:'Horse: "Toon Horse with Saddle (Rigged, Animated)" by flairetic (Sketchfab), CC BY 4.0, changed.'}})();
+/* rig(): for a page with its own 3D world. Takes the horse out of this module's own picture and gives back its group to add to your scene,
+   and update(h,o) to dress and move it each frame (o as for draw). After this, draw() and snap() no longer show the horse. */
+function rig(){S.remove(world);return{group:world,update(h,o){o=o||{};const[rid,bri]=look(h,o);horse.visible=true;U.tm.value=o.t||0;pose(o,rid,bri,stride(h,o),life(h,o))}}}
+return{rig,get loaded(){return texOk},_:{B,rest,pose,look,horse,world,get bu(){return bu}},draw,drawRider,snap,phase,pal:PAL,get ready(){return init()},credit:'Horse: "Toon Horse with Saddle (Rigged, Animated)" by flairetic (Sketchfab), CC BY 4.0, changed.'}})();
 </script>
 <script>
 {
@@ -334,7 +345,18 @@ document.querySelectorAll('#opts [data-k]').forEach(b=>b.onclick=()=>{const key=
 /* ---------- sound and voice ---------- */
 let ac,muted=store.get('muted',false);
 function tone(f,t=.12,type='sine',v=.14,to=f,wait=0){if(muted)return;try{ac??=new (window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+wait;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+t)}catch{}}
-const clop=()=>tone(210,.06,'triangle',.1,110),yay=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.16,f,i*.1)),neigh=()=>{for(let i=0;i<7;i++)tone(900-i*70,.1,'sawtooth',.04,780-i*70,i*.08)};
+/* all sounds are made here in code: nothing is downloaded. Hooves change with the ground, birds sing in the yard, crickets at night, a few soft notes of music, and a whinny hello. All of it is quiet so the voice stays on top, and all of it stops with the sound button. */
+let nb;function noise(t=.1,v=.1,ft='lowpass',f=400,q=1,wait=0){if(muted)return;try{ac??=new (window.AudioContext||webkitAudioContext)();if(!nb){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime+wait;s.buffer=nb;b.type=ft;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);s.connect(b).connect(g).connect(ac.destination);s.start(n,Math.random()*.8);s.stop(n+t)}catch{}}
+const under=()=>G.scene==='ride'?(R.beach||R.show==='turn'?'sand':'grass'):'stone';
+function clop(){const g=under();if(g==='stone'){tone(240,.05,'triangle',.09,120);noise(.04,.06,'bandpass',1800,2)}else if(g==='grass'){tone(110,.09,'sine',.12,60);noise(.07,.05,'lowpass',350)}else{noise(.12,.07,'bandpass',900,.7);tone(90,.07,'sine',.06,50)}}
+function neigh(){if(muted)return;try{ac??=new (window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),b=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(700,n);o.frequency.linearRampToValueAtTime(1250,n+.18);o.frequency.exponentialRampToValueAtTime(420,n+1);l.frequency.setValueAtTime(11,n);l.frequency.linearRampToValueAtTime(6,n+1);lg.gain.value=70;l.connect(lg).connect(o.frequency);b.type='bandpass';b.frequency.value=1300;b.Q.value=1.2;g.gain.setValueAtTime(.001,n);g.gain.exponentialRampToValueAtTime(.08,n+.08);g.gain.exponentialRampToValueAtTime(.001,n+1.05);o.connect(b).connect(g).connect(ac.destination);o.start(n);l.start(n);o.stop(n+1.1);l.stop(n+1.1)}catch{}}
+const aT={b:3,c:0,m:6,i:0};
+function ambience(dt){if(muted||!ac||ac.state!=='running')return;const night=!$('night').hidden||G.scene==='secret';
+ if(night){if((aT.c-=dt)<0){aT.c=.6+Math.random()*.6;for(let i=0;i<3;i++)tone(4300,.035,'sine',.012,4300,i*.06)}}
+ else if((G.scene==='stable'||G.scene==='ride'||G.scene==='barn')&&(aT.b-=dt)<0){aT.b=2.5+Math.random()*5;const f=2200+Math.random()*1400,n=2+Math.floor(Math.random()*3);for(let i=0;i<n;i++)tone(f,.09,'sine',.028,f*1.35,i*.13)}
+ if((G.scene==='stable'||G.scene==='barn'||G.scene==='secret')&&(aT.m-=dt)<0){const N=[392,440,523,587,659,784],ph=[[0,2,4,2,3,1],[2,3,5,4,2,0],[0,1,2,4,3,2],[4,3,2,1,2,0]][aT.i++%4];ph.forEach((q,i)=>{tone(N[q],1.4,'sine',.03,N[q],i*.6);tone(N[q]/2,1.6,'triangle',.01,N[q]/2,i*.6)});aT.m=ph.length*.6+6+Math.random()*5}}
+addEventListener('pointerdown',()=>{if(G.scene==='stable')setTimeout(neigh,150)},{once:true});
+const yay=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.16,f,i*.1));
 /* recorded voice when voice.js has loaded; lines without a recording, and the whole game without that file, use the device voice */
 function quiet(){window.GameVoice?.stop();try{speechSynthesis.cancel()}catch{}}
 function talk(t){if(muted)return;if(window.GameVoice)return GameVoice.say(t,H().name);try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.95;speechSynthesis.speak(u)}catch{}}
@@ -815,7 +837,7 @@ let fr0=0,time=0,last=performance.now(),slow=false,auto=true,ema=.016,fr=0,was3=
 const has3=typeof H3D!=='undefined',use3=()=>has3&&!LV.flat&&!slow&&H3D.ready;if(has3){$('cred').textContent=H3D.credit;$('pic3').hidden=false}
 function onFoot(x,face,walk){if(use3()){X.save();X.translate(x,0);const ok=H3D.drawRider(X,H(),{look:S.rider||{},t:time,walk,face,size:1});X.restore();if(ok!==false)return}X.save();X.scale(face*1.25,1.25);rider(face*x/1.25,-112,time,0,false,walk);X.restore()}
 function hs(o,y=0,tilt=0){const[a,b]=zf(),h=H(),tr=G.trick;X.save();X.translate(40,-y);was3=false;
- if(use3()){X.save();X.translate(-40,UP);if(tilt)X.rotate(tilt);was3=H3D.draw(X,G.dye&&G.dye.p>.5?{...h,mane:G.dye.c}:h,{...o,key:h,gait:o.m,look:S.rider||{},shadow:false,bob:false,rear:tr&&tr.n<2?Math.sin(tr.t*Math.PI):0})!==false;X.restore()}
+ if(use3()){X.save();X.translate(-40,UP);if(tilt)X.rotate(tilt);was3=H3D.draw(X,G.dye&&G.dye.p>.5?{...h,mane:G.dye.c}:h,{...o,key:h,gaze:G.scene!=='ride'&&pm?[pm.x,pm.y-UP+y]:undefined,nuzzle:G.scene==='stable'&&G.happy>0?Math.min(1,G.happy):0,gait:o.m,look:S.rider||{},shadow:false,bob:false,rear:tr&&tr.n<2?Math.sin(tr.t*Math.PI):0})!==false;X.restore()}
  X.scale(a,b);X.translate(-40,UP);if(tilt){X.rotate(tilt)}if(!was3)horse(h,o);
  return()=>X.restore()}
 function draw(){X.setTransform(dpr*k,0,0,dpr*k,ox*dpr,gy*dpr);
@@ -843,7 +865,7 @@ function draw(){X.setTransform(dpr*k,0,0,dpr*k,ox*dpr,gy*dpr);
 function pose(legs){const tr=G.trick,tp=tr?Math.sin(tr.t*Math.PI):0;if(tr?.n===0){legs[0]=[-1.1*tp,1.5*tp];legs[2]=[-.9*tp,1.3*tp]}if(tr?.n===1)for(const i of[0,2])legs[i]=[-.8*tp,1.4*tp],legs[i+1]=[.6*tp,.3*tp];if(tr?.n===3){const q=Math.max(0,Math.sin(tr.t*19))*tp;legs[2]=[-.7*q,1.1*q]}
   X.save();if(tr?.n===0){X.translate(-120,0);X.rotate(-.42*tp);X.translate(120,0)}if(tr?.n===1)X.translate(0,-90*tp);if(tr?.n===2){X.translate(40,0);X.scale(Math.cos(tr.t*Math.PI*2),1);X.translate(-40,0)}}
 function frame(n){fr0++;requestAnimationFrame(frame);const raw=(n-last)/1000,dt=Math.min(.05,raw);last=n;if(was3&&auto&&raw<1){ema=ema*.96+raw*.04;if(++fr>120&&ema>.066)slow=true}if(timeUp||!$('adult').hidden)return;tick(dt);draw()}
-function tick(dt){time+=dt;if(tipT>0&&(tipT-=dt)<=0)tipOff();if((G.scene==='work'||G.scene==='muck')&&!ready&&!G.help&&(G.idle+=dt)>(LV.read===1?9:16))stuck();for(const q of['happy','chew','liftT','shake'])if(G[q]>0)G[q]-=dt;for(let i=0;i<5;i++)if(hop[i]>0)hop[i]-=dt;if(G.trick&&(G.trick.t+=dt*1.1)>=1)G.trick=null;if(G.fly&&(G.fly.t+=dt*1.6)>=1)G.fly=null;for(const f of G.fx){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=170*dt}G.fx=G.fx.filter(f=>f.t<f.l);if(G.scene==='ride')rideStep(dt)}
+function tick(dt){time+=dt;ambience(dt);if(tipT>0&&(tipT-=dt)<=0)tipOff();if((G.scene==='work'||G.scene==='muck')&&!ready&&!G.help&&(G.idle+=dt)>(LV.read===1?9:16))stuck();for(const q of['happy','chew','liftT','shake'])if(G[q]>0)G[q]-=dt;for(let i=0;i<5;i++)if(hop[i]>0)hop[i]-=dt;if(G.trick&&(G.trick.t+=dt*1.1)>=1)G.trick=null;if(G.fly&&(G.fly.t+=dt*1.6)>=1)G.fly=null;for(const f of G.fx){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=170*dt}G.fx=G.fx.filter(f=>f.t<f.l);if(G.scene==='ride')rideStep(dt)}
 for(const[q,n]of Object.entries({'#change':'palette','#shopGo':'coin','#beach':'drop','#shClose':'check','#jarIn':'down','#jarOut':'up','#dressUp':'shirt','#foalGo':'heart','#barnGo':'barn','#bHome':'next','#bPaint':'palette','#muckGo':'hay','#showDay':'rosette','#care':'brush','[data-w=turn]':'shirt','[data-w=jump]':'fence','[data-w=gym]':'balloon','.toHome':'barn','#back':'barn','#jump':'up','#closeDress':'check','#closeEdit':'check','#match':'match','#surprise':'star','[data-s=Horse]':'shoe','[data-s=Rider]':'person','[data-s=Outfits]':'star','#storyGo':'star','#again':'rosette','#awHome':'barn','#marks':'dots'}))document.querySelector(q).insertAdjacentHTML('afterbegin',ico(n));
 document.querySelectorAll('#shows [data-w]').forEach(b=>b.insertAdjacentHTML('beforeend','<span></span>'));
 purse();checkTime();home();booted=true;requestAnimationFrame(frame);
