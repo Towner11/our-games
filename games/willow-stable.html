@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Willow Stable</title>
-<meta name="claude:search" content="A horse-care game for kids. Pick one of four horses, build a rider, dress horse and rider in matching colours and patterns, colour and plait the mane and tail, rainbow included, enter friendly shows for rosettes, earn pretend coins for stable jobs, buy hay and shoes, and save in a jar for a trailer or a new horse, brush off the mud, clean hooves, tack up with pad, saddle, girth and bridle, ride and jump, hop off and walk beside the horse, then untack, wash and feed it. Tap the horse for tricks, splash through puddles and earn a rainbow ride. Short stable notes speak when tapped, the horse dreams up treats to eat, and grown-ups can set reading, math and daily play time.">
+<meta name="claude:search" content="A horse-care game for kids. Pick one of four horses, build a rider, dress horse and rider in matching colours and patterns, colour and plait the mane and tail, rainbow included, enter friendly shows for rosettes, earn pretend coins for stable jobs, buy hay and shoes, and save in a jar for a trailer, a pony or a new horse, pick two horses to be the family of a foal and look after it as it grows, choose rainbow for every colour, brush off the mud, clean hooves, tack up with pad, saddle, girth and bridle, ride and jump, hop off and walk beside the horse, then untack, wash and feed it. Tap the horse for tricks, splash through puddles and earn a rainbow ride. Short stable notes speak when tapped, the horse dreams up treats to eat, and grown-ups can set reading, math and daily play time.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&display=swap">
 <style>
@@ -19,7 +19,8 @@ button[aria-pressed=true]{background:#ffc83d;color:#3a2118;box-shadow:0 5px 0 #c
 #stable h1{font-size:clamp(42px,8vw,76px);line-height:1;font-weight:800;color:#fff6e6;text-align:center;text-shadow:0 4px 0 #5c2c19,0 0 22px #5c2c19}
 #names{margin-top:auto}#names button{min-width:110px}
 #edit{background:#fff6e6;border-radius:24px;padding:16px;margin:auto auto 0;max-width:640px;width:100%;pointer-events:auto;display:grid;gap:12px}
-#edit label{display:flex;gap:10px;align-items:center;justify-content:center}#hname{font:inherit;font-size:20px;padding:8px 14px;border:3px solid #c9a67c;border-radius:14px;width:190px;background:#fff;color:#3a2118;user-select:text;-webkit-user-select:text}
+#edit label{display:flex;gap:10px;align-items:center;justify-content:center}#fam{place-items:start center}#fam .card{padding:18px}#famN{display:flex;gap:10px;align-items:center;justify-content:center}#famSay{min-height:24px;font-weight:800;color:#99204a}
+#hname,#fname{font:inherit;font-size:20px;padding:8px 14px;border:3px solid #c9a67c;border-radius:14px;width:190px;background:#fff;color:#3a2118;user-select:text;-webkit-user-select:text}
 .sw button{width:50px;min-width:50px;padding:0;border:4px solid #fff;box-shadow:0 0 0 2px #c9a67c}.sw button[aria-pressed=true]{box-shadow:0 0 0 5px #d6336c}
 .go{font-size:26px;min-height:66px;padding:8px 34px}
 #steps{display:flex;gap:6px;justify-content:center;margin-top:auto;flex-wrap:wrap}#steps button{font-size:16px;padding:4px 13px}#steps .go{font-size:26px;padding:8px 34px}
@@ -50,12 +51,13 @@ svg.ln{fill:none;stroke-width:2.800}#steps svg,#gaits svg,#dress svg,#back svg,.
 <div id="names" class="row"></div>
 <div id="edit" hidden><label for="hname">Name <input id="hname" maxlength="12" autocomplete="off"></label><div class="row sw" id="coats"></div><div class="row sw" id="tacks"></div><div class="row"><button id="marks" class="quiet">Change markings</button><button id="closeEdit">Done</button></div></div>
 <div id="theme" hidden></div><div id="wearing" role="status" hidden></div><div id="dress" hidden><div class="row" id="tabs"><button data-s="Horse">Horse</button><button data-s="Rider">Rider</button><button id="closeDress">Done</button></div><div class="row" id="pieces"></div><div class="row sw" id="cols"></div><div class="row"><button id="pat" class="quiet">Pattern</button><button id="match" class="quiet">Match all</button><button id="surprise" class="quiet">Surprise!</button></div></div>
-<div class="row" id="homeGo"><button id="change" class="quiet">Change looks</button><button id="dressUp" class="quiet">Dress up</button><button id="showDay" class="quiet">Show day</button><button id="shopGo" class="quiet"><span id="purse">Shop</span></button><button id="care" class="go">Let's go</button></div></div>
+<div class="row" id="homeGo"><button id="change" class="quiet">Change looks</button><button id="dressUp" class="quiet">Dress up</button><button id="showDay" class="quiet">Show day</button><button id="foalGo" class="quiet">Foal</button><button id="shopGo" class="quiet"><span id="purse">Shop</span></button><button id="care" class="go">Let's go</button></div></div>
 <div id="work" class="ui" hidden><div class="bar"><button class="quiet toHome">Stable</button><span class="gap"></span><div class="pill" id="rib"></div></div><div id="note"><div id="say" role="status"></div><button id="hear" class="quiet" aria-label="Read the note to me"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#3a2118" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h5l8-7v22l-8-7H4z" fill="#3a2118"/><path d="M22 11q4 5 0 10M26 7q7 9 0 18"/></svg></button></div><div id="hint" role="status" hidden></div><div id="steps"></div></div>
 <div id="ride" class="ui" hidden><div class="bar"><button class="quiet" id="back">Go back to barn</button><span class="gap"></span><div class="pill" id="score"></div></div><div id="say2" role="status"></div>
 <div class="low"><div class="row" id="gaits"></div><button id="jump">Jump</button></div></div>
 <div id="shows" class="sheet" hidden><div class="card"><h2>Show day</h2><p>Pick a show.</p><div class="row"><button data-w="turn">Best turned out</button><button data-w="jump">Jumping</button><button data-w="gym">Balloon race</button><button id="beach" hidden>Beach ride</button><button id="noShow" class="quiet">Not now</button></div></div></div>
 <div id="award" class="sheet" hidden><div class="card"><svg viewBox="0 0 150 190" aria-hidden="true"><path d="M52 92L34 182L62 166L74 188L82 100ZM98 92L116 182L88 166L76 188L68 100Z" fill="currentColor"/><circle cx="75" cy="66" r="52" fill="currentColor" stroke="#fff" stroke-width="7" stroke-dasharray="15 8"/><circle cx="75" cy="66" r="32" fill="#fff6e6"/><path d="M75 44l7 14 15 2-11 11 3 15-14-7-14 7 3-15-11-11 15-2z" fill="#ffc83d"/></svg><h2 id="awName"></h2><p id="awText" role="status"></p><div class="row"><button id="again">More shows</button><button id="awHome" class="quiet">Stable</button></div></div></div>
+<div id="fam" class="sheet" hidden><div class="card"><h2 id="famT"></h2><p id="famP"></p><div class="row" id="famList"></div><label id="famN" hidden>Name <input id="fname" maxlength="12" autocomplete="off"></label><p id="famSay" role="status"></p><div class="row"><button id="famGo" hidden></button><button id="famClose" class="quiet">Not now</button></div></div></div>
 <div id="shop" class="sheet" hidden><div class="card"><h2>Shop</h2><p id="shPurse"></p>
 <h3>Needs</h3><div class="row"><button data-b="hay"></button><button data-b="shoes"></button></div><p id="shNeeds"></p>
 <h3>Wants</h3><div class="row"><button data-b="rainbow"></button></div>
@@ -78,7 +80,7 @@ const $=i=>document.getElementById(i);
 /* button pictures, for a child who can not read the words yet; a name starting with ~ is drawn as lines */
 const IC={palette:'M12 2a10 10 0 1 0 0 20c2 0 2.500-1.500 1.500-3s0-3 2-3h3a4 4 0 0 0 4-4c0-5.500-4.700-10-10.500-10zM7 11a1.500 1.500 0 1 1 0 .01zM10 6.500a1.500 1.500 0 1 1 0 .01zM15 6.500a1.500 1.500 0 1 1 0 .01z',shirt:'M8 3L3 6l2 4 2-1v11h10V9l2 1 2-4-5-3a3 3 0 0 1-6 0z',rosette:'M12 2a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM8 15l-2 7 4-2 2 2 2-2 4 2-2-7z',brush:'M3 7h18v5H3zM5 13v6M9 13v6M13 13v6M17 13v6',fence:'~M5 4v17M19 4v17M5 9h14M5 14h14',balloon:'M12 2a6 7 0 1 0 0 14a6 7 0 0 0 0-14zM12 16l-1 2h2zM12 18c-2 2 2 2 0 4',
  shoe:'~M7 20v-9a5 5 0 0 1 10 0v9',tack:'M4 9c3 2 9 2 12-1c2 1 3 3 3 5c-3 2-5 2-6 5H9c0-3-3-4-5-5z',play:'M7 4l12 8-12 8z',down:'~M12 4v13M6 11l6 6 6-6',up:'~M12 20V7M6 13l6-6 6 6',drop:'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',apple:'M12 8c-2-2-7-1-7 5s3 8 5 8 1-1 2-1 1 1 2 1 5-2 5-8-5-7-7-5zM12 8c0-2 1-4 3-5',barn:'M3 11l9-7 9 7v9h-6v-6H9v6H3z',
- c1:'~M9 6l6 6-6 6',c2:'~M6 6l6 6-6 6M13 6l6 6-6 6',c3:'~M3 6l6 6-6 6M9 6l6 6-6 6M15 6l6 6-6 6',pause:'M7 6h4v12H7zM13 6h4v12h-4z',star:'M12 2l3 7 7 .700-5.300 4.800 1.600 7.200L12 18l-6.300 3.700 1.600-7.200L2 9.700 9 9z',check:'~M5 12l5 5 9-10',next:'~M5 12h13M12 6l6 6-6 6',match:'M3 8h7v8H3zM14 8h7v8h-7z',dots:'M6 6a2 2 0 1 1 0 .01zM16 6a2 2 0 1 1 0 .01zM11 14a2 2 0 1 1 0 .01zM18 18a2 2 0 1 1 0 .01z',person:'M12 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM5 21c0-5 3-8 7-8s7 3 7 8z',coin:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7a5 5 0 1 1 0 10a5 5 0 0 1 0-10z',hay:'~M4 8h16v11H4zM9 8v11M15 8v11',trailer:'M2 6h15v9H2zM17 12h5v2h-5zM5 17a2 2 0 1 1 0 .01zM12 17a2 2 0 1 1 0 .01z'};
+ c1:'~M9 6l6 6-6 6',c2:'~M6 6l6 6-6 6M13 6l6 6-6 6',c3:'~M3 6l6 6-6 6M9 6l6 6-6 6M15 6l6 6-6 6',pause:'M7 6h4v12H7zM13 6h4v12h-4z',star:'M12 2l3 7 7 .700-5.300 4.800 1.600 7.200L12 18l-6.300 3.700 1.600-7.200L2 9.700 9 9z',check:'~M5 12l5 5 9-10',next:'~M5 12h13M12 6l6 6-6 6',match:'M3 8h7v8H3zM14 8h7v8h-7z',dots:'M6 6a2 2 0 1 1 0 .01zM16 6a2 2 0 1 1 0 .01zM11 14a2 2 0 1 1 0 .01zM18 18a2 2 0 1 1 0 .01z',person:'M12 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM5 21c0-5 3-8 7-8s7 3 7 8z',heart:'M12 21C-2 11 5 1 12 8C19 1 26 11 12 21Z',coin:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7a5 5 0 1 1 0 10a5 5 0 0 1 0-10z',hay:'~M4 8h16v11H4zM9 8v11M15 8v11',trailer:'M2 6h15v9H2zM17 12h5v2h-5zM5 17a2 2 0 1 1 0 .01zM12 17a2 2 0 1 1 0 .01z'};
 const ico=n=>`<svg viewBox="0 0 24 24" aria-hidden="true" class="i${IC[n][0]==='~'?' ln':''}"><path fill-rule="evenodd" d="${IC[n].replace('~','')}"/></svg>`;
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 let T=store.get('playtime',{lim:0,day:dayKey(),used:0}),timeUp=false,gate=0;
@@ -107,21 +109,25 @@ document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{muted=!muted;store.s
 
 /* ---------- horses ---------- */
 const COATS=[['#a4582c','#7c3d1c','#2b1a14','#2b1a14'],['#c4703a','#9c5226','#b5602e','#9c5226'],['#3b3235','#27201f','#171214','#1b1617'],['#c9ccd3','#9ba0ab','#f0f1f5','#7f8490'],['#e3b25f','#c08c3c','#fff3d6','#c99c52'],['#f4ece0','#cfc3b3','#e9dccb','#d8cab8'],['#d8b47a','#b08a50','#3a2a20','#3a2a20'],['#8e97a8','#6a7283','#23242b','#23242b'],['#dba390','#b87a68','#f3e3d6','#b87a68'],['#6b3a26','#4d2718','#d9b380','#4d2718']];
-const TACK=['#d6336c','#2f6fd0','#2f9e63','#7a4bc4','#e8862a','#20a5a5','#1f2f5c','#c22f3a','#6d2646','#b79ae0','#f2a3b5','#8fd6b8','#f4c63d','#2b2a30'];
-const CNAME=['Raspberry','Blue','Green','Purple','Orange','Teal','Navy','Red','Plum','Lilac','Rose','Mint','Yellow','Black'];
+const TACK=['#d6336c','#2f6fd0','#2f9e63','#7a4bc4','#e8862a','#20a5a5','#1f2f5c','#c22f3a','#6d2646','#b79ae0','#f2a3b5','#8fd6b8','#f4c63d','#2b2a30','rb'];
+const CNAME=['Raspberry','Blue','Green','Purple','Orange','Teal','Navy','Red','Plum','Lilac','Rose','Mint','Yellow','Black','Rainbow'];
 /* outfit: colour number for each piece; -1 is not worn. Old saves have none of this and keep their look. */
 const PIECE={pad:'saddle pad',bonnet:'ear bonnet',wraps:'leg wraps',rug:'rug',hat:'hat',top:'top'},OPT=['bonnet','wraps'];
 /* the rider is one character shared by all horses: numbers into these lists, 0 when unsaved */
 const ME={hair:'hair',skin:'face',jods:'jodhpurs',boots:'boots'},SIDE={Horse:['mane','pad','bonnet','wraps','rug'],Rider:['hair','skin','hat','top','jods','boots']};
-const LOOK={hair:[['#7a4426','#2a2022','#4b2c1d','#e7bd62','#c4592a','#f08cb4','#8a63d2','#3f8fe0'],['Brown','Black','Dark brown','Blonde','Ginger','Pink','Purple','Blue']],skin:[['#f0bd98','#f9d9c0','#d99a6c','#b97a4e','#8d5836','#5d3a26'],['','','','','','']],jods:[['#f2eee6',...TACK],['Cream',...CNAME]],boots:[['#2c201d','#7a4426','#b98250',...TACK],['Dark','Brown','Tan',...CNAME]]};
-const STYLES=['Ponytail','Plait','Bunches','Short hair'],me=p=>S.rider?.[p]??0,mc=p=>LOOK[p][0][me(p)]??LOOK[p][0][0];
-const wr=(h,p)=>h.wear?.[p]??(OPT.includes(p)||p==='hat'?-1:h.tack),wc=(h,p)=>TACK[wr(h,p)]??'#2c2a3a';
+const LOOK={hair:[['#7a4426','#2a2022','#4b2c1d','#e7bd62','#c4592a','#f08cb4','#8a63d2','#3f8fe0','rb'],['Brown','Black','Dark brown','Blonde','Ginger','Pink','Purple','Blue','Rainbow']],skin:[['#f0bd98','#f9d9c0','#d99a6c','#b97a4e','#8d5836','#5d3a26'],['','','','','','']],jods:[['#f2eee6',...TACK],['Cream',...CNAME]],boots:[['#2c201d','#7a4426','#b98250',...TACK],['Dark','Brown','Tan',...CNAME]]};
+const STYLES=['Ponytail','Plait','Bunches','Short hair'],me=p=>S.rider?.[p]??0,mc=p=>P(LOOK[p][0][me(p)]??LOOK[p][0][0]);
+const wr=(h,p)=>h.wear?.[p]??(OPT.includes(p)||p==='hat'?-1:h.tack),wc=(h,p)=>P(TACK[wr(h,p)]??'#2c2a3a');
 const base=[['Maple',0,0,1],['Biscuit',4,3,3],['Pepper',3,1,2],['Domino',5,2,4]].map(([name,coat,tack,mark])=>({name,coat,tack,mark,ribbons:0}));
 const XH=[['Clover',6,2,1],['Shadow',7,3,3],['Honey',8,4,0],['Comet',9,5,2]].map(([name,coat,tack,mark])=>({name,coat,tack,mark,ribbons:0}));
-const S=Object.assign({h:base,cur:0},store.get('willow',{}));if(!Array.isArray(S.h)||S.h.length<4||S.h.length>8||S.h.some(h=>!h||typeof h!=='object'))S.h=base;S.h.forEach((h,i)=>{for(const f of['name','coat','tack','mark','ribbons'])if(typeof h[f]!==typeof(base[i]||XH[i-4])[f])h[f]=(base[i]||XH[i-4])[f];if(!COATS[h.coat])h.coat=0;if(!TACK[h.tack])h.tack=0});if(!S.h[S.cur])S.cur=0;if(S.wall&&!Array.isArray(S.wall))delete S.wall;if(S.cls&&typeof S.cls!=='object')delete S.cls;
+const XP=[['Pippin',4,9,2],['Bramble',2,11,3],['Toffee',1,12,1],['Snowdrop',5,10,0]].map(([name,coat,tack,mark])=>({name,coat,tack,mark,ribbons:0,size:1}));
+const S=Object.assign({h:base,cur:0},store.get('willow',{}));if(!Array.isArray(S.h)||S.h.length<4||S.h.length>12||S.h.some(h=>!h||typeof h!=='object'))S.h=base;S.h.forEach((h,i)=>{for(const f of['name','coat','tack','mark','ribbons'])if(typeof h[f]!==typeof(base[i]||XH[i-4]||base[0])[f])h[f]=(base[i]||XH[i-4]||base[0])[f];if(!COATS[h.coat])h.coat=0;if(!TACK[h.tack])h.tack=0;if(h.size===2&&!(h.grow>=0))h.grow=0});if(!S.h[S.cur])S.cur=0;if(S.wall&&!Array.isArray(S.wall))delete S.wall;if(S.cls&&typeof S.cls!=='object')delete S.cls;
 /* pretend money: a purse, a savings jar, hay and shoes that run down, and things bought. All default when missing. */
 if(!(S.coins>=0))S.coins=0;if(!(S.hay>=0))S.hay=2;if(!(S.shoes>=0))S.shoes=2;if(!S.jar||typeof S.jar!=='object'||!(S.jar.n>=0))S.jar={goal:'trailer',n:0};if(!S.own||typeof S.own!=='object')S.own={};if(S.rider&&typeof S.rider!=='object')delete S.rider;
 const save=()=>store.set('willow',S);const H=()=>S.h[S.cur];
+/* size: 0 or missing is a horse, 1 a pony, 2 a foal. A foal has grow (jobs done so far) and big (the size it grows up to). mc is the coat number its own mane colour comes from. */
+const GROW=10,PONY=[.84,.76],zf=(h=H())=>{if(h.size!==2)return h.size===1?PONY:[1,1];const b=h.big===1?PONY:[1,1],q=Math.min(1,(h.grow||0)/GROW)*.55;return[.58+(b[0]-.58)*q,.64+(b[1]-.64)*q]},foal=(h=H())=>h.size===2,loc=(x,y)=>{const[a,b]=zf();return[40+(x-40)/a,y/b]},wld=(x,y)=>{const[a,b]=zf();return[40+(x-40)*a,y*b]};
+function grow(){const h=H();if(h.size!==2)return;h.grow=(h.grow||0)+1;if(h.grow<GROW){save();return}h.size=h.big===1?1:0;delete h.grow;delete h.big;save();return h.name+' is all grown up!'}
 
 const cv=$('c'),X=cv.getContext('2d');let W,HT,k,ox,gy,dpr;
 function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;HT=innerHeight;cv.width=W*dpr;cv.height=HT*dpr;const q=HT>W;const ride=typeof G!=='undefined'&&G.scene==='ride';k=Math.min(W/(q?(ride?860:720):900),HT/(ride?1160:q?1150:980));ox=W/2-40*k;gy=HT*(q?.64:.74);if(typeof G!=='undefined'&&G.dress){k*=q?.94:.86;ox=W/2-60*k;gy=HT*(q?.66:.65)}}
@@ -135,9 +141,11 @@ const E=(c,x,y,a,b=a,r=0)=>{X.fillStyle=c;X.beginPath();X.ellipse(x,y,a,b,r,0,7)
 const F=(c,d)=>{X.fillStyle=c;X.fill(typeof d==='string'?new Path2D(d):d)};
 const RR=(c,x,y,w,h,r)=>{X.fillStyle=c;X.beginPath();X.roundRect(x,y,w,h,r);X.fill()};
 /* small cloth patterns: 1 stars, 2 hearts, 3 spots, 4 checks */
-const RB=['#e23b3b','#f59a2e','#ffd94a','#4fb860','#3f8fe0','#9a5fd0'];
+const RB=['#e23b3b','#f59a2e','#ffd94a','#4fb860','#3f8fe0','#9a5fd0'],PB=['#ff9aa8','#ffc38a','#fff0a0','#a8e6b0','#a4d4ff','#d2b4f5'];
+/* rainbow is colour 'rb' in every colour list: painted as repeating stripes on the canvas, and as a gradient on a button */
+const RBP=(()=>{const c=document.createElement('canvas');c.width=8;c.height=60;const x=c.getContext('2d');RB.forEach((v,i)=>{x.fillStyle=v;x.fillRect(0,i*10,8,10)});return X.createPattern(c,'repeat')})(),P=c=>c==='rb'?RBP:c,RBCSS=`linear-gradient(90deg,${RB.map((v,i)=>v+' '+i*16.7+'% '+(i+1)*16.7+'%').join(',')})`,css=c=>c==='rb'?RBCSS:c;
 const STAR='M0-9L2.600-3L9-2.800L4 1.500L5.800 8L0 4.300L-5.800 8L-4 1.500L-9-2.800L-2.600-3Z',HEART='M0 8C-14-3-8-12 0-5C8-12 14-3 0 8Z',MO=[0,new Path2D(STAR),new Path2D(HEART)];
-function motif(p,x0,y0,x1,y1,g=30,z=1){if(!p)return;if(p===5){X.globalAlpha=.92;RB.forEach((c,i)=>{X.fillStyle=c;X.fillRect(x0,y0+(y1-y0)*i/6,x1-x0,(y1-y0)/6+1)});X.globalAlpha=1;return}X.globalAlpha=.8;if(p===4){for(let x=x0;x<x1;x+=g)L('#fff6e6',4*z,[x,y0],[x,y1]);for(let y=y0;y<y1;y+=g)L('#fff6e6',4*z,[x0,y],[x1,y])}
+function motif(p,x0,y0,x1,y1,g=30,z=1){if(!p)return;if(p>4){X.globalAlpha=.92;(p===6?PB:RB).forEach((c,i)=>{X.fillStyle=c;X.fillRect(x0,y0+(y1-y0)*i/6,x1-x0,(y1-y0)/6+1)});X.globalAlpha=1;if(p===6)for(let y=y0+g*.4,j=0;y<y1;y+=g*.8,j++)for(let x=x0+(j%2)*g/2;x<x1;x+=g){X.save();X.translate(x,y);X.scale(z*.75,z*.75);F('#fff',MO[1]);X.restore()}return}X.globalAlpha=.8;if(p===4){for(let x=x0;x<x1;x+=g)L('#fff6e6',4*z,[x,y0],[x,y1]);for(let y=y0;y<y1;y+=g)L('#fff6e6',4*z,[x0,y],[x1,y])}
  else for(let y=y0,j=0;y<y1;y+=g*.8,j++)for(let x=x0+(j%2)*g/2;x<x1;x+=g)if(p===3)E('#fff6e6',x,y,4.5*z);else{X.save();X.translate(x,y);X.scale(z*.8,z*.8);F('#fff6e6',MO[p]);X.restore()}X.globalAlpha=1}
 function cloth(c,d,p,...b){F(c,d);if(p){X.save();X.clip(new Path2D(d));motif(p,...b);X.restore()}}
 let WR=null;
@@ -157,10 +165,10 @@ function leg(l,i,a,h,far){const[c0,c1,,pt]=COATS[h.coat];X.save();X.translate(l.
 function gait(g,p){const s=Math.sin,o=g==='canter'?[2.1,.3,2.9,0]:g==='trot'?[0,Math.PI,Math.PI,0]:[0,1.57,3.14,4.71],A=g==='canter'?.62:g==='trot'?.42:.27,K=g==='canter'?1.15:g==='trot'?.95:.5;
  return LEGS.map((l,i)=>{const q=p+o[i],u=s(q)*A,b=Math.max(0,s(q+1.9))*K;return[-u,l.f?b:b*.8-.05]})}
 const still=[[0,0],[.06,-.06],[0,0],[.06,-.06]];
-function horse(h,o={}){const[c0,c1,mc]=COATS[h.coat],t=o.t||0,a=o.legs||still,sw=Math.sin(t*1.7)*.07+(o.run||0),tc=TACK[h.tack],g=o.gear||{},pt=h.pat||0;WR=g.wraps&&wr(h,'wraps')>=0?wc(h,'wraps'):null;
+function horse(h,o={}){const[c0,c1,m0]=COATS[h.coat],mc=COATS[h.mc]?.[2]??m0,t=o.t||0,a=o.legs||still,sw=Math.sin(t*1.7)*.07+(o.run||0),tc=P(TACK[h.tack]),g=o.gear||{},pt=h.pat||0;WR=g.wraps&&wr(h,'wraps')>=0?wc(h,'wraps'):null;
  /* mane and tail: own colour, a colour number, or 14 for rainbow; mst 1 is plaited. A new colour fades in as it is brushed. */
  const hc=h.mane??-1,dy=G.dye&&h===H()?G.dye:null,hf=(c,x0,y0,x1,y1)=>{if(c!==14)return TACK[c]??mc;const q=X.createLinearGradient(x0,y0,x1,y1);RB.forEach((v,i)=>{q.addColorStop(i/6,v);q.addColorStop((i+1)/6-.001,v)});return q},hair=(dr,...bx)=>{dr(hf(hc,...bx));if(dy){X.globalAlpha=Math.min(1,dy.p);dr(hf(dy.c,...bx));X.globalAlpha=1}};
- /* tail */X.save();X.translate(-166,-66);X.rotate(sw+(o.run?.35:0));hair(f=>{if(h.mst){for(let i=0;i<6;i++)E(f,-2-i*7,14+i*25,15-i*1.2,17);F(f,'M-50 152C-58 176-52 196-44 208C-36 194-32 176-36 156Z');for(let i=1;i<7;i++)L(tc,4,[-12-i*7+7,i*25+1],[10-i*7+7,i*25+3])}else F(f,'M8-10C-18-16-40 6-44 44C-50 92-38 128-58 176C-30 168-16 140-14 110C-8 132-10 146-16 162C6 140 14 90 4 50C0 26 6 10 14 4Z')},0,0,-50,178);X.restore();
+ /* tail */X.save();X.translate(-166,-66);X.rotate(sw+(o.run?.35:0));if(h.size===2)X.scale(.8,.55);hair(f=>{if(h.mst){for(let i=0;i<6;i++)E(f,-2-i*7,14+i*25,15-i*1.2,17);F(f,'M-50 152C-58 176-52 196-44 208C-36 194-32 176-36 156Z');for(let i=1;i<7;i++)L(tc,4,[-12-i*7+7,i*25+1],[10-i*7+7,i*25+3])}else F(f,'M8-10C-18-16-40 6-44 44C-50 92-38 128-58 176C-30 168-16 140-14 110C-8 132-10 146-16 162C6 140 14 90 4 50C0 26 6 10 14 4Z')},0,0,-50,178);X.restore();
  leg(LEGS[0],0,a[0],h,1);leg(LEGS[1],1,a[1],h,1);
  F(g.bonnet?wc(h,'bonnet'):c1,'M212-246C206-268 210-284 220-292C232-280 236-262 232-248Z');
  F(c0,body);X.save();X.clip(body);
@@ -173,7 +181,7 @@ function horse(h,o={}){const[c0,c1,mc]=COATS[h.coat],t=o.t||0,a=o.legs||still,sw
  const dark=h.coat===5||h.coat===4?'#d9a08f':'#4b3430';X.globalAlpha=.6;E(dark,300,-122,24,22);X.globalAlpha=1;X.restore();
  leg(LEGS[2],2,a[2],h);leg(LEGS[3],3,a[3],h);
  F(c0,'M220-246C216-272 224-288 236-296C246-282 246-262 240-246Z');F('#e9b9a2','M227-254C225-270 230-280 235-286C240-276 239-262 236-252Z');
- hair(f=>{if(h.mst)for(let i=0;i<7;i++){const x=218-i*19,y=-244+i*24;E(f,x-8,y+12,12,16,-.6);L(tc,4,[x-17,y+3],[x+3,y-5])}else F(f,mane);F(f,lock)},225,-262,95,-80);
+ hair(f=>{if(h.mst)for(let i=0;i<7;i++){const x=218-i*19,y=-244+i*24;E(f,x-8,y+12,12,16,-.6);L(tc,4,[x-17,y+3],[x+3,y-5])}else if(h.size===2)for(let i=0;i<7;i++)E(f,212-i*18,-240+i*23,13,15,-.6);else F(f,mane);F(f,lock)},225,-262,95,-80);
  if(g.bonnet){const b=wc(h,'bonnet');F(b,'M217-244C212-274 222-292 236-300C250-284 249-262 243-246Z');F(b,'M213-252C226-258 236-256 243-250C250-240 256-230 260-219C250-222 246-214 240-220C234-214 230-226 224-226C218-228 214-240 213-252Z');L('#ffd34d',3,[260,-219],[250,-221],[245,-216],[240,-220],[233,-217],[224,-226],[215,-238]);L('#ffffff66',3,[230,-256],[235,-286])}
  /* face */E('#2a1712',252,-206,8.500,10);E('#fff',255,-210,3);if((t%4)<.13||o.happy){E(c0,252,-206,12);L('#2a1712',4,[242,-206],[251,-201],[261,-207])}
  E('#2a1712',300,-136,3.500,5,.5);L('#2a171299',3,[303,-120],[292,-117],[284,-120]);
@@ -186,7 +194,7 @@ function horse(h,o={}){const[c0,c1,mc]=COATS[h.coat],t=o.t||0,a=o.legs||still,sw
  if(g.bridle){L('#5a3420',7,[222,-248],[240,-196],[272,-142]);L('#5a3420',7,[264,-190],[250,-142]);L('#5a3420',8,[290,-166],[266,-126]);L(tc,7,[230,-238],[250,-238]);E('#d9b25a',279,-132,6);
   X.strokeStyle='#5a3420';X.lineWidth=5;X.beginPath();X.moveTo(279,-132);X.quadraticCurveTo(180,o.rider?-110:-70,o.rider?92:86,o.rider?-146:-112);X.stroke()}
  else if(!o.bare){L(tc,8,[222,-248],[244,-180],[276,-146]);L(tc,8,[288,-164],[264,-124]);E('#d9b25a',274,-144,5)}
- if(o.rider)rider(28,-112,o.t,tc,true)}
+ if(o.rider){const[a,b]=zf(h);X.save();X.translate(28,-112);X.scale(1/a,1/b);rider(0,0,o.t,tc,true);X.restore()}}
 function rider(x,y,t,_,sit,walk=0){const h=H(),tc=wc(h,'top'),hat=wc(h,'hat'),jo=mc('jods'),bo=mc('boots'),sk=mc('skin'),hr=mc('hair'),st=me('style');X.save();X.translate(x,y);
  if(sit){L(jo,26,[2,-6],[48,26],[38,74]);F(bo,'M24 54L54 58L48 106L70 112L70 122L28 122Z')}
  else{const a=Math.sin(walk*2)*26;for(const s of[-1,1]){const o=s*8;L(jo,19,[s*6,0],[o+s*a*.5,50]);L(bo,18,[o+s*a*.5,48],[o+s*a,100]);L(bo,15,[o+s*a,104],[o+s*a+14,105])}}
@@ -249,14 +257,14 @@ function newCard(){const m=LV.math;if(m===1){const a=rnd(1,2);return{Apple:a,Car
  if(m===2){const a=rnd(2,4),b=rnd(1,3);return{t:a+' + '+b,n:a+b,w:pickOf(['Apple','Carrot'])}}
  const b=rnd(2,3),e=rnd(2,3);return{t:b+' bags of '+e,n:b*e,w:pickOf(['Apple','Carrot'])}}
 function treat(f){const c=G.card;if(c.t)c.n--;else if(c[f]>0)c[f]--;else{G.shake=.7;neigh();tip('Full of '+f.toLowerCase()+'s!');return}
- G.chew=1.2;for(let i=0;i<4;i++)tone(180,.06,'square',.05,120,i*.2);spark(300,-360,'#d6336c','h',4);
+ G.chew=1.2;for(let i=0;i<4;i++)tone(180,.06,'square',.05,120,i*.2);spark(...wld(300,-360),'#d6336c','h',4);
  if(c.t?c.n<1:c.Apple+c.Carrot<1){G.stage='blanket';note(true);trick();tip('Yum, yum, yum!')}}
 function dream(){X.save();X.translate(0,72);const c=G.card;X.fillStyle='#fffaf2';E('#fffaf2',168,-452,8);E('#fffaf2',146,-470,13);RR('#fffaf2',-120,-540,250,92,40);X.fillStyle='#3a2118';X.textAlign='center';X.textBaseline='middle';
  const ic=(f,x)=>{X.save();X.translate(x,-492);X.scale(.55,.55);foods[f](0,0);X.restore();X.fillStyle='#3a2118'},tx=(t,x,z)=>{X.font='800 '+z+'px Grandstander,ui-rounded,system-ui,sans-serif';X.fillText(t,x,-490)};
  if(c.t){tx(c.t,-28,c.t.length>6?26:42);ic(c.w,92)}else{const l=['Apple','Carrot'].filter(f=>c[f]>0);l.forEach((f,i)=>{const x=5+(l.length>1?(i?57:-57):0);tx(c[f],x-24,46);ic(f,x+22)})}X.restore()}
 /* tricks: tap the horse */
 function trick(){if(G.trick)return;let n;do n=rnd(0,3);while(n===G.lastTrick);G.lastTrick=n;G.trick={n,t:0};G.happy=1.2;neigh();spark(200,-400,'#d6336c','h',6)}
-function go(i){if(i===3){if(!G.gear.bridle){go(2);return}return startRide()}
+function go(i){if(foal()&&i>1&&i<5)i=5;if(i===3){if(!G.gear.bridle){go(2);return}return startRide()}
  G.scene='work';G.step=i;ready=false;drag=null;G.fly=null;G.suds=[];G.happy=0;G.food={};G.stage='food';tipOff();delete G.gear.blanket;G.rinse=false;
  if(i===0){G.gear={};G.mud=Array.from({length:17},(_,n)=>({x:-158+(n*71)%290+Math.random()*14,y:-74+(n*43)%116,r:16+(n*7)%15,d:1}));G.mud.push({x:190,y:-170,r:17,d:1},{x:176,y:-118,r:16,d:1},{x:268,y:-160,r:13,d:1})}
  if(i===1)G.hoof=[1,1,1,1];if(i===2){G.gear={};setOrder()}
@@ -264,21 +272,21 @@ function go(i){if(i===3){if(!G.gear.bridle){go(2);return}return startRide()}
  if(i===5){G.gear={};G.mud=Array.from({length:12},(_,n)=>({x:-150+(n*83)%290,y:-74+(n*37)%112,r:16+(n*5)%10,d:1}));G.need=14}
  if(i===6){G.gear={};G.mud=[]}
  if(i===6)G.card=newCard();tool={x:200,y:95};screens();note()}
-function done(t){if(ready)return;ready=true;earn(G.step===6?5:2);if(G.step===6&&S.hay>0){S.hay--;save()}if(G.step!==6)trick();G.happy=2.5;yay();for(let i=0;i<26;i++)G.fx.push({x:40+(Math.random()-.5)*380,y:-260-Math.random()*160,vx:(Math.random()-.5)*160,vy:-90-Math.random()*90,t:0,l:1.7,c:['#d6336c','#ffc83d','#fff','#2f9e63'][i%4],s:'h'});say(t);screens()}
+function done(t){if(ready)return;ready=true;earn(G.step===6?5:2);if(G.step===6&&S.hay>0){S.hay--;save()}if(G.step!==6)trick();G.happy=2.5;yay();for(let i=0;i<26;i++)G.fx.push({x:40+(Math.random()-.5)*380,y:-260-Math.random()*160,vx:(Math.random()-.5)*160,vy:-90-Math.random()*90,t:0,l:1.7,c:['#d6336c','#ffc83d','#fff','#2f9e63'][i%4],s:'h'});say(grow()||t);screens()}
 function screens(){size();pid=null;pm=null;drag=null;$('stable').hidden=G.scene!=='stable';$('work').hidden=G.scene!=='work';$('ride').hidden=G.scene!=='ride';$('rib').textContent=H().name+' · '+H().ribbons+(H().ribbons===1?' rosette':' rosettes')+' · '+S.coins+(S.coins===1?' coin':' coins');
- if(G.scene==='work')$('steps').innerHTML=ready?`<button class="go" id="nx">${ico('next')}${['Clean the hooves','Tack up','Go for a ride','','Wash','Feed','Back to the stable'][G.step]}</button>`:STEPS.map((s,i)=>`<button data-i="${i}" aria-pressed="${i===G.step}">${ico(['brush','shoe','tack','play','down','drop','apple'][i])}${s[0]}</button>`).join('');
- const n=$('nx');if(n)n.onclick=()=>{tone(600);G.step===6?home():go(G.step+1)};document.querySelectorAll('#steps [data-i]').forEach(b=>b.onclick=()=>{tone(500);go(+b.dataset.i)})}
+ if(G.scene==='work')$('steps').innerHTML=ready?`<button class="go" id="nx">${ico('next')}${foal()&&G.step===1?'Wash':['Clean the hooves','Tack up','Go for a ride','','Wash','Feed','Back to the stable'][G.step]}</button>`:STEPS.map((s,i)=>foal()&&i>1&&i<5?'':`<button data-i="${i}" aria-pressed="${i===G.step}">${ico(['brush','shoe','tack','play','down','drop','apple'][i])}${s[0]}</button>`).join('');
+ const n=$('nx');if(n)n.onclick=()=>{tone(600);G.step===6?home():go(foal()&&G.step===1?5:G.step+1)};document.querySelectorAll('#steps [data-i]').forEach(b=>b.onclick=()=>{tone(500);go(+b.dataset.i)})}
 function home(){G.scene='stable';G.gear={};G.mud=[];G.hoof=[0,0,0,0];G.suds=[];tipOff();$('edit').hidden=true;$('homeGo').hidden=false;screens();names();try{speechSynthesis.cancel()}catch{}}
-function names(){const n=$('names');n.hidden=!$('edit').hidden||!!G.dress;n.replaceChildren(...S.h.map((h,i)=>{const b=document.createElement('button');b.textContent=h.name;b.setAttribute('aria-pressed',i===S.cur);b.onclick=()=>{S.cur=i;save();neigh();names();talk(h.name)};return b}))}
-const sw=(id,list,key)=>{$(id).innerHTML=list.map((c,i)=>`<button data-i="${i}" aria-label="${id==='coats'?'Coat':'Tack'} colour ${i+1}" aria-pressed="${H()[key]===i}" style="background:${Array.isArray(c)?`linear-gradient(135deg,${c[0]} 55%,${i===5?'#7a4426':c[2]} 56%)`:c}"></button>`).join('');$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{H()[key]=+b.dataset.i;save();tone(520);sw(id,list,key)})};
-$('change').onclick=()=>{$('edit').hidden=false;$('homeGo').hidden=true;$('hname').value=H().name;sw('coats',COATS,'coat');sw('tacks',TACK.slice(0,6),'tack');names()};
+function names(){$('showDay').hidden=foal();const n=$('names');n.hidden=!$('edit').hidden||!!G.dress;n.replaceChildren(...S.h.map((h,i)=>{const b=document.createElement('button');b.textContent=h.name;b.setAttribute('aria-pressed',i===S.cur);b.onclick=()=>{S.cur=i;save();neigh();names();talk(h.name)};return b}))}
+const sw=(id,list,key,vals)=>{const v=i=>vals?vals[i]:i;$(id).innerHTML=list.map((c,i)=>`<button data-i="${v(i)}" aria-label="${id==='coats'?'Coat':'Tack'} colour ${i+1}" aria-pressed="${H()[key]===v(i)}" style="background:${Array.isArray(c)?`linear-gradient(135deg,${c[0]} 55%,${i===5?'#7a4426':c[2]} 56%)`:css(c)}"></button>`).join('');$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{H()[key]=+b.dataset.i;save();tone(520);sw(id,list,key,vals)})};
+$('change').onclick=()=>{$('edit').hidden=false;$('homeGo').hidden=true;$('hname').value=H().name;sw('coats',COATS,'coat');sw('tacks',[...TACK.slice(0,6),'rb'],'tack',[0,1,2,3,4,5,14]);names()};
 $('hname').oninput=e=>{H().name=e.target.value.trim()||'Horse';save()};$('marks').onclick=()=>{H().mark=(H().mark+1)%5;save();tone(560)};
 const cap=t=>t[0].toUpperCase()+t.slice(1);
 const commitDye=()=>{if(G.dye){H().mane=G.dye.c;G.dye=null;save()}},lab=a=>PIECE[a]||ME[a]||'mane and tail';
-function dressUI(){const h=H(),p=G.dress,mine=p in ME,hp=p==='mane',c=hp?(G.dye?.c??h.mane??-1):mine?me(p):wr(h,p),[list,nm]=mine?LOOK[p]:[TACK,CNAME],side=SIDE.Horse.includes(p)?'Horse':'Rider';
+function dressUI(){const h=H(),p=G.dress,mine=p in ME,hp=p==='mane',c=hp?(G.dye?.c??h.mane??-1):mine?me(p):wr(h,p),[list,nm]=mine?LOOK[p]:[TACK,CNAME],side=SIDE.Horse.includes(p)?'Horse':'Rider',sl=side==='Horse'&&foal()?['mane','rug']:SIDE[side];
  document.querySelectorAll('#tabs [data-s]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.s===side);b.onclick=()=>{commitDye();G.dress=SIDE[b.dataset.s][0];tone(560);dressUI();talk(b.dataset.s)}});
- $('pieces').innerHTML=SIDE[side].map(a=>`<button data-p="${a}" aria-pressed="${a===p}">${cap(lab(a))}</button>`).join('');
- $('cols').innerHTML=(hp?`<button data-c="-1" aria-label="Own colour" style="background:${COATS[h.coat][2]}" aria-pressed="${c<0}"></button>`:OPT.includes(p)?'<button data-c="-1" aria-label="None" style="background:linear-gradient(135deg,#fff 46%,#c22f3a 47% 53%,#fff 54%)" aria-pressed="'+(c<0)+'"></button>':'')+list.map((t,i)=>`<button data-c="${i}" aria-label="${nm[i]||'Face '+(i+1)}" aria-pressed="${i===c}" style="background:${t}"></button>`).join('')+(hp?`<button data-c="14" aria-label="Rainbow" style="background:linear-gradient(90deg,${RB.map((v,i)=>v+' '+i*16.7+'% '+(i+1)*16.7+'%').join(',')})" aria-pressed="${c===14}"></button>`:'');
+ $('pieces').innerHTML=sl.map(a=>`<button data-p="${a}" aria-pressed="${a===p}">${cap(lab(a))}</button>`).join('');
+ $('cols').innerHTML=(hp?`<button data-c="-1" aria-label="Own colour" style="background:${COATS[h.mc]?.[2]??COATS[h.coat][2]}" aria-pressed="${c<0}"></button>`:OPT.includes(p)?'<button data-c="-1" aria-label="None" style="background:linear-gradient(135deg,#fff 46%,#c22f3a 47% 53%,#fff 54%)" aria-pressed="'+(c<0)+'"></button>':'')+list.map((t,i)=>`<button data-c="${i}" aria-label="${nm[i]||'Face '+(i+1)}" aria-pressed="${i===c}" style="background:${css(t)}"></button>`).join('');
  $('pat').innerHTML=ico('dots')+(p==='hair'?'Style':hp?'Plaits':'Pattern');
  const w=lab(p);$('wearing').textContent=hp?(c<0?'Own colour mane':(c===14?'Rainbow':CNAME[c])+' mane')+(G.dye?'. Brush it in!':''):c<0?(OPT.includes(p)?'No '+w:'Dark '+w):p==='skin'?'Face':nm[c]+' '+w;
  $('pieces').querySelectorAll('button').forEach(b=>b.onclick=()=>{commitDye();G.dress=b.dataset.p;tone(520);dressUI();talk(lab(G.dress))});
@@ -286,13 +294,13 @@ function dressUI(){const h=H(),p=G.dress,mine=p in ME,hp=p==='mane',c=hp?(G.dye?
   if(mine)S.rider={...S.rider,[p]:v};else h.wear={...h.wear,[p]:v};save();tone(620);const y={bonnet:-500,wraps:-70,hair:-290,skin:-270,hat:-300,top:-180,jods:-110,boots:-50}[p]??-280;spark(side==='Rider'?335:p==='bonnet'?235:p==='wraps'?0:20,y,'#ffc83d','h',5);dressUI();talk($('wearing').textContent)})}
 function dressOn(p){G.dress=p;const on=!!p;for(const i of['dress','wearing'])$(i).hidden=!on;$('homeGo').hidden=on;document.querySelector('#stable h1').hidden=on;names();if(on)$('names').hidden=true;size();if(on)dressUI()}
 $('dressUp').onclick=()=>{tone(600);dressOn('mane')};$('closeDress').onclick=()=>{commitDye();dressOn(null);if(G.theme){$('theme').hidden=true;startRide('turn')}else trick()};
-$('pat').onclick=()=>{if(G.dress==='hair'){const v=(me('style')+1)%4;S.rider={...S.rider,style:v};save();tone(560);talk(STYLES[v]);return}const h=H();if(G.dress==='mane'){h.mst=h.mst?0:1;save();for(let i=0;i<4;i++)tone(500+i*90,.08,'triangle',.1,560+i*90,i*.09);talk(h.mst?'Plaits':'Loose');return}h.pat=((h.pat||0)+1)%(S.own.rainbow?6:5);save();tone(560);talk(['Plain','Stars','Hearts','Spots','Checks','Rainbow'][h.pat])};
+$('pat').onclick=()=>{if(G.dress==='hair'){const v=(me('style')+1)%4;S.rider={...S.rider,style:v};save();tone(560);talk(STYLES[v]);return}const h=H();if(G.dress==='mane'){h.mst=h.mst?0:1;save();for(let i=0;i<4;i++)tone(500+i*90,.08,'triangle',.1,560+i*90,i*.09);talk(h.mst?'Plaits':'Loose');return}h.pat=((h.pat||0)+1)%(S.own.rainbow?7:6);save();tone(560);talk(['Plain','Stars','Hearts','Spots','Checks','Rainbow','Sparkly rainbow'][h.pat])};
 $('match').onclick=()=>{commitDye();const h=H(),c=G.dress in ME||G.dress==='mane'?h.tack:Math.max(0,wr(h,G.dress));h.wear=Object.fromEntries(Object.keys(PIECE).map(p=>[p,c]));h.tack=c;save();yay();dressUI();talk('All '+CNAME[c]+'!')};
-$('surprise').onclick=()=>{G.dye=null;const h=H(),a=rnd(0,13),b=rnd(0,13);if(!SIDE.Rider.includes(G.dress)){h.mane=rnd(-1,14);h.mst=rnd(0,1)}h.wear=Object.fromEntries(Object.keys(PIECE).map(p=>[p,Math.random()<.6?a:b]));h.pat=rnd(0,4);if(SIDE.Rider.includes(G.dress))S.rider={...S.rider,hair:rnd(0,7),style:rnd(0,3),jods:rnd(0,14),boots:rnd(0,16)};save();yay();dressUI();trick()};
+$('surprise').onclick=()=>{G.dye=null;const h=H(),a=rnd(0,14),b=rnd(0,14);if(!SIDE.Rider.includes(G.dress)){h.mane=rnd(-1,14);h.mst=rnd(0,1)}h.wear=Object.fromEntries(Object.keys(PIECE).map(p=>[p,Math.random()<.6?a:b]));h.pat=rnd(0,5);if(SIDE.Rider.includes(G.dress))S.rider={...S.rider,hair:rnd(0,8),style:rnd(0,3),jods:rnd(0,15),boots:rnd(0,17)};save();yay();dressUI();trick()};
 $('closeEdit').onclick=()=>{$('edit').hidden=true;$('homeGo').hidden=false;names()};$('care').onclick=()=>{neigh();go(0)};document.querySelectorAll('.toHome').forEach(b=>b.onclick=home);
 
 /* ---------- tools ---------- */
-function brush(x,y){X.save();X.translate(x,y);X.rotate(-.2);RR('#f0d59a',-34,4,68,20,3);for(let i=-30;i<32;i+=8)L('#caa45c',3,[i,8],[i,26]);RR(TACK[H().tack],-40,-18,80,26,12);L('#fff8',5,[-28,-10],[24,-10]);X.restore()}
+function brush(x,y){X.save();X.translate(x,y);X.rotate(-.2);RR('#f0d59a',-34,4,68,20,3);for(let i=-30;i<32;i+=8)L('#caa45c',3,[i,8],[i,26]);RR(P(TACK[H().tack]),-40,-18,80,26,12);L('#fff8',5,[-28,-10],[24,-10]);X.restore()}
 function pick(x,y){L('#d6336c',16,[x+14,y-14],[x+56,y-56]);L('#b9bfc8',8,[x+14,y-14],[x,y],[x-10,y-4])}
 function sponge(x,y){RR('#ffd34d',x-40,y-24,80,48,16);for(const[a,b]of[[-20,-6],[4,8],[22,-8],[-6,-12],[-26,10]])E('#e0a91f',x+a,y+b,5,4);for(const[a,b]of[[-34,18],[-12,26],[12,24],[34,16]])E('#fff',x+a,y+b,11)}
 function hose(x,y){L('#2f9e63',14,[x+8,y+8],[x+90,y+60],[x+70,y+160]);L('#6b7480',20,[x-6,y-4],[x+24,y+18]);E('#4b535d',x-8,y-6,14)}
@@ -301,7 +309,7 @@ const item={wraps(x,y){for(const a of[-26,26]){RR(wc(H(),'wraps'),x+a-19,y-34,38
  pad(x,y){F(wc(H(),'pad'),new Path2D(`M${x-60} ${y-34}Q${x} ${y-14} ${x+60} ${y-40}L${x+62} ${y+36}Q${x} ${y+48} ${x-56} ${y+36}Z`));L('#fff8',6,[x-50,y+26],[x+54,y+26])},
  saddle(x,y){X.save();X.translate(x-26,y+56);F('#6e3f22','M6-88C0-50 8-18 34-8C58-4 78-18 80-44C82-66 78-84 72-100Z');F('#8a5230','M-30-108C-26-92 0-92 24-94C48-96 66-106 78-124C88-122 92-112 88-102C66-80-10-72-34-86C-40-94-38-106-30-108Z');L('#54301a',5,[40,-60],[42,-8]);L('#c9ced6',6,[30,14],[42,-8],[54,14],[30,14]);X.restore()},
  girth(x,y){L('#5a3420',18,[x-55,y+6],[x,y+16],[x+55,y+6]);RR('#d9b25a',x-66,y-6,20,20,4);RR('#d9b25a',x+46,y-6,20,20,4)},
- bridle(x,y){L('#5a3420',9,[x-28,y-44],[x-14,y+2],[x+14,y+42]);L('#5a3420',9,[x+18,y-44],[x+30,y],[x+36,y+26]);L(TACK[H().tack],9,[x-28,y-44],[x+18,y-44]);L('#5a3420',9,[x+14,y+42],[x+36,y+26]);L('#5a3420',9,[x-14,y+2],[x+30,y]);E('#d9b25a',x+14,y+42,8)}};
+ bridle(x,y){L('#5a3420',9,[x-28,y-44],[x-14,y+2],[x+14,y+42]);L('#5a3420',9,[x+18,y-44],[x+30,y],[x+36,y+26]);L(P(TACK[H().tack]),9,[x-28,y-44],[x+18,y-44]);L('#5a3420',9,[x+14,y+42],[x+36,y+26]);L('#5a3420',9,[x-14,y+2],[x+30,y]);E('#d9b25a',x+14,y+42,8)}};
 const foods={Hay(x,y){for(let i=0;i<16;i++)L(i%2?'#e9c65c':'#c99a2e',6,[x-46+i*6,y+26],[x-54+i*7+(i%3)*4,y-28+(i%4)*6]);RR('#d6336c',x-48,y-4,98,10,5)},Water(x,y){F('#3f7fd6',new Path2D(`M${x-44} ${y-26}H${x+44}L${x+34} ${y+40}H${x-34}Z`));E('#bfe8ff',x,y-26,44,12);L('#9aa3ad',5,[x-42,y-28],[x-20,y-58],[x+20,y-58],[x+42,y-28])},Carrot(x,y){L('#3f9e4a',8,[x+26,y-26],[x+48,y-50]);L('#3f9e4a',8,[x+26,y-26],[x+54,y-34]);F('#f07d23',new Path2D(`M${x+34} ${y-14}Q${x+20} ${y-38} ${x+6} ${y-26}L${x-50} ${y+36}Q${x} ${y+20} ${x+34} ${y-14}Z`))},Apple(x,y){E('#e23b3b',x-12,y+4,26,30);E('#e23b3b',x+12,y+4,26,30);L('#5a3420',6,[x,y-20],[x+6,y-42]);E('#3f9e4a',x+20,y-36,14,7,-.5);E('#fff9',x-20,y-6,6,9)},Blanket(x,y){RR(wc(H(),'rug'),x-50,y-28,100,62,10);for(const i of[-28,0,28])L('#fff6e6',5,[x+i,y-26],[x+i,y+32])}};
 const shelf=n=>{const g=Math.min(140,(W-140)/k/(n-1)),x=Math.min(Math.max(-250,(-W/2+70)/k)+30+(W>HT?60:0),(W-ox-66)/k-g*(n-1));return Array.from({length:n},(_,i)=>[x+i*g,88])};
 const items=()=>G.step===2?order.filter(o=>!G.gear[o]):G.stage==='blanket'?['Blanket']:G.stage==='treats'?['Carrot','Apple']:Object.keys(foods).filter(f=>!G.food[f]&&f!=='Blanket'&&(!LV.math||f==='Hay'||f==='Water'));
@@ -309,12 +317,12 @@ const pos=(list)=>{const all=G.step===2?order:Object.keys(foods),s=shelf(all.len
 const foot=i=>[LEGS[i].x+(LEGS[i].f?0:-8),-8];
 function spark(x,y,c,s='o',n=3){for(let i=0;i<n;i++)G.fx.push({x,y,vx:(Math.random()-.5)*150,vy:-40-Math.random()*100,t:0,l:.7,c,s})}
 const wp=e=>({x:(e.clientX-ox)/k,y:(e.clientY-gy)/k});
-function rub(x,y,dx){const hy=y-UP;let hit=false;
+function rub(x,y,dx){const px=x,py=y;[x,y]=loc(x,y);const hy=y-UP;let hit=false;
  if(G.step===0)for(const m of G.mud)if(m.d>0&&Math.hypot(m.x-x,m.y-hy)<m.r+44){m.d-=dx/190;hit=true}
- if(G.step===1)for(let i=0;i<4;i++){const[fx,fy]=foot(i);if(G.hoof[i]>0&&Math.hypot(fx-x,fy-y)<44){G.hoof[i]-=dx/230;if(G.hoof[i]<.2)G.hoof[i]=0;G.lift=i;G.liftT=.35;hit=true;if(G.hoof[i]<=0){tone(880,.15,'triangle');spark(fx,fy-10,'#ffc83d','h',5)}}}
+ if(G.step===1)for(let i=0;i<4;i++){const[fx,fy]=foot(i);if(G.hoof[i]>0&&Math.hypot(fx-x,fy-y)<44){G.hoof[i]-=dx/230;if(G.hoof[i]<.2)G.hoof[i]=0;G.lift=i;G.liftT=.35;hit=true;if(G.hoof[i]<=0){tone(880,.15,'triangle');spark(...wld(fx,fy-10),'#ffc83d','h',5)}}}
  if(G.step===5){const inb=x>-190&&x<300&&hy>-240&&hy<70;if(inb&&!G.rinse){for(const m of G.mud)if(Math.hypot(m.x-x,m.y-hy)<m.r+44)m.d=Math.max(0,m.d-dx/170);if(G.suds.length<90&&Math.random()<.5){X.save();X.setTransform(1,0,0,1,0,0);const a=x+(Math.random()-.5)*50,b=hy+(Math.random()-.5)*50;if(X.isPointInPath(body,a,b))G.suds.push({x:a,y:b,r:9+Math.random()*13});X.restore()}hit=true}
-  if(inb&&G.rinse){const n=G.suds.length;G.suds=G.suds.filter(s=>Math.hypot(s.x-x,s.y-hy)>48);hit=true;spark(x,y,'#bfe8ff','o',2)}}
- if(hit&&Math.random()<.35){tone(300+Math.random()*120,.05,'triangle',.05);if(G.step<2)spark(x,y,'#8b5c33','o',1)}
+  if(inb&&G.rinse){const n=G.suds.length;G.suds=G.suds.filter(s=>Math.hypot(s.x-x,s.y-hy)>48);hit=true;spark(px,py,'#bfe8ff','o',2)}}
+ if(hit&&Math.random()<.35){tone(300+Math.random()*120,.05,'triangle',.05);if(G.step<2)spark(px,py,'#8b5c33','o',1)}
  for(const m of G.mud)if(m.d<.22)m.d=0;if(G.rinse&&G.suds.length<5)G.suds=[];
  if(G.step===0&&G.mud.every(m=>m.d<=0))done('So shiny! Good job.');
  if(G.step===1&&G.hoof.every(d=>d<=0))done('All four hooves are clean!');
@@ -322,46 +330,59 @@ function rub(x,y,dx){const hy=y-UP;let hit=false;
  if(G.step===5&&G.rinse&&!G.suds.length)done('Squeaky clean!')}
 const next=()=>order.find(o=>!G.gear[o]);
 function drop(){const d=drag;drag=null;if(!d)return;
- if(G.step===2){const[sx,sy]=spot[d.n],near=Math.hypot(d.x-sx,d.y-(sy+UP))<(d.n==='bridle'?120:140);if(near&&d.n===next()){G.gear[d.n]=1;tone(520,.1,'triangle');tone(780,.15,'triangle',.14,780,.1);spark(sx,sy+UP,'#ffc83d','h',6);const n=next();tipOff();n?note():done(H().name+' is ready to ride!')}
+ if(G.step===2){const[sx,sy]=wld(spot[d.n][0],spot[d.n][1]+UP),near=Math.hypot(d.x-sx,d.y-sy)<(d.n==='bridle'?120:140);if(near&&d.n===next()){G.gear[d.n]=1;tone(520,.1,'triangle');tone(780,.15,'triangle',.14,780,.1);spark(sx,sy,'#ffc83d','h',6);const n=next();tipOff();n?note():done(H().name+' is ready to ride!')}
   else if(near){tone(220,.15);G.shake=.7;G.help=true;neigh();tip(pickOf(['Ha ha! That tickles.','Oops, silly!','Hee hee! Not yet.']))}}
  if(G.step===6&&G.stage==='treats'){if(d.y<-60&&d.x>40||Math.hypot(d.x-d.sx,d.y-d.sy)<14)treat(d.n);return}
- if(G.step===6){const b=d.n==='Blanket';if(b?Math.hypot(d.x+30,d.y+270)<190:Math.hypot(d.x-280,d.y+360)<150){if(b){G.gear.blanket=1;H().ribbons++;save();done('Good night, '+H().name+'! You earned a rosette.')}else{G.food[d.n]=1;G.chew=1.8;for(let i=0;i<5;i++)tone(180,.06,'square',.05,120,i*.28);spark(300,-360,'#d6336c','h',4);const n=Object.keys(G.food).length;if(LV.math?n===2:n===3){G.stage=LV.math?'treats':'blanket';note();if(!LV.aloud)talk('Yum!')}else tip('Yum!')}}}}
+ if(G.step===6){const b=d.n==='Blanket';if(b?Math.hypot(d.x+30,d.y+270)<190:(([mx,my])=>Math.hypot(d.x-mx,d.y-my)<150)(wld(280,-360))){if(b){G.gear.blanket=1;H().ribbons++;save();done('Good night, '+H().name+'! You earned a rosette.')}else{G.food[d.n]=1;G.chew=1.8;for(let i=0;i<5;i++)tone(180,.06,'square',.05,120,i*.28);spark(...wld(300,-360),'#d6336c','h',4);const n=Object.keys(G.food).length;if(LV.math?n===2:n===3){G.stage=LV.math?'treats':'blanket';note();if(!LV.aloud)talk('Yum!')}else tip('Yum!')}}}}
 cv.addEventListener('pointerdown',e=>{G.idle=0;if(G.scene!=='ride'){if(pid!==null)return;pid=e.pointerId}try{cv.setPointerCapture(e.pointerId)}catch{}const p=wp(e);pm=p;
  if(G.scene==='ride'){const bl=R.things.find(o=>o.t==='balloon'&&!o.h&&Math.hypot(o.x-R.d-p.x,-o.y-p.y)<66);if(bl){pop(bl);return}if(R.foot){if(p.x>-220&&p.x<340&&p.y<0){if(R.show==='turn')move('pat');G.happy=1.2;spark(200,-400,'#d6336c','h',5);tone(700,.2,'triangle',.1,900)}}else jump();return}
  const onH=p.x>-200&&p.x<320&&p.y<0&&p.y>-540;if(G.scene==='stable'){if(onH&&$('edit').hidden&&!G.dye)trick();return}
  if(G.scene!=='work')return;if(ready){onH?trick():spark(p.x,p.y,'#d6336c','h',3);return}
  tool=p;if(G.step===2||G.step===6){const t=pos(items()).find(([n,x,y])=>Math.hypot(p.x-x,p.y-y)<75);if(t){drag={n:t[0],...p,sx:p.x,sy:p.y};tone(440)}}
- else if(G.step===4){const t=[...order].reverse().filter(o=>G.gear[o]);const q=t.map(n=>[n,n==='wraps'?Math.min(...LEGS.map(l=>Math.hypot(p.x-l.x,p.y+80))):Math.hypot(p.x-spot[n][0],p.y-spot[n][1]-UP)]).sort((a,b)=>a[1]-b[1])[0];
-  if(q&&q[1]<170){let n=q[0];if(n==='pad'||n==='saddle')n=G.gear.girth?'girth':G.gear.saddle?'saddle':'pad';delete G.gear[n];tone(600,.15,'triangle',.14,400);G.fly={n,x:spot[n][0],y:spot[n][1]+UP,t:0};if(!Object.keys(G.gear).length)done('All the tack is off. What a good horse!')}}
+ else if(G.step===4){const t=[...order].reverse().filter(o=>G.gear[o]);const[lx,ly]=loc(p.x,p.y),q=t.map(n=>[n,n==='wraps'?Math.min(...LEGS.map(l=>Math.hypot(lx-l.x,ly+80))):Math.hypot(lx-spot[n][0],ly-spot[n][1]-UP)]).sort((a,b)=>a[1]-b[1])[0];
+  if(q&&q[1]<170){let n=q[0];if(n==='pad'||n==='saddle')n=G.gear.girth?'girth':G.gear.saddle?'saddle':'pad';delete G.gear[n];tone(600,.15,'triangle',.14,400);G.fly={n,x:wld(spot[n][0],0)[0],y:wld(0,spot[n][1]+UP)[1],t:0};if(!Object.keys(G.gear).length)done('All the tack is off. What a good horse!')}}
  else rub(p.x,p.y,12)});
-cv.addEventListener('pointermove',e=>{if(!pm||pid!==null&&e.pointerId!==pid)return;G.idle=0;const p=wp(e),d=Math.hypot(p.x-pm.x,p.y-pm.y);pm=p;if(G.scene==='stable'&&G.dye){if(p.x>60&&p.x<290&&p.y<-290&&p.y>-520||p.x<-110&&p.x>-270&&p.y<-40&&p.y>-330){G.dye.p+=d/650;if(Math.random()<.35)spark(p.x,p.y,G.dye.c===14?RB[rnd(0,5)]:TACK[G.dye.c]??'#fff6e6','o',1);if(Math.random()<.2)tone(400+Math.random()*200,.05,'triangle',.05);if(G.dye.p>=1){const t=$('wearing').textContent.split('.')[0]+'!';commitDye();yay();trick();dressUI();talk(t)}}return}
+cv.addEventListener('pointermove',e=>{if(!pm||pid!==null&&e.pointerId!==pid)return;G.idle=0;const p=wp(e),d=Math.hypot(p.x-pm.x,p.y-pm.y);pm=p;if(G.scene==='stable'&&G.dye){const[lx,ly]=loc(p.x,p.y);if(lx>60&&lx<290&&ly<-290&&ly>-520||lx<-110&&lx>-270&&ly<-40&&ly>-330){G.dye.p+=d/650;if(Math.random()<.35)spark(p.x,p.y,G.dye.c===14?RB[rnd(0,5)]:TACK[G.dye.c]??'#fff6e6','o',1);if(Math.random()<.2)tone(400+Math.random()*200,.05,'triangle',.05);if(G.dye.p>=1){const t=$('wearing').textContent.split('.')[0]+'!';commitDye();yay();trick();dressUI();talk(t)}}return}
  if(G.scene!=='work'||ready)return;tool=p;if(drag)Object.assign(drag,p);else if([0,1,5].includes(G.step))rub(p.x,p.y,d)});
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(pid!==null&&e.pointerId!==pid)return;pid=null;pm=null;drop()});
 
 /* ---------- riding ---------- */
 const R={d:0,v:0,g:'walk',p:0,y:0,vy:0,foot:false,things:[],far:0,apples:0,jumps:0};const SP={stop:0,walk:130,trot:270,canter:450};
 /* ---------- coins: earned by jobs, spent on needs and wants, saved in a jar ---------- */
-const PRICE={hay:3,shoes:5,rainbow:15,trailer:30,horse:40},happy=()=>S.hay>0&&S.shoes>0;
+const PRICE={hay:3,shoes:5,rainbow:15,trailer:30,pony:35,horse:40},GOAL={trailer:['Saving for the trailer.','Get the trailer!'],pony:['Saving for a pony.','Get a pony!'],horse:['Saving for a new horse.','Get a new horse!']},happy=()=>S.hay>0&&S.shoes>0;
 function earn(n){n+=happy()?1:0;S.coins+=n;save();tone(1200,.1,'sine',.12,1600);tone(1600,.12,'sine',.1,2000,.09);G.fx.push({x:120,y:-540,vx:0,vy:-70,t:0,l:1.800,c:'#ffc83d',s:'t',txt:'+'+n});purse();return n}
 function purse(){$('purse').textContent='Shop · '+S.coins}
-function shopUI(msg=''){const own=S.own,more=S.h.length<8,J=S.jar;if(J.goal==='trailer'&&own.trailer||J.goal==='horse'&&!more||!J.goal)J.goal=!own.trailer?'trailer':more?'horse':null;const P=PRICE[J.goal]||0;
+function shopUI(msg=''){const own=S.own,more=S.h.length<12,J=S.jar;if(J.goal==='trailer'&&own.trailer||J.goal!=='trailer'&&!more||!PRICE[J.goal])J.goal=!own.trailer?'trailer':more?'horse':null;const P=PRICE[J.goal]||0;
  $('shPurse').textContent='Purse: '+S.coins+(S.coins===1?' coin':' coins');
- const b=q=>$('shop').querySelector(`[data-b=${q}]`);b('hay').innerHTML=ico('hay')+'Hay · '+PRICE.hay;b('shoes').innerHTML=ico('shoe')+'New shoes · '+PRICE.shoes;b('rainbow').innerHTML=ico('star')+(own.rainbow?'Rainbow pattern ✓':'Rainbow pattern · '+PRICE.rainbow);
+ const b=q=>$('shop').querySelector(`[data-b=${q}]`);b('hay').innerHTML=ico('hay')+'Hay · '+PRICE.hay;b('shoes').innerHTML=ico('shoe')+'New shoes · '+PRICE.shoes;b('rainbow').innerHTML=ico('star')+(own.rainbow?'Sparkly rainbow ✓':'Sparkly rainbow · '+PRICE.rainbow);
  $('shNeeds').textContent=`Hay for ${S.hay} ${S.hay===1?'feed':'feeds'}. Shoes for ${S.shoes} ${S.shoes===1?'show':'shows'}. `+(happy()?'Happy horse! 1 bonus coin for every job.':'Hay and shoes make a happy horse.');
- $('goals').innerHTML=(own.trailer?'':`<button data-g="trailer" aria-pressed="${J.goal==='trailer'}">${ico('trailer')}Trailer · ${PRICE.trailer}</button>`)+(more?`<button data-g="horse" aria-pressed="${J.goal==='horse'}">${ico('tack')}New horse · ${PRICE.horse}</button>`:'');
- $('goals').querySelectorAll('button').forEach(e=>e.onclick=()=>{J.goal=e.dataset.g;save();tone(560);shopUI(e.dataset.g==='trailer'?'Saving for the trailer.':'Saving for a new horse.')});
+ $('goals').innerHTML=(own.trailer?'':`<button data-g="trailer" aria-pressed="${J.goal==='trailer'}">${ico('trailer')}Trailer · ${PRICE.trailer}</button>`)+(more?`<button data-g="pony" aria-pressed="${J.goal==='pony'}">${ico('shoe')}Pony · ${PRICE.pony}</button><button data-g="horse" aria-pressed="${J.goal==='horse'}">${ico('tack')}New horse · ${PRICE.horse}</button>`:'');
+ $('goals').querySelectorAll('button').forEach(e=>e.onclick=()=>{J.goal=e.dataset.g;save();tone(560);shopUI(GOAL[e.dataset.g][0])});
  $('jarBar').firstChild.style.width=(P?Math.min(100,J.n/P*100):0)+'%';$('shJar').textContent=P?`Jar: ${J.n} of ${P}. `+(J.n<P?(P-J.n)+' to go.':'You did it!'):`Jar: ${J.n} coins.`;
- $('jarBuy').hidden=!(P&&J.n>=P);$('jarBuy').textContent=J.goal==='trailer'?'Get the trailer!':'Get a new horse!';$('jarIn').hidden=!P||J.n>=P;$('jarOut').hidden=!J.n;
+ $('jarBuy').hidden=!(P&&J.n>=P);$('jarBuy').textContent=GOAL[J.goal]?.[1]||'';$('jarIn').hidden=!P||J.n>=P;$('jarOut').hidden=!J.n;
  $('shSay').textContent=msg;if(msg)talk(msg);purse()}
 $('shopGo').onclick=()=>{tone(600);$('shop').hidden=false;shopUI()};$('shClose').onclick=()=>{$('shop').hidden=true;names()};
-document.querySelectorAll('#shop [data-b]').forEach(e=>e.onclick=()=>{const q=e.dataset.b,p=PRICE[q];if(q==='rainbow'&&S.own.rainbow)return shopUI('You have the rainbow pattern.');if(q==='hay'&&S.hay>5)return shopUI('The hay store is full.');if(q==='shoes'&&S.shoes>4)return shopUI('The shoes are still new.');
+document.querySelectorAll('#shop [data-b]').forEach(e=>e.onclick=()=>{const q=e.dataset.b,p=PRICE[q];if(q==='rainbow'&&S.own.rainbow)return shopUI('You have the sparkly rainbow.');if(q==='hay'&&S.hay>5)return shopUI('The hay store is full.');if(q==='shoes'&&S.shoes>4)return shopUI('The shoes are still new.');
  if(S.coins<p){tone(220,.15);return shopUI(`You need ${p-S.coins} more ${p-S.coins===1?'coin':'coins'}. A job will earn some.`)}
- S.coins-=p;if(q==='hay')S.hay+=3;if(q==='shoes')S.shoes=6;if(q==='rainbow')S.own.rainbow=1;save();yay();shopUI(q==='hay'?'Fresh hay for 3 feeds!':q==='shoes'?'Shiny new shoes for 6 shows!':'Rainbow pattern! Find it in Dress up.')});
+ S.coins-=p;if(q==='hay')S.hay+=3;if(q==='shoes')S.shoes=6;if(q==='rainbow')S.own.rainbow=1;save();yay();shopUI(q==='hay'?'Fresh hay for 3 feeds!':q==='shoes'?'Shiny new shoes for 6 shows!':'Sparkly rainbow! Tap Pattern in Dress up.')});
 $('jarIn').onclick=()=>{const J=S.jar,n=Math.min(5,S.coins,PRICE[J.goal]-J.n);if(n<1){tone(220,.15);return shopUI('Your purse is empty. A job will earn some coins.')}S.coins-=n;J.n+=n;save();for(let i=0;i<n;i++)tone(1300+i*120,.08,'sine',.1,1700,i*.07);const left=PRICE[J.goal]-J.n;shopUI(left>0?left+' to go.':'The jar is full! You did it!')};
 $('jarOut').onclick=()=>{const J=S.jar,n=Math.min(5,J.n);J.n-=n;S.coins+=n;save();tone(500);shopUI()};
-$('jarBuy').onclick=()=>{const J=S.jar,g=J.goal;if(J.n<PRICE[g])return;J.n-=PRICE[g];let m;if(g==='trailer'){S.own.trailer=1;m='You saved up for the trailer! Now you can ride at the beach.'}else{const h={...XH[S.h.length-4]};S.h.push(h);S.cur=S.h.length-1;m='You saved up for a new horse! Meet '+h.name+'.';neigh()}J.goal=null;save();yay();shopUI(m)};
+$('jarBuy').onclick=()=>{const J=S.jar,g=J.goal;if(J.n<PRICE[g])return;J.n-=PRICE[g];let m;if(g==='trailer'){S.own.trailer=1;m='You saved up for the trailer! Now you can ride at the beach.'}else{if(S.h.length>11)return;const l=g==='pony'?XP:XH,h={...(l.find(x=>!S.h.some(o=>o.name===x.name))||l[0])};S.h.push(h);S.cur=S.h.length-1;m='You saved up for a '+(g==='pony'?'pony':'new horse')+'! Meet '+h.name+'.';neigh()}J.goal=null;save();yay();shopUI(m)};
+/* ---------- foals: pick two grown horses; a foal arrives with the coat of one and the mane of the other ---------- */
+const FN=['Pip','Bean','Dot','Sunny','Fern','Skye','Nutmeg','Bluebell','Teddy','Minty'];let famSel=[],famNew=false;
+function famUI(){const full=S.h.length>11,two=famSel.length===2;$('famT').textContent=famNew?'A foal is here!':'A new foal';$('famN').hidden=!famNew;$('famClose').hidden=famNew;$('famGo').hidden=!famNew&&(!two||full);$('famGo').textContent=famNew?'Done':'Bring the foal home';
+ $('famP').textContent=famNew?'Look after your foal and watch it grow.':full?'The stable is full. Every stall has a friend!':'Pick two to be the family.';
+ $('famList').replaceChildren(...(famNew||full?[]:S.h.map((h,i)=>{if(h.size===2)return'';const b=document.createElement('button');b.textContent=h.name;b.setAttribute('aria-pressed',famSel.includes(i));b.onclick=()=>{famSel=famSel.includes(i)?famSel.filter(j=>j!==i):[...famSel,i].slice(-2);tone(520);talk(h.name);famUI()};return b})));
+ $('famSay').textContent=famNew?'':two&&!full?`The foal will look a bit like ${S.h[famSel[0]].name} and a bit like ${S.h[famSel[1]].name}.`:''}
+$('foalGo').onclick=()=>{tone(600);famSel=[];famNew=false;$('fam').hidden=false;famUI();talk(S.h.length>11?'The stable is full.':'Pick two to be the family.')};
+$('famClose').onclick=()=>$('fam').hidden=true;
+$('fname').oninput=e=>{H().name=e.target.value.trim()||'Foal';save()};
+$('famGo').onclick=()=>{if(famNew){famNew=false;$('fam').hidden=true;home();trick();talk('Hello, '+H().name+'!');return}if(famSel.length!==2||S.h.length>11)return;
+ const[a,b]=famSel.map(i=>S.h[i]),[x,y]=Math.random()<.5?[a,b]:[b,a],p=a.size===1,q=b.size===1;
+ const h={name:FN.find(n=>!S.h.some(o=>o.name===n))||'Foal',coat:x.coat,mc:y.mc??y.coat,mark:pickOf([x.mark,y.mark,y.mark,3]),tack:pickOf([a.tack,b.tack]),ribbons:0,size:2,grow:0,big:p&&q?1:p||q?rnd(0,1):0},m=pickOf([a.mane,b.mane]);if(m>=0)h.mane=m;
+ S.h.push(h);S.cur=S.h.length-1;save();famNew=true;home();yay();neigh();G.happy=2.5;for(let i=0;i<20;i++)spark(rnd(-120,260),rnd(-330,-120),ROS[i%6],'h',1);$('fname').value=h.name;famUI();$('famSay').textContent=`${x.name}'s coat and ${y.name}'s mane.`;talk('A foal is here! It has '+x.name+"'s coat and "+y.name+"'s mane.")};
 /* ---------- shows: every horse wins a rosette ---------- */
-const THEMES=[['Starry day',h=>h.pat===1],['Hearts day',h=>h.pat===2],['Spotty day',h=>h.pat===3],['Matching day',h=>new Set(['pad','bonnet','wraps','top'].map(p=>wr(h,p))).size===1],['Rainbow day',h=>h.mane===14||h.pat===5||new Set(['pad','bonnet','wraps','hat','top'].map(p=>wr(h,p))).size>3],['Blue day',h=>['pad','top'].some(p=>[1,5,6].includes(wr(h,p)))]];
+const THEMES=[['Starry day',h=>h.pat===1],['Hearts day',h=>h.pat===2],['Spotty day',h=>h.pat===3],['Matching day',h=>new Set(['pad','bonnet','wraps','top'].map(p=>wr(h,p))).size===1],['Rainbow day',h=>h.mane===14||h.pat>4||['pad','bonnet','wraps','hat','top'].some(p=>wr(h,p)===14)||new Set(['pad','bonnet','wraps','hat','top'].map(p=>wr(h,p))).size>3],['Blue day',h=>['pad','top'].some(p=>[1,5,6].includes(wr(h,p)))]];
 const ROS=['#d6336c','#2f6fd0','#e0a100','#2f9e63','#7a4bc4','#e8862a'];
 const CLS=['Pony class','Rider class','Champion class'],lvl=w=>Math.min(3,Math.max(1,S.cls?.[w]|0||1)),stars=()=>document.querySelectorAll('#shows [data-w] span').forEach(e=>e.innerHTML='★'.repeat(lvl(e.parentNode.dataset.w))+'<i style="opacity:.3;font-style:normal">'+'★'.repeat(3-lvl(e.parentNode.dataset.w))+'</i>');
 $('beach').onclick=()=>{$('shows').hidden=true;neigh();startRide();R.beach=true;say2('Off to the beach!')};
@@ -403,7 +424,7 @@ function rideStep(dt){const wide=(W-ox)/k+100;let tv=SP[R.g];if(R.y>0)tv=Math.ma
  for(const o of R.things){const x=o.x-R.d;if(o.t==='balloon'&&!o.h&&Math.abs(x-150)<110&&o.y<R.y+500)pop(o);if(o.t==='finish'&&!o.h&&x<40){o.h=1;R.end=1.6;yay();for(let i=0;i<30;i++)spark(rnd(-200,380),-620,ROS[i%6],i%2?'h':'o',1)}if(o.t==='puddle'&&!o.h&&x<130&&x>-150&&R.y<=0&&R.v>40){o.h=1;for(let i=0;i<3;i++)spark(x-60+i*60,-20,i%2?'#bfe8ff':'#5fb4e8','o',7);tone(700,.3,'sine',.14,180);tone(300,.25,'triangle',.1,900,.08);if(Math.random()<.5)talk('Splash!')}if(o.t==='fence'&&!o.p){if(R.foot)continue;if(x<115&&x>-40&&R.y<(o.tall?70:34)&&!o.k&&R.v>40){o.k=1;o.a=0;tone(190,.2,'square',.07,90);talk('Oops!')}if(x<-170){o.p=1;score();if(!o.k){R.jumps++;yay();gaits();if(R.jumps===5&&!R.show)say2('Five jumps! Super riding!')}}}
   if(o.k)o.a=Math.min(1,o.a+dt*3);
   if(o.t==='apple'&&!o.h&&Math.abs(x-130)<170&&o.y<R.y+500&&o.y>R.y-20){o.h=1;R.apples++;if(R.apples%10===0){R.rain=7;yay();say2('Rainbow ride!')}spark(x,-o.y,'#ffc83d','h',3);tone(900,.12,'sine',.12,1400);score()}}}
-function trailer(x){RR('#fffaf0',x,-262,340,222,28);RR(TACK[H().tack],x,-128,340,44,0);RR('#8fd3f4',x+36,-226,96,64,10);RR('#e6d3b3',x+190,-226,110,150,10);for(const a of[92,236]){E('#2c2a3a',x+a,-34,40);E('#c9ced6',x+a,-34,16)}L('#6b7480',12,[x+340,-76],[x+420,-76])}
+function trailer(x){RR('#fffaf0',x,-262,340,222,28);RR(P(TACK[H().tack]),x,-128,340,44,0);RR('#8fd3f4',x+36,-226,96,64,10);RR('#e6d3b3',x+190,-226,110,150,10);for(const a of[92,236]){E('#2c2a3a',x+a,-34,40);E('#c9ced6',x+a,-34,16)}L('#6b7480',12,[x+340,-76],[x+420,-76])}
 function meadow(t){const bc=R.beach,T=gy/k+60,B=(HT-gy)/k+10,l=-ox/k-10,r=(W-ox)/k+10,d=R.d;
  const s=X.createLinearGradient(0,-T,0,-100);s.addColorStop(0,'#58b7ec');s.addColorStop(1,'#e2f6ff');X.fillStyle=s;X.fillRect(l,-T,r-l,T);E('#fff2a8',l+(r-l)*.8,-T+190,56);
  const rep=(gap,sp,f)=>{const o=d*sp,a=Math.floor((l+o)/gap)-1,b=Math.ceil((r+o)/gap)+1;for(let i=a;i<=b;i++)f(i*gap-o,((i*7919)%13+13)%13,i)};
@@ -420,7 +441,7 @@ function fence(o,x){const c=['#d6336c','#2f6fd0','#e8862a'][o.c];if(o.n){X.save(
 
 /* ---------- draw ---------- */
 let time=0,last=performance.now();
-function hs(o,y=0,tilt=0){X.save();X.translate(0,UP-y);if(tilt){X.rotate(tilt)}horse(H(),o);
+function hs(o,y=0,tilt=0){const[a,b]=zf();X.save();X.translate(40,-y);X.scale(a,b);X.translate(-40,UP);if(tilt){X.rotate(tilt)}horse(H(),o);
  return()=>X.restore()}
 function draw(){X.setTransform(dpr*k,0,0,dpr*k,ox*dpr,gy*dpr);
  if(G.scene==='ride'){meadow(time);if(R.beach&&R.d<1400)trailer(-640-R.d);if(R.show){if(!pic())bunting(time);for(const o of R.things){if(o.t==='finish')finish(o.x-R.d);if(o.t==='balloon'&&!o.h)balloon(o,o.x-R.d,time)}}for(const o of R.things)if(o.t==='puddle'){E('#3f8fc4',o.x-R.d,20,92,17);E('#8fd3f4',o.x-R.d-8,16,70,10)}
@@ -432,25 +453,25 @@ function draw(){X.setTransform(dpr*k,0,0,dpr*k,ox*dpr,gy*dpr);
  else{const pc=pic();if(pc){cover(pc);if(!G.dress)line();X.globalAlpha=.3;E('#4a3550',34,4,250,17)}else{barn(G.scene==='work'&&G.step===5);X.globalAlpha=.25;E('#3a2118',0,2,235,15)}X.globalAlpha=1;
   const legs=still.map(a=>[...a]);if(G.liftT>0){const i=G.lift,f=Math.min(1,G.liftT*4);legs[i]=LEGS[i].f?[-.22*f,.42*f]:[-.1*f,.32*f]}
   pose(legs);
-  const bump=G.happy>0?Math.abs(Math.sin(time*9))*8:0;const end=hs({run:G.shake>0||G.trick?Math.sin(time*26)*.3:0,t:time,legs,gear:G.dress?(G.dress==='rug'?{blanket:1,bonnet:wr(H(),'bonnet')>=0,wraps:1}:allGear()):G.gear,happy:G.happy>0,chew:G.chew>0,bare:G.step===5&&G.scene==='work'},bump);
+  const bump=G.happy>0?Math.abs(Math.sin(time*9))*8:0;const end=hs({run:G.shake>0||G.trick?Math.sin(time*26)*.3:0,t:time,legs,gear:G.dress?(foal()?(G.dress==='rug'?{blanket:1}:{}):G.dress==='rug'?{blanket:1,bonnet:wr(H(),'bonnet')>=0,wraps:1}:allGear()):G.gear,happy:G.happy>0,chew:G.chew>0,bare:G.step===5&&G.scene==='work'},bump);
   X.save();X.clip(body);for(const m of G.mud)if(m.d>0){X.globalAlpha=Math.min(1,m.d*1.3);E('#6b4423',m.x,m.y,m.r,m.r*.8);E('#6b4423',m.x+m.r*.7,m.y+m.r*.5,m.r*.45);E('#8b5c33',m.x-m.r*.2,m.y-m.r*.2,m.r*.45,m.r*.3);X.globalAlpha=1}X.restore();
   for(const s of G.suds){E('#ffffffee',s.x,s.y,s.r);E('#cfefff',s.x+s.r*.25,s.y+s.r*.25,s.r*.5);E('#fff',s.x-s.r*.3,s.y-s.r*.3,s.r*.3)}end();X.restore();if(G.dress){X.save();X.scale(-1.25,1.25);rider(-270,-112,time,0,false,0);X.restore();if(G.dye&&pm)brush(pm.x,pm.y)}
   if(G.scene==='work'&&!ready){
-   if(helping()&&(G.step===0||G.step===5)){const m=G.rinse?G.suds[0]:G.mud.find(m=>m.d>0);if(m){X.globalAlpha=.5+.4*Math.sin(time*5);X.strokeStyle='#fff';X.lineWidth=6;X.beginPath();X.arc(m.x,m.y+UP,46,0,7);X.stroke();X.globalAlpha=1}}
-   if(G.step===0)brush(tool.x,tool.y);if(G.step===1){for(let i=0;i<4;i++)if(G.hoof[i]>0){const[x,y]=foot(i);X.globalAlpha=.5+.4*Math.sin(time*5);X.strokeStyle='#fff';X.lineWidth=5;X.beginPath();X.arc(x,y-10,34,0,7);X.stroke();X.globalAlpha=1}pick(tool.x,tool.y)}
+   if(helping()&&(G.step===0||G.step===5)){const m=G.rinse?G.suds[0]:G.mud.find(m=>m.d>0);if(m){X.globalAlpha=.5+.4*Math.sin(time*5);X.strokeStyle='#fff';X.lineWidth=6;X.beginPath();X.arc(...wld(m.x,m.y+UP),46,0,7);X.stroke();X.globalAlpha=1}}
+   if(G.step===0)brush(tool.x,tool.y);if(G.step===1){for(let i=0;i<4;i++)if(G.hoof[i]>0){const[x,y]=wld(...foot(i));X.globalAlpha=.5+.4*Math.sin(time*5);X.strokeStyle='#fff';X.lineWidth=5;X.beginPath();X.arc(x,y-10,34,0,7);X.stroke();X.globalAlpha=1}pick(tool.x,tool.y)}
    if(G.step===5)(G.rinse?hose:sponge)(tool.x,tool.y);
    if(G.step===6&&G.stage==='treats')dream();
    if(G.step===2||G.step===6){const P=pos(items());for(const[n,x,y]of P){if(drag?.n===n)continue;const hot=G.step===6||!helping()||n===next();RR(hot?'#fff6e6':'#fff6e688',x-62,y-62,124,118,18);if(hot){X.strokeStyle='#d6336c';X.lineWidth=5;X.stroke()}X.save();X.translate(x,y);X.scale(.78,.78);(item[n]||foods[n])(0,0);X.restore()}
-    if(drag){if(G.step===2){const q=spot[drag.n];X.globalAlpha=.45+.3*Math.sin(time*6);X.strokeStyle='#fff';X.lineWidth=6;X.setLineDash([16,14]);X.beginPath();X.arc(q[0],q[1]+UP,62,0,7);X.stroke();X.setLineDash([]);X.globalAlpha=1}(item[drag.n]||foods[drag.n])(drag.x,drag.y)}}}
+    if(drag){if(G.step===2){const q=wld(spot[drag.n][0],spot[drag.n][1]+UP);X.globalAlpha=.45+.3*Math.sin(time*6);X.strokeStyle='#fff';X.lineWidth=6;X.setLineDash([16,14]);X.beginPath();X.arc(q[0],q[1],62,0,7);X.stroke();X.setLineDash([]);X.globalAlpha=1}(item[drag.n]||foods[drag.n])(drag.x,drag.y)}}}
   if(G.fly){const f=G.fly,q=f.t;X.globalAlpha=1-q*.8;item[f.n](f.x+(330-f.x)*q,f.y+(-380-f.y)*q-Math.sin(q*3)*80);X.globalAlpha=1}}
  for(const f of G.fx){X.globalAlpha=Math.max(0,1-f.t/f.l);if(f.s==='t'){X.font='800 70px Grandstander,ui-rounded,system-ui,sans-serif';X.textAlign='center';X.lineJoin='round';X.strokeStyle='#3a2118';X.lineWidth=10;X.strokeText(f.txt,f.x,f.y);X.fillStyle=f.c;X.fillText(f.txt,f.x,f.y)}else if(f.s==='h'){X.save();X.translate(f.x,f.y);X.scale(1.3,1.3);F(f.c,'M0 8C-16-4-9-14 0-6C9-14 16-4 0 8Z');X.restore()}else E(f.c,f.x,f.y,6);X.globalAlpha=1}}
 function pose(legs){const tr=G.trick,tp=tr?Math.sin(tr.t*Math.PI):0;if(tr?.n===0){legs[0]=[-1.1*tp,1.5*tp];legs[2]=[-.9*tp,1.3*tp]}if(tr?.n===1)for(const i of[0,2])legs[i]=[-.8*tp,1.4*tp],legs[i+1]=[.6*tp,.3*tp];if(tr?.n===3){const q=Math.max(0,Math.sin(tr.t*19))*tp;legs[2]=[-.7*q,1.1*q]}
   X.save();if(tr?.n===0){X.translate(-120,0);X.rotate(-.42*tp);X.translate(120,0)}if(tr?.n===1)X.translate(0,-90*tp);if(tr?.n===2){X.translate(40,0);X.scale(Math.cos(tr.t*Math.PI*2),1);X.translate(-40,0)}}
 function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000);last=n;if(timeUp||!$('adult').hidden)return;tick(dt);draw()}
 function tick(dt){time+=dt;if(tipT>0&&(tipT-=dt)<=0)tipOff();if(G.scene==='work'&&!ready&&!G.help&&(G.idle+=dt)>(LV.read===1?9:16))stuck();for(const q of['happy','chew','liftT','shake'])if(G[q]>0)G[q]-=dt;if(G.trick&&(G.trick.t+=dt*1.1)>=1)G.trick=null;if(G.fly&&(G.fly.t+=dt*1.6)>=1)G.fly=null;for(const f of G.fx){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=170*dt}G.fx=G.fx.filter(f=>f.t<f.l);if(G.scene==='ride')rideStep(dt)}
-for(const[q,n]of Object.entries({'#change':'palette','#shopGo':'coin','#beach':'drop','#shClose':'check','#jarIn':'down','#jarOut':'up','#dressUp':'shirt','#showDay':'rosette','#care':'brush','[data-w=turn]':'shirt','[data-w=jump]':'fence','[data-w=gym]':'balloon','.toHome':'barn','#back':'barn','#jump':'up','#closeDress':'check','#closeEdit':'check','#match':'match','#surprise':'star','[data-s=Horse]':'shoe','[data-s=Rider]':'person','#again':'rosette','#awHome':'barn','#marks':'dots'}))document.querySelector(q).insertAdjacentHTML('afterbegin',ico(n));
+for(const[q,n]of Object.entries({'#change':'palette','#shopGo':'coin','#beach':'drop','#shClose':'check','#jarIn':'down','#jarOut':'up','#dressUp':'shirt','#foalGo':'heart','#showDay':'rosette','#care':'brush','[data-w=turn]':'shirt','[data-w=jump]':'fence','[data-w=gym]':'balloon','.toHome':'barn','#back':'barn','#jump':'up','#closeDress':'check','#closeEdit':'check','#match':'match','#surprise':'star','[data-s=Horse]':'shoe','[data-s=Rider]':'person','#again':'rosette','#awHome':'barn','#marks':'dots'}))document.querySelector(q).insertAdjacentHTML('afterbegin',ico(n));
 document.querySelectorAll('#shows [data-w]').forEach(b=>b.insertAdjacentHTML('beforeend','<span></span>'));
 purse();checkTime();home();requestAnimationFrame(frame);
-window.__h={G,R,S,LV,foot,trick,startRide,earn,shopUI,go,tick,pos:n=>pos(items()),spot,toPx:(x,y)=>[ox+x*k,gy+y*k],get ready(){return ready}};
+window.__h={G,R,S,zf,LV,foot,trick,startRide,earn,shopUI,go,tick,pos:n=>pos(items()),spot,toPx:(x,y)=>[ox+x*k,gy+y*k],get ready(){return ready}};
 }
 </script></body></html>
