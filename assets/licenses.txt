@@ -1,5 +1,9 @@
 These games include the following free, open-licensed parts.
 
+=== Recorded voices ===
+The spoken clips were made with the Kokoro-82M voice model by hexgrad,
+licensed under the Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
+
 === three.js ===
 The MIT License
 

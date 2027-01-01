@@ -17,10 +17,11 @@ for(const g of GAMES){
   h=h.replace(bar,()=>bar+`<button class="quiet" onclick="location.href='../'">Games</button>`).replace('</head>',()=>head('Our Games','../')+'</head>');
   const bad=h.match(/(?:src|href)="https?:[^"]+"|url\(["']?https?:[^)]+\)|@import[^;]+|fetch\(["'`]https?:[^)]+/);if(bad)throw Error(`${g.id} still needs the internet: ${bad[0].slice(0,120)}`);
   out[`${g.id}/index.html`]=h;out[`${g.id}.jpg`]=fs.readFileSync(p('assets',g.id+'.jpg'));
+  const v=p('voices',g.id+'.voice.js');if(fs.existsSync(v))out[`${g.id}/voice.js`]=fs.readFileSync(v); // recorded voice, kept beside the page
 }
 for(const s of [180,512])out[`icon-${s}.png`]=fs.readFileSync(p('assets',`icon-${s}.png`));
 out['manifest.json']=JSON.stringify({name:'Our Games',short_name:'Our Games',id:'./',start_url:'./',scope:'./',display:'standalone',background_color:'#57c1ee',theme_color:'#57c1ee',icons:[180,512].map(s=>({src:`icon-${s}.png`,sizes:`${s}x${s}`,type:'image/png'}))});
-const urls=['./',...GAMES.map(g=>g.id+'/'),...Object.keys(out).filter(f=>!f.endsWith('.html'))];
+const urls=['./',...[...GAMES.map(g=>g.id+'/'),...Object.keys(out).filter(f=>!f.endsWith('.html'))].sort()];
 out['licenses.txt']=fs.readFileSync(p('assets','licenses.txt')); // must ship with any shared copy; not needed offline
 out['index.html']=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Our Games</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${head('Our Games','')}${face('Baloo+2')}<style>
 *{box-sizing:border-box}html,body{min-height:100%;margin:0}body{min-height:100vh;min-height:100dvh;background:#57c1ee;color:#17325c;font:600 20px/1.3 "Baloo 2",ui-rounded,system-ui,sans-serif;display:flex;flex-direction:column;gap:24px;padding:max(24px,env(safe-area-inset-top)) 24px max(20px,env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

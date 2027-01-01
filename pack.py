@@ -1,76 +1,49 @@
-# Repacks the games that are already on the menu: run `python3 pack.py` after changing a page in games/.
-# It needs nothing installed beyond Python 3. Use build.mjs (needs Node) to add a game or change the menu.
-# The strings and steps here mirror build.mjs; change both together.
-import base64
-import hashlib
-import re
-from pathlib import Path
-
-HERE = Path(__file__).resolve().parent
-GAMES, ASSETS, DOCS = HERE / 'games', HERE / 'assets', HERE / 'docs'
+# Repacks changed games into docs/ (python3 pack.py). To add a game or edit the menu, use build.mjs.
+import base64, hashlib, pathlib, re, sys
+R = pathlib.Path(__file__).resolve().parent
+A, D = R / 'assets', R / 'docs'
 FONTS = {'Baloo+2': ('Baloo 2', 'baloo2.woff2'), 'Grandstander': ('Grandstander', 'grandstander.woff2')}
 LIBS = {'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js': 'three-r128.min.js'}
 BAR = '<div class="bar">'
-GAMES_BUTTON = '<button class="quiet" onclick="location.href=\'../\'">Games</button>'
-HEAD = (
-    '<meta name="robots" content="noindex,nofollow">'
-    '<meta name="apple-mobile-web-app-capable" content="yes">'
-    '<meta name="mobile-web-app-capable" content="yes">'
-    '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
-    '<meta name="apple-mobile-web-app-title" content="Our Games">'
-    '<link rel="apple-touch-icon" href="../icon-180.png">'
-    '<link rel="manifest" href="../manifest.json">'
-)
-ONLINE = re.compile(
-    r'''(?:src|href)="https?:[^"]+"|url\(["']?https?:[^)]+\)|@import[^;]+|fetch\(["'`]https?:[^)]+''')
+menu = (D / 'index.html').read_bytes().decode()
+HEAD = re.search(r'<meta name="robots".*?[<]link rel="manifest"[^>]*>', menu).group(0).replace('href="', 'href="../')
 
+def font(m):
+    name, f = FONTS[m.group(1)]
+    b = base64.b64encode((A / f).read_bytes()).decode()
+    return '<' + f'style>@font-face{{font-family:"{name}";font-weight:600 800;src:url(data:font/woff2;base64,{b}) format("woff2")}}</style>'
 
-def pack(name, page):
-    def font(m):
-        if m[1] not in FONTS:
-            raise SystemExit(f'{name}: add font {m[1]} to assets/ and FONTS')
-        family, file = FONTS[m[1]]
-        data = base64.b64encode((ASSETS / file).read_bytes()).decode('ascii')
-        return (f'<style>@font-face{{font-family:"{family}";font-weight:600 800;'
-                f'src:url(data:font/woff2;base64,{data}) format("woff2")}}</style>')
+def lib(m):
+    return '<' + 'script>' + re.sub('</script', r'<\\/script', (A / LIBS[m.group(1)]).read_bytes().decode(), flags=re.I) + '</script>'
 
-    def library(m):
-        if m[1] not in LIBS:
-            raise SystemExit(f'{name}: add library {m[1]} to assets/ and LIBS')
-        code = (ASSETS / LIBS[m[1]]).read_bytes().decode('utf-8')
-        code = re.sub(r'</script', lambda _: '<\\/script', code, flags=re.I | re.A)
-        return f'<script>{code}</script>'
-
-    page = re.sub(r'<link[^>]+fonts\.googleapis\.com/css2\?family=([^:&"]+)[^>]*>', font, page)
-    page = re.sub(r'<script src="(https?:[^"]+)"></script>', library, page)
-    if BAR not in page:
-        raise SystemExit(f'{name}: no top bar for the Games button')
-    page = page.replace(BAR, BAR + GAMES_BUTTON, 1).replace('</head>', HEAD + '</head>', 1)
-    bad = ONLINE.search(page)
-    if bad:
-        raise SystemExit(f'{name} still needs the internet: {bad[0][:120]}')
-    return page.encode('utf-8')
-
-
-# Work everything out first, so an error leaves docs/ untouched.
 packed = {}
-for source in sorted(GAMES.glob('*.html')):
-    if not (DOCS / source.stem).is_dir():
-        raise SystemExit(f'{source.stem} is not on the menu yet: use build.mjs to add it')
-    packed[f'{source.stem}/index.html'] = pack(source.stem, source.read_bytes().decode('utf-8'))
-
-files = {f.relative_to(DOCS).as_posix(): f for f in DOCS.rglob('*') if f.is_file() and f.name != '.DS_Store'}
-del files['sw.js']
-version = hashlib.sha256()
-for path in sorted(files):
-    version.update(path.encode('utf-8'))
-    version.update(packed[path] if path in packed else files[path].read_bytes())
-worker, changed = re.subn(rb"'our-games-[0-9a-f]{12}'", b"'our-games-%s'" % version.hexdigest()[:12].encode(),
-                          (DOCS / 'sw.js').read_bytes(), count=1)
-if changed != 1:
-    raise SystemExit('docs/sw.js: no cache name to update')
-
-for path, data in packed.items():
-    (DOCS / path).write_bytes(data)
-(DOCS / 'sw.js').write_bytes(worker)
-print('packed', ', '.join(packed))
+for src in sorted((R / 'games').glob('*.html')):
+    h = src.read_bytes().decode()
+    h = re.sub(r'[<]link[^>]+fonts\.googleapis\.com/css2\?family=([^:&"]+)[^>]*>', font, h)
+    h = re.sub(r'[<]script src="(https?:[^"]+)"></script>', lib, h)
+    if BAR not in h or not (D / src.stem / 'index.html').exists():
+        sys.exit(f'{src.stem}: no top bar, or a new game (use build.mjs)')
+    h = h.replace(BAR, BAR + '''<button class="quiet" onclick="location.href='../'">Games</button>''', 1).replace('</head>', HEAD + '</head>', 1)
+    bad = re.search(r'''(?:src|href)="https?:[^"]+"|url\(["']?https?:[^)]+\)|@import[^;]+|fetch\(["'`]https?:[^)]+''', h)
+    if bad:
+        sys.exit(f'{src.stem} still needs the internet: {bad.group(0)[:120]}')
+    packed[D / src.stem / 'index.html'] = h
+for f, h in packed.items():
+    f.write_bytes(h.encode())
+for d in sorted(p.parent for p in packed):  # recorded voices sit beside each page
+    v, o = R / 'voices' / (d.name + '.voice.js'), d / 'voice.js'
+    if v.exists():
+        o.write_bytes(v.read_bytes())
+    elif o.exists():
+        o.unlink()
+skip = ('sw.js', 'licenses.txt', '.DS_Store')
+files = [f.relative_to(D).as_posix() for f in D.rglob('*') if f.is_file() and f.suffix != '.html' and f.name not in skip]
+listed = '["./",' + ','.join(f'"{x}"' for x in sorted(files + [p.parent.name + '/' for p in packed])) + ']'
+menu = re.sub(r'need=\[[^\]]*\]', lambda m: 'need=' + listed, menu)
+(D / 'index.html').write_bytes(menu.encode())
+v = hashlib.sha256()
+for k in sorted(f.relative_to(D).as_posix() for f in D.rglob('*') if f.is_file() and f.name not in ('sw.js', '.DS_Store')):
+    v.update(k.encode() + (D / k).read_bytes())
+sw = re.sub(r',F=\[[^\]]*\]', lambda m: ',F=' + listed, (D / 'sw.js').read_bytes().decode())
+(D / 'sw.js').write_bytes(re.sub(r'our-games-[0-9a-f]{12}', 'our-games-' + v.hexdigest()[:12], sw).encode())
+print('packed', len(packed), 'games')
