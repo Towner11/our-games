@@ -189,15 +189,16 @@ function horse(h,o={}){const[c0,c1,mc]=COATS[h.coat],t=o.t||0,a=o.legs||still,sw
  if(o.rider)rider(28,-112,o.t,tc,true)}
 function rider(x,y,t,_,sit,walk=0){const h=H(),tc=wc(h,'top'),hat=wc(h,'hat'),jo=mc('jods'),bo=mc('boots'),sk=mc('skin'),hr=mc('hair'),st=me('style');X.save();X.translate(x,y);
  if(sit){L(jo,26,[2,-6],[48,26],[38,74]);F(bo,'M24 54L54 58L48 106L70 112L70 122L28 122Z')}
- else{const a=Math.sin(walk*2)*26;for(const s of[-1,1]){L(jo,22,[0,0],[s*a*.5,50]);L(bo,20,[s*a*.5,48],[s*a,100]);L(bo,16,[s*a,104],[s*a+14,105])}}
- const sg=Math.sin(t*6)*5;if(st===0)F(hr,`M-16-106C-40-100-52-76-${46+sg}-44C-30-56-18-70-8-88Z`);
+ else{const a=Math.sin(walk*2)*26;for(const s of[-1,1]){const o=s*8;L(jo,19,[s*6,0],[o+s*a*.5,50]);L(bo,18,[o+s*a*.5,48],[o+s*a,100]);L(bo,15,[o+s*a,104],[o+s*a+14,105])}}
+ const sg=Math.sin(t*6)*5,hd=f=>{X.save();X.translate(9,-109);X.scale(.74,.74);X.translate(-8,100);f();X.restore()};
+ hd(()=>{if(st===0)F(hr,`M-16-106C-40-100-52-76-${46+sg}-44C-30-56-18-70-8-88Z`);
  if(st===1){for(let i=0;i<5;i++)E(hr,-17-i*(3+sg*.2),-88+i*13,9-i*.8,9);E('#fff6e6',-32-sg,-24,5);E(hr,-34-sg,-16,5,8)}
  if(st===2){F(hr,`M-12-104C-34-104-44-82-${36+sg}-62C-24-64-12-78-6-92Z`);E(tc,-14,-94,6)}
- if(st===3)F(hr,'M-16-108C-26-96-26-80-18-74C-8-72 0-78 4-92Z');
- cloth(tc,'M-20-72C-8-80 12-80 20-70C26-46 22-20 18 6L-18 6C-24-20-26-50-20-72Z',h.pat||0,-24,-72,26,8,17,.7);
- L(tc,15,[4,-60],sit?[30,-34]:[28,-40]);L(sk,12,sit?[30,-34]:[28,-40],sit?[62,-34]:[54,-62]);
- E(sk,8,-100,23,25);E('#2a1712',19,-100,3,4);L('#b5543f',3,[16,-88],[21,-86],[26,-89]);E('#f2937a',12,-91,5,3.500);if(st===2){F(hr,`M-10-98C-16-84-14-70-${8+sg*.4}-58C2-66 4-82 2-96Z`);E(tc,-4,-94,5)}if(st===3)F(hr,'M-16-104C-20-88-14-80-6-80C2-84 2-94 0-102Z');
- F(hat,'M-18-102C-22-134 30-138 32-108L44-104C44-100 34-99 28-101L-16-98Z');L(tc,5,[-16,-108],[30,-110]);L('#2c2a3a',4,[-2,-100],[6,-76]);X.restore()}
+ if(st===3)F(hr,'M-16-108C-26-96-26-80-18-74C-8-72 0-78 4-92Z')});
+ L(sk,12,[4,-70],[8,-92]);cloth(tc,'M-19-66C-12-74-4-77 0-77C3-72 7-72 10-77C15-76 19-72 21-64C25-44 21-20 17 6L-17 6C-22-20-24-46-19-66Z',h.pat||0,-24,-78,26,8,17,.7);L('#fff6e6',3,[0,-77],[5,-70],[10,-77]);
+ L(tc,14,[4,-58],sit?[30,-34]:[28,-40]);L(sk,10,sit?[30,-34]:[28,-40],sit?[60,-34]:[53,-60]);E(sk,sit?62:54,sit?-34:-62,7);
+ hd(()=>{E(sk,8,-100,23,25);E('#2a1712',19,-100,3,4);L('#b5543f',3,[16,-88],[21,-86],[26,-89]);E('#f2937a',12,-91,5,3.500);if(st===2){F(hr,`M-10-98C-16-84-14-70-${8+sg*.4}-58C2-66 4-82 2-96Z`);E(tc,-4,-94,5)}if(st===3)F(hr,'M-16-104C-20-88-14-80-6-80C2-84 2-94 0-102Z');
+ F(hat,'M-18-102C-22-134 30-138 32-108L44-104C44-100 34-99 28-101L-16-98Z');L(tc,5,[-16,-108],[30,-110]);L('#2c2a3a',4,[-2,-100],[6,-76])});X.restore()}
 
 /* ---------- rooms ---------- */
 function barn(out){const T=gy/k+60,B=(HT-gy)/k+10,l=-ox/k-10,r=(W-ox)/k+10;
@@ -376,7 +377,7 @@ function pop(o){if(o.h)return;o.h=1;R.pops++;tone(900,.08,'square',.12,200);spar
 function balloon(o,x,t){const y=-o.y+Math.sin(t*2+o.x)*10;L('#fff',3,[x,y+40],[x+6,y+80],[x-4,y+112]);E(ROS[o.c],x,y,36,43);F(ROS[o.c],`M${x-8} ${y+52}L${x} ${y+40}L${x+8} ${y+52}Z`);E('#ffffff88',x-13,y-16,7,11,.4)}
 function finish(x){for(const a of[-150,150])RR('#fffaf0',x+a-9,-560,18,566,6);RR('#d6336c',x-175,-620,350,84,16);X.fillStyle='#fff6e6';X.textAlign='center';X.textBaseline='middle';X.font='800 54px Grandstander,ui-rounded,system-ui,sans-serif';X.fillText('FINISH',x,-576)}
 function ground(rep,t){rep(900,.45,(x,q)=>{for(let i=0;i<6;i++)F(i%2?'#fffaf0':ROS[q%6],`M${x} -330L${x-150+i*50} -210V-60H${x-100+i*50}V-210Z`);L('#7a4a2c',6,[x,-330],[x,-372]);F('#ffc83d',`M${x} -372L${x+40} -360L${x} -346Z`)});
- rep(74,.7,(x,q,i)=>{const y=-118-Math.abs(Math.sin(t*5+i))*(R.end?16:5);E(ROS[((i%6)+6)%6],x,y+52,26,34);E(LOOK.skin[0][q%6],x,y,19,21);F(LOOK.hair[0][(q*3)%5],`M${x-20} ${y+2}C${x-24} ${y-30} ${x+24} ${y-30} ${x+20} ${y+2}C${x+8} ${y-10} ${x-8} ${y-10} ${x-20} ${y+2}Z`)})}
+ rep(74,.7,(x,q,i)=>{const y=-118-Math.abs(Math.sin(t*5+i))*(R.end?16:5);E(ROS[((i%6)+6)%6],x,y+58,26,34);RR(LOOK.skin[0][q%6],x-6,y+10,12,18,3);E(LOOK.skin[0][q%6],x,y,16,18);F(LOOK.hair[0][(q*3)%5],`M${x-17} ${y+2}C${x-21} ${y-26} ${x+21} ${y-26} ${x+17} ${y+2}C${x+7} ${y-9} ${x-7} ${y-9} ${x-17} ${y+2}Z`)})}
 function bunting(t){const l=-ox/k-10,r=(W-ox)/k+10,y=-(gy/k)+190,g=260,o=R.d*.7;for(let i=Math.floor((l+o)/g);i*g-o<r;i++){const x=i*g-o;X.strokeStyle='#fffaf0';X.lineWidth=4;X.beginPath();X.moveTo(x,y);X.quadraticCurveTo(x+g/2,y+70,x+g,y);X.stroke();for(let j=0;j<5;j++){const u=(j+.5)/5,a=x+u*g,b=y+140*u*(1-u);F(ROS[(((i*5+j)%6)+6)%6],`M${a-17} ${b}L${a+17} ${b}L${a+Math.sin(t*3+j)*3} ${b+38}Z`)}}}
 function startRide(show){R.show=show||null;R.beach=false;R.lv=show?lvl(show):1;R.seq=null;R.pops=0;R.end=0;R.did=new Set();G.trick=null;G.scene='ride';Object.assign(R,{d:0,v:0,g:'walk',p:0,y:0,vy:0,foot:false,things:[],far:900,apples:0,jumps:0,w:0,rain:0});G.mud=[];G.gear=allGear();G.hoof=[0,0,0,0];if(show){R.things=course(show,R.lv);if(show==='turn'&&R.lv>1){const a=['walk','trot','trick','stop'].sort(()=>Math.random()-.5).slice(0,R.lv+1);if(a[0]==='stop')a.reverse();R.seq=a}if(show==='gym'&&R.lv===3)R.g='canter';R.g=show==='turn'?'stop':'trot';R.foot=show==='turn'}screens();gaits();say2(show&&R.lv>1?CLS[R.lv-1]+'! '+(show==='turn'?'Do the moves in order.':show==='jump'?'Tall jumps need an early tap.':'Pop lots of balloons!'):show==='turn'?'Show the judge what you can do!':show==='jump'?'Tap to jump!':show==='gym'?'Pop the balloons!':'Tap to jump. You can hop off any time.')}
 function say2(t){const e=$('say2');e.textContent=t;e.style.cssText='align-self:center;background:#fff6e6;border-radius:22px;padding:10px 22px;font-size:22px;font-weight:800';e.hidden=false;talk(t);clearTimeout(say2.t);say2.t=setTimeout(()=>e.hidden=true,3500)}
