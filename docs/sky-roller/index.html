@@ -260,7 +260,7 @@ function gateStep(os,dt){
  if(g.c[i]===g.n&&B.s>=g.s-2.5){g.done=true;[659,880,1175].forEach((f,i)=>tone(f,.18,'triangle',.18,f,i*.08));
   const first=!g.tries,win5=first?5:2;got+=win5;$('got').textContent=got;g.yes+='   +'+win5;B.zip=1;B.v=24;tone(300,.4,'sawtooth',.07,1200);clue(g,true);say(g.sayYes);setTimeout(()=>{if(cur===g){cur=null;clue(null)}},1700);
   if(first){S.streak++;if(S.lives&&hearts<3){hearts++;showHearts()}if(S.streak%3===0)power('rainbow',12,'Rainbow run!');else power(['magnet','giant'][S.streak%2])}
-  const moved=learned(true);if(moved)for(const o of gates)if(!o.done&&o.s>g.s)newDoors(o)}
+  if(first&&learned(true))for(const o of gates)if(!o.done&&o.s>g.s)newDoors(o)}
  else if(B.s>=g.s-1.2){B.s=g.s-1.25;B.v=-24;B.zip=0;B.want=0;wob=1;g.tries++;g.hit=i;g.shake=.6;paintDoor(g.d[i],g.c[i],true);tone(180,.35,'sine',.28,420);
   g.wait=2.8;S.streak=0;const e=$('clue');clue(g);e.classList.remove('yes');if(g.dots){const s=document.createElement('span');s.textContent='= '+g.n;$('q').append(s)}else $('q').textContent=g.yes;
   say('Boing! '+(g.dots?g.n+'!':g.q===''+g.n?g.v+'!':g.v+' '+g.n+'!'));
