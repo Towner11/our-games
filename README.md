@@ -1,4 +1,4 @@
-# Our Games
+# Rainbow Games Club
 
 Free games for kids. No ads, no purchases, no accounts, no tracking.
 
