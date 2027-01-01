@@ -1,4 +1,4 @@
-// Packs every game into one installable, offline website in ./site
+// Packs every game into one installable, offline website in ./docs
 // A game with `save` shows the name kept in that save, if the family picked one.
 // Add a game: save its page in games/, add a line to GAMES, put its picture in assets/, run `node build.mjs`.
 import fs from 'node:fs';import path from 'node:path';import {createHash} from 'node:crypto';import {fileURLToPath} from 'node:url';
@@ -40,5 +40,5 @@ out['sw.js']=`const C='our-games-${ver.digest('hex').slice(0,12)}',F=${JSON.stri
 self.addEventListener('install',e=>e.waitUntil((async()=>{const got=await Promise.all(F.map(async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw Error(u);return[u,new Response(await r.blob(),{headers:{'Content-Type':r.headers.get('Content-Type')||''}})]}));const c=await caches.open(C);await Promise.all(got.map(([u,r])=>c.put(u,r)));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('our-games-')&&k!==C)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith((async()=>{const u=new URL(e.request.url);u.search=u.hash='';u.pathname=u.pathname.replace(/index\\.html$/,'');const c=await caches.open(C);return await c.match(u.href)||(e.request.mode==='navigate'&&await c.match(u.href+'/'))||fetch(e.request)})())});`;
-fs.rmSync(p('site'),{recursive:true,force:true});for(const[f,d]of Object.entries(out)){fs.mkdirSync(path.dirname(p('site',f)),{recursive:true});fs.writeFileSync(p('site',f),d)}
+fs.rmSync(p('docs'),{recursive:true,force:true});for(const[f,d]of Object.entries(out)){fs.mkdirSync(path.dirname(p('docs',f)),{recursive:true});fs.writeFileSync(p('docs',f),d)}
 console.log('built',Object.keys(out).length,'files');
