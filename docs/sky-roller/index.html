@@ -229,7 +229,7 @@ function gateStep(os,dt){
   if(g.miss>1&&!g.done){const o=g.d[g.c.indexOf(g.n)];o.scale.setScalar(1+.05*Math.sin(clock*7))}}
  if(mode!=='play')return;
  const g=gates.find(g=>!g.done&&B.s>g.s-50&&B.s<g.s+1);
- if(g&&g!==cur){cur=g;$('tip').hidden=true;clue(g);say((S.met?'':'Roll through the right door. ')+g.v);if(!S.met){S.met=1;save()}}
+ if(g&&g!==cur){cur=g;B.zip=0;$('tip').hidden=true;clue(g);say((S.met?'':'Roll through the right door. ')+g.v);if(!S.met){S.met=1;save()}}
  if(!g){if(cur&&!cur.done){cur=null;clue(null)}return}
  const n=g.c.length,i=Math.max(0,Math.min(n-1,Math.floor((B.x-g.x+5.5)/(11/n))));
  if(g.c[i]===g.n&&B.s>=g.s-2.5){g.done=true;[659,880,1175].forEach((f,i)=>tone(f,.18,'triangle',.18,f,i*.08));const win5=g.miss?2:5;got+=win5;$('got').textContent=got;g.yes+='   +'+win5;B.zip=1;B.v=24;tone(300,.4,'sawtooth',.07,1200);clue(g,true);say(g.sayYes);setTimeout(()=>{if(cur===g){cur=null;clue(null)}},1700);
@@ -266,7 +266,7 @@ function step(dt){clock+=dt;
  if(mode!=='play'&&mode!=='win')return;
  wob=Math.max(0,wob-dt*1.1);sq=Math.max(0,sq-dt*5);
  B.zip+=((keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0))*dt*2;B.zip=Math.max(0,Math.min(1,B.zip-dt*.22));
- const ask=mode==='play'&&cur&&!cur.done,top=mode==='win'?0:ask?cur.miss?5:PACE[S.math]||7:(13.5+Math.min(4,L*.25))*(1+.45*B.zip),ox=B.x,os=B.s;
+ const ask=mode==='play'&&cur&&!cur.done,fastV=(13.5+Math.min(4,L*.25))*(1+.45*B.zip),slowV=ask?cur.miss?5:PACE[S.math]||7:0,top=mode==='win'?0:ask?slowV+(fastV-slowV)*Math.min(1,B.zip*2.5):fastV,ox=B.x,os=B.s;
  if(!B.air||mode==='play')B.v+=(top-B.v)*Math.min(1,dt*(B.v>top?ask?2:.7:B.zip>0?2.6:B.v<6?3:1.6));
  B.want+=((keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0))*dt*9;
  const d=B.want*Math.min(1,dt*34);B.x+=d+B.kx*dt;B.want-=d;B.kx*=Math.max(0,1-dt*5);B.s+=B.v*dt;
