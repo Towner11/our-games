@@ -52,6 +52,7 @@ button[aria-pressed=true]{background:#ffc928;color:#17325c;box-shadow:0 5px 0 #d
 <h2>Math</h2><p>Each grade starts where the BC curriculum does: times tables begin in Grade 4, and Grade 3 meets them only as groups of dots and stops there. The math moves up one small step after a level with every answer right first time, and back a step after misses. Your child never sees a score. Nothing leaves this iPad.</p><div id="how"></div>
 <details><summary>More math choices</summary><div class="row"><button data-x="0">Moves by itself</button><button data-x="1">Stay where it is now</button></div><div class="row"><button data-k="0">No math</button></div></details>
 <h2>Play time each day</h2><p id="left"></p><div class="row"><button data-m="0">No limit</button><button data-m="10">10 min</button><button data-m="20">20 min</button><button data-m="30">30 min</button><button data-m="45">45 min</button></div><p>Picking a time starts today's count again.</p>
+<h2>Music</h2><p>The tune that plays behind the game. Sound off on the home screen also turns it off.</p><div class="row"><button data-u="1">Music on</button><button data-u="0">Music off</button></div>
 <h2>Bumpers</h2><p>Side walls that stop the ball falling off. They come on by themselves after three falls in the same stretch, and go away after it.</p><div class="row"><button data-b="0">Only when stuck</button><button data-b="1">Always on</button></div>
 <h2>Hearts</h2><p>Three hearts a level. A wrong door or a fall costs one.</p><div class="row"><button data-l="1">On</button><button data-l="0">Off</button></div>
 <h2>Game name</h2><div class="row"><button data-n="Colour Roll">Colour Roll</button><button data-n="Colour Roll Parade">Colour Roll Parade</button></div><button id="closeAdult">Done</button></div>
@@ -59,6 +60,7 @@ button[aria-pressed=true]{background:#ffc928;color:#17325c;box-shadow:0 5px 0 #d
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="voice.js" async></script>
+<script src="sounds.js" async></script>
 <script>
 {
 /* ---------- play timer (grown-ups) ---------- */
@@ -67,12 +69,12 @@ const $=i=>document.getElementById(i);
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 let T=store.get('playtime',{lim:0,day:dayKey(),used:0}),timeUp=false,gate=0;
 function timerText(){const m=Math.max(0,Math.ceil((T.lim*60-T.used)/60));$('left').textContent=T.lim?m+' min left today':'No time limit set'}
-function checkTime(){if(T.day!==dayKey()){T.day=dayKey();T.used=0}const was=timeUp;timeUp=T.lim>0&&T.used>=T.lim*60;if(timeUp&&!was)say('All done for today. Great playing!');$('bye').hidden=!timeUp;timerText()}
+function checkTime(){if(T.day!==dayKey()){T.day=dayKey();T.used=0}const was=timeUp;timeUp=T.lim>0&&T.used>=T.lim*60;if(timeUp&&!was)say('All done for today. Great playing!');if(timeUp!==was)tune();$('bye').hidden=!timeUp;timerText()}
 setInterval(()=>{if(document.hidden||timeUp&&T.day===dayKey())return;T.used++;if(T.used%5===0)store.set('playtime',T);checkTime()},1000);
 function openGate(){const a=12+Math.floor(Math.random()*7),b=6+Math.floor(Math.random()*4);gate=a*b;$('sum').textContent=a+' × '+b+' = ?';$('ans').value='';$('ask').hidden=false;$('opts').hidden=true;$('wrong').textContent='';$('adult').hidden=false}
 document.querySelectorAll('.grown').forEach(b=>b.onclick=openGate);
 $('askform').onsubmit=e=>{e.preventDefault();if(+$('ans').value===gate){$('ask').hidden=true;$('opts').hidden=false;marks()}else $('wrong').textContent='Not quite. Try again.'};
-function marks(){tdSay();document.querySelectorAll('#opts [data-b]').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.b===!!S.bumpers));document.querySelectorAll('#opts [data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===T.lim));document.querySelectorAll('#opts [data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===(S.math?S.grade||0:0)));document.querySelectorAll('#opts [data-n]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===gname));document.querySelectorAll('#opts [data-l]').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.l===!!S.lives));document.querySelectorAll('#opts [data-x]').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.x===!!S.lock));
+function marks(){tdSay();document.querySelectorAll('#opts [data-b]').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.b===!!S.bumpers));document.querySelectorAll('#opts [data-u]').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.u===(S.music!==false)));document.querySelectorAll('#opts [data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===T.lim));document.querySelectorAll('#opts [data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===(S.math?S.grade||0:0)));document.querySelectorAll('#opts [data-n]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===gname));document.querySelectorAll('#opts [data-l]').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.l===!!S.lives));document.querySelectorAll('#opts [data-x]').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.x===!!S.lock));
  const how=$('how');how.textContent='';const add=(t,e,r)=>{const d=document.createElement(t);d.textContent=e;if(r){const s=document.createElement('span');s.textContent=r;d.append(s)}how.append(d)};
  if(S.grade)add('b','Grade picked: '+GN[S.grade].slice(0,-1));add('b',S.math?'Now on: '+SKILL[S.math]+', step '+(S.sub+1)+' of 3':'Math is off');if(S.math){const H=S.hist,n=H.length,sum=H.reduce((a,b)=>a+b,0);add('div',n?sum+' of the last '+n+' right first try':'No number doors answered at this level yet');
   if(S.moved){const d=new Date(S.moved[0]),days=Math.round((new Date().setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5);add('div',(S.moved[1]>0?'Moved up ':'Moved to an easier level ')+(days<1?'today':days<2?'yesterday':days<7?'on '+d.toLocaleDateString(undefined,{weekday:'long'}):'on '+d.toLocaleDateString(undefined,{month:'long',day:'numeric'})))}
@@ -80,6 +82,7 @@ function marks(){tdSay();document.querySelectorAll('#opts [data-b]').forEach(b=>
  let any=0;for(let k=1;k<=MAXM;k++){const st=S.stat[k];if(st?.[0]){if(!any)add('b','So far');any=1;add('div',SKILL[k],st[1]+' of '+st[0])}}}
 document.querySelectorAll('#opts [data-m]').forEach(b=>b.onclick=()=>{T.lim=+b.dataset.m;T.used=0;store.set('playtime',T);marks();checkTime()});
 document.querySelectorAll('#opts [data-k]').forEach(b=>b.onclick=()=>{{const g=+b.dataset.k;if(g&&g===S.grade&&S.math)return;S.math=GL[g];if(g){S.grade=g;S.td=GTD[g];tdSay()}}S.pf=0;S.fresh=false;S.sub=0;S.run=0;S.hist=[];S.ease=0;S.place=true;delete S.moved;save();marks();if(mode==='home')home()});
+document.querySelectorAll('#opts [data-u]').forEach(b=>b.onclick=()=>{S.music=!!+b.dataset.u;save();marks();tune();tone(500)});
 document.querySelectorAll('#opts [data-b]').forEach(b=>b.onclick=()=>{S.bumpers=!!+b.dataset.b;save();marks();if(bwall)bwall.visible=bumpOn()});
 function tdSay(){const d=Math.round(S.td||0)-GTD[S.grade||1];$('tdn').textContent='Now: '+(d<-1?'easier than usual':d>2?'harder than usual':'about usual')+' for the grade picked.'}
 document.querySelectorAll('#opts [data-t]').forEach(b=>b.onclick=()=>{S.td=GTD[S.grade||1]+3*b.dataset.t;S.clean=0;save();tdSay();tone(500);if(mode==='home')home()});
@@ -94,16 +97,20 @@ document.querySelectorAll('#opts [data-n]').forEach(b=>b.onclick=()=>{gname=b.da
 let ac,muted=store.get('muted',false);
 function tone(f,t=.12,type='sine',v=.15,to=f,wait=0){if(muted)return;try{ac??=new (window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+wait;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+t)}catch{}}
 const showSnd=()=>document.querySelectorAll('.snd').forEach(b=>b.textContent=muted?'Sound off':'Sound on');
-document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{muted=!muted;store.set('muted',muted);if(muted)hush();showSnd();tone(660)});showSnd();
+document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{muted=!muted;store.set('muted',muted);if(muted)hush();showSnd();tune();tone(660)});showSnd();
 const synth=window.speechSynthesis;let voice=null;
 const pickVoice=()=>{const v=(synth?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)&&v.localService);voice=v.find(v=>/samantha|karen|ava/i.test(v.name))||v.find(v=>v.default)||v[0]||null};
 try{pickVoice();synth?.addEventListener?.('voiceschanged',pickVoice)}catch{}
 function hush(){window.GameVoice?.stop();try{synth?.cancel()}catch{}}
-function say(t){if(muted)return;if(window.GameVoice)return GameVoice.say(t);if(!synth)return;try{hush();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(voice)u.voice=voice;u.rate=.92;u.pitch=1.1;synth.speak(u)}catch{}}
+const MUS=['main','candy','sea','unicorn','space'];
+function snd(n,v,old){if(muted)return;if(!window.GameSounds||!GameSounds.play(n,v))old()}
+function tune(){const G=window.GameSounds;if(!G)return;G.mute(muted);G.setMusic(S.music!==false);G.music(timeUp?null:MUS[U('world')|0]||'main')}
+addEventListener('load',tune);
+function say(t){if(muted)return;window.GameSounds?.duck(1+.45*(''+t).split(' ').length);if(window.GameVoice)return GameVoice.say(t);if(!synth)return;try{hush();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(voice)u.voice=voice;u.rate=.92;u.pitch=1.1;synth.speak(u)}catch{}}
 
 /* ---------- saved things ---------- */
 const hadSave=!!store.get('skyroller',null);
-const S=Object.assign({coins:0,level:1,own:[0],ball:0,bumpers:false,math:1,run:0,lives:true,streak:0,hist:[],ease:0,place:true,lock:false,sub:0,stat:{},td:0},store.get('skyroller',{}));
+const S=Object.assign({music:true,coins:0,level:1,own:[0],ball:0,bumpers:false,math:1,run:0,lives:true,streak:0,hist:[],ease:0,place:true,lock:false,sub:0,stat:{},td:0},store.get('skyroller',{}));
 {const o=store.get('skyroller',{}),had=Object.keys(o.stat||{}).length>0||o.math>1;if(o.sub===undefined&&had){S.sub=2;S.place=false;S.hist=[]}}
 if(!S.v){S.own=S.own.map(i=>i>8?i+1:i);if(S.ball>8)S.ball++;S.v=1}
 /* v2: an older rule could skip a whole level after two right answers. Go back to the highest level the answers support. */
@@ -196,7 +203,7 @@ let GV=32,GS=1,PADV=1,SLIDE=0;
 let pads=[],cnt=null,falls=0,HL=1,boostV={},megas=[];const MG=[[14,40],[24,46],[32,58]];let pcs=[];
 /* lv is the level she is on; level here is how hard the track is (lv plus S.td, which goes up after clean runs and down after many falls) */
 function make(lv){const level=HL=Math.max(1,lv+3+Math.round(S.td||0));
- const r=rng(lv*977+13+(level-lv)*101),T=[];{const Wd=WORLDS[U('world')|0]||{};GV=Wd.g||32;GS=Math.sqrt(GV/32);PADV=Wd.padV||1;SLIDE=Wd.slide||0}rescue=false;fallCp=-1;fallN=0;pads=[];cnt=null;boostV={};megas=[];pcs=[];obs=[];coins=[];checks=[4];boosts=[];gates=[];cur=null;loops=[];splits=[];pows=[];hstar=null;
+ const r=rng(lv*977+13+(level-lv)*101),T=[];tune();{const Wd=WORLDS[U('world')|0]||{};GV=Wd.g||32;GS=Math.sqrt(GV/32);PADV=Wd.padV||1;SLIDE=Wd.slide||0}rescue=false;fallCp=-1;fallN=0;pads=[];cnt=null;boostV={};megas=[];pcs=[];obs=[];coins=[];checks=[4];boosts=[];gates=[];cur=null;loops=[];splits=[];pows=[];hstar=null;
  let x=0,y=0,w=8;
  const add=(n,f=()=>{},gap=false)=>{for(let i=0;i<n;i++){const p={x,y,w,gap};f(p,(i+1)/n);T.push(p)}const e=T[T.length-1];x=e.x;y=e.y};
  const line=(n,off=()=>0)=>{const s0=T.length;for(let i=0;i<n;i++)coins.push({s:s0+3+i*3,o:off(i/(n-1||1)),h:0})};
@@ -377,24 +384,24 @@ function step(dt){clock+=dt;
  if(bumpOn()&&!t.gap&&B.y>t.y){const lim=t.w/2-1.35;if(Math.abs(off)>lim){B.x=t.x+Math.sign(off)*lim;B.want=0}}
  const on=!t.gap&&Math.abs(B.x-t.x)<t.w/2+.25,fl=t.y+.95;if(!t.gap)refY=t.y;
  B.vy-=GV*dt;B.y+=B.vy*dt;
- if(on&&B.y<=fl&&B.y>fl-1.6+Math.min(0,B.vy*dt)){const hit=B.air?B.vy:0;if(hit<-9)tone(150,.12,'sine',.2,90);B.y=fl;B.vy=t.slope*B.v*(t.slope>0?GS:1);if(SLIDE&&t.slope<-.08)B.zip=Math.min(1,B.zip+dt*1.6);B.air=false;if(hit<-6){sq=Math.min(1,-hit/16);B.vy=Math.max(B.vy,Math.min(9,-hit*.42))}if(hit<-13&&mode==='play'){landFx({x:B.x,y:B.y,s:B.s});tone(90,.35,'sine',.3,45);[523,784,1047].forEach((f,i)=>tone(f,.16,'triangle',.12,f,i*.06))}}else B.air=true;
+ if(on&&B.y<=fl&&B.y>fl-1.6+Math.min(0,B.vy*dt)){const hit=B.air?B.vy:0;if(hit<-9)tone(150,.12,'sine',.2,90);B.y=fl;B.vy=t.slope*B.v*(t.slope>0?GS:1);if(SLIDE&&t.slope<-.08)B.zip=Math.min(1,B.zip+dt*1.6);B.air=false;if(hit<-6){sq=Math.min(1,-hit/16);B.vy=Math.max(B.vy,Math.min(9,-hit*.42))}if(hit<-13&&mode==='play'){landFx({x:B.x,y:B.y,s:B.s});snd('landing',.45,()=>{tone(90,.35,'sine',.3,45);[523,784,1047].forEach((f,i)=>tone(f,.16,'triangle',.12,f,i*.06))})}}else B.air=true;
  if(mode==='play'){
   for(const o of obs){const ds=B.s-o.s;if(o.dead||Math.abs(ds)>5||B.y>o.y+3)continue;
    if(pw?.t==='giant'){if(Math.abs(ds)<2.4&&Math.abs(B.x-o.cx-(o.t==='spin'?0:o.o))<(o.t==='spin'?3.2:o.hw+1.7)){o.dead=true;o.g.visible=false;tone(130,.3,'square',.12,50)}continue}
    if(o.t==='spin'){const wx=B.x-o.cx,wz=-ds,a=-o.an,ux=Math.cos(a),uz=Math.sin(a),p=Math.max(-2.2,Math.min(2.2,wx*ux+wz*uz)),dx=wx-p*ux,dz=wz-p*uz,D=Math.hypot(dx,dz);if(D<1.45&&D>0){const n=1.45-D;B.x+=dx/D*n;B.s-=dz/D*n;B.kx+=dx/D*5;B.v=Math.min(B.v,dz>0?-7:B.v);if(clock-lastIn>.3){tone(240,.15,'triangle',.2,120);lastIn=clock}}}
    else{const dx=B.x-o.cx-o.o,qx=o.hw+.95-Math.abs(dx),qs=.75+.95-Math.abs(ds);if(qx>0&&qs>0){if(qx<qs*.8||qx<.45){B.x+=Math.sign(dx)*qx;B.want=0;B.kx=Math.sign(dx)*3}else if(ds<0){B.s=o.s-1.7;B.v=-8;B.zip=0;B.kx=Math.sign(dx||1)*4;tone(200,.18,'triangle',.25,90)}}}}
   gateStep(os,dt);
-  for(const q of pads)if(!B.air&&Math.abs(B.s-q.s)<1.5&&Math.abs(B.x-q.x)<2){B.vy=15.5*GS*PADV;B.air=true;B.y+=.05;sq=.8;tone(260,.3,'sine',.2,880)}
+  for(const q of pads)if(!B.air&&Math.abs(B.s-q.s)<1.5&&Math.abs(B.x-q.x)<2){B.vy=15.5*GS*PADV;B.air=true;B.y+=.05;sq=.8;snd('bounce',.4,()=>tone(260,.3,'sine',.2,880))}
   if(cnt&&!cnt.seen&&B.s>cnt.b){cnt.seen=true;if(cnt.done){lvQ++;lvOK++}}
   if(cnt){const c=cnt;$('cnt').hidden=!(B.s>c.a-14&&B.s<c.b+(c.done?26:4));
    for(const q of c.stars)if(!q.hit&&Math.abs(q.s-B.s)<1.9&&Math.abs(q.x-B.x)<2.1&&Math.abs(q.y-B.y)<3){q.hit=true;q.m.visible=false;got++;c.n++;$('got').textContent=got;tone(520+Math.min(c.n,c.need)*70,.2,'triangle',.18,1400);
     if(c.n<=c.need){showCnt();if(c.n<c.need)say(c.n+'!');else{c.done=true;say('Yay! '+c.need+'!');got+=5;$('got').textContent=got;sparkle({x:B.x,y:B.y+1,s:B.s});[659,784,988,1319].forEach((f,i)=>tone(f,.2,'triangle',.16,f,i*.08));power('rainbow')}}}}
-  for(const q of boosts)if(!B.air&&os<=q+2&&B.s>q+2){B.v=Math.max(B.v,boostV[q]||27);tone(300,.4,'sawtooth',.08,1200)}
-  for(const lp of loops)if(!B.air&&os<lp.s&&B.s>=lp.s&&B.v>0){B.loop={lp,t:0,push:0,best:0};lastLp=lp;tone(220,1.1,'sawtooth',.06,1500);break}
+  for(const q of boosts)if(!B.air&&os<=q+2&&B.s>q+2){B.v=Math.max(B.v,boostV[q]||27);snd('boost',.4,()=>tone(300,.4,'sawtooth',.08,1200))}
+  for(const lp of loops)if(!B.air&&os<lp.s&&B.s>=lp.s&&B.v>0){B.loop={lp,t:0,push:0,best:0};lastLp=lp;snd('loop',.4,()=>tone(220,1.1,'sawtooth',.06,1500));break}
   for(const q of pows)if(!q.hit&&Math.abs(q.s-B.s)<1.9&&Math.abs(q.x-B.x)<2.2&&Math.abs(q.y-B.y)<3){q.hit=true;q.m.visible=false;power(q.t);[523,784,1047,1568].forEach((f,i)=>tone(f,.16,'square',.07,f,i*.07))}
   if(hstar&&!hstar.hit&&Math.abs(hstar.s-B.s)<2&&Math.abs(hstar.x-B.x)<2.3&&Math.abs(hstar.y-B.y)<3.5){hstar.hit=true;hstar.m.visible=false;got+=20;$('got').textContent=got;[784,988,1175,1568,1976].forEach((f,i)=>tone(f,.24,'triangle',.16,f,i*.09));sparkle(hstar);$('tip').textContent='Horse star! +20';$('tip').hidden=false;setTimeout(()=>$('tip').hidden=true,2000)}
   if(pw?.t==='magnet')for(const q of coins)if(!q.hit&&q.s>B.s-2&&q.s-B.s<10&&Math.abs(q.x-B.x)<8){const e=Math.min(1,dt*9);q.x+=(B.x-q.x)*e;q.s+=(B.s+.5-q.s)*e;q.y+=(B.y-q.y)*e;q.m.position.set(q.x,q.y,-q.s)}
-  for(const q of coins)if(!q.hit&&Math.abs(q.s-B.s)<1.7&&Math.abs(q.x-B.x)<1.7&&Math.abs(q.y-B.y)<2.3){q.hit=true;q.m.visible=false;got+=pw?.t==='rainbow'?2:1;$('got').textContent=got;tone(880+got%8*60,.14,'sine',.14,1500)}
+  for(const q of coins)if(!q.hit&&Math.abs(q.s-B.s)<1.7&&Math.abs(q.x-B.x)<1.7&&Math.abs(q.y-B.y)<2.3){q.hit=true;q.m.visible=false;got+=pw?.t==='rainbow'?2:1;$('got').textContent=got;snd('star-coin',.16,()=>tone(880+got%8*60,.14,'sine',.14,1500))}
   while(cp+1<checks.length&&B.s>checks[cp+1]&&!B.air)cp++;if(rescue&&cp>resCp){rescue=false;bwall.visible=bumpOn()}
   if(B.y<refY-(t.gap?13:7)){tone(500,.4,'sine',.15,90);put0(checks[cp]);snapCam();falls++;if(fallCp===cp)fallN++;else{fallCp=cp;fallN=1}if((fallN>=3||falls>=5)&&!bumpOn()){rescue=true;resCp=falls>=5?1e9:cp;bwall.visible=true;note('Bumpers on to help!')}else if(falls>=5)resCp=1e9;loseHeart()}
   $('prog').firstChild.style.width=Math.min(100,B.s/finish*100)+'%';
