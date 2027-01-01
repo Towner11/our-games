@@ -1,8 +1,9 @@
-// Packs every game into one installable, offline website in ./docs
+// Packs every game into one installable, offline website in ./site
+// A game with `save` shows the name kept in that save, if the family picked one.
 // Add a game: save its page in games/, add a line to GAMES, put its picture in assets/, run `node build.mjs`.
 import fs from 'node:fs';import path from 'node:path';import {createHash} from 'node:crypto';import {fileURLToPath} from 'node:url';
 const here=path.dirname(fileURLToPath(import.meta.url)),p=(...a)=>path.join(here,...a),b64=f=>fs.readFileSync(p('assets',f)).toString('base64');
-const GAMES=[{id:'sky-roller',name:'Sky Roller'},{id:'willow-stable',name:'Willow Stable'}];
+const GAMES=[{id:'sky-roller',name:'Colour Roll Parade',save:'skyrollername'},{id:'willow-stable',name:'Willow Stable'}];
 const FONTS={'Baloo+2':['Baloo 2','baloo2.woff2'],'Grandstander':['Grandstander','grandstander.woff2']};
 const LIBS={'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js':'three-r128.min.js'};
 const face=k=>`<style>@font-face{font-family:"${FONTS[k][0]}";font-weight:600 800;src:url(data:font/woff2;base64,${b64(FONTS[k][1])}) format("woff2")}</style>`;
@@ -27,7 +28,8 @@ h1{font-size:clamp(44px,9vw,84px);line-height:1;font-weight:800;color:#fff;text-
 main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;align-content:center;max-width:1000px;width:100%;margin:0 auto}
 main a{display:block;background:#fff;border-radius:28px;overflow:hidden;color:inherit;text-decoration:none;text-align:center;font-size:32px;font-weight:800;box-shadow:0 7px 0 #1b6fa8;padding-bottom:8px}main a:active{transform:translateY(5px);box-shadow:0 2px 0 #1b6fa8}main a:focus-visible{outline:5px solid #17325c}
 main img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:8px}#st{align-self:center;margin:0;padding:8px 20px;border-radius:16px;background:#fff}#st.ok{background:#d5f5cf}
-</style></head><body><h1>Our Games</h1><main>${GAMES.map(g=>`<a href="${g.id}/"><img src="${g.id}.jpg" alt="">${g.name}</a>`).join('')}</main><p id="st" role="status">Saving games… stay on Wi-Fi</p><script>
+</style></head><body><h1>Our Games</h1><main>${GAMES.map(g=>`<a href="${g.id}/"><img src="${g.id}.jpg" alt=""><span${g.save?` data-save="${g.save}"`:''}>${g.name}</span></a>`).join('')}</main><p id="st" role="status">Saving games… stay on Wi-Fi</p><script>
+document.querySelectorAll('[data-save]').forEach(e=>{try{const n=JSON.parse(localStorage.getItem(e.dataset.save));if(typeof n==='string'&&n.trim())e.textContent=n.trim().slice(0,24)}catch{}});
 (async()=>{const st=document.getElementById('st'),need=${JSON.stringify(urls)};
 try{await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(e=>{if(!navigator.serviceWorker.controller)throw e});await navigator.serviceWorker.ready;try{await navigator.storage.persist()}catch{}
 const got=await Promise.all(need.map(u=>caches.match(new URL(u,location.href).href)));if(!got.every(Boolean))throw 0;st.textContent='Ready for the plane ✓';st.className='ok'}catch{st.textContent='Not saved yet. Connect to Wi-Fi and open again'}})()
@@ -38,5 +40,5 @@ out['sw.js']=`const C='our-games-${ver.digest('hex').slice(0,12)}',F=${JSON.stri
 self.addEventListener('install',e=>e.waitUntil((async()=>{const got=await Promise.all(F.map(async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw Error(u);return[u,new Response(await r.blob(),{headers:{'Content-Type':r.headers.get('Content-Type')||''}})]}));const c=await caches.open(C);await Promise.all(got.map(([u,r])=>c.put(u,r)));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('our-games-')&&k!==C)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith((async()=>{const u=new URL(e.request.url);u.search=u.hash='';u.pathname=u.pathname.replace(/index\\.html$/,'');const c=await caches.open(C);return await c.match(u.href)||(e.request.mode==='navigate'&&await c.match(u.href+'/'))||fetch(e.request)})())});`;
-fs.rmSync(p('docs'),{recursive:true,force:true});for(const[f,d]of Object.entries(out)){fs.mkdirSync(path.dirname(p('docs',f)),{recursive:true});fs.writeFileSync(p('docs',f),d)}
+fs.rmSync(p('site'),{recursive:true,force:true});for(const[f,d]of Object.entries(out)){fs.mkdirSync(path.dirname(p('site',f)),{recursive:true});fs.writeFileSync(p('site',f),d)}
 console.log('built',Object.keys(out).length,'files');

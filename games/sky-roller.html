@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Sky Roller</title>
-<meta name="claude:search" content="A 3D rolling-ball game for kids. Drag left and right to steer a ball along a track high above the sea, past blocks, spinners and jumps, collecting coins to unlock new balls. Number doors along the way ask a small spoken math question, from counting to early times tables. Bright, toy-like look with endless levels, optional bumpers, and grown-ups' settings for math level and daily play time. No ads.">
+<title>Colour Roll Parade</title>
+<meta name="game-name" content="Colour Roll Parade">
+<meta name="claude:search" content="A 3D rolling-ball game for kids. Drag left and right to steer a ball along a track high above the sea, past blocks, spinners and jumps, collecting coins to unlock new balls. Number doors along the way ask a small spoken math question, from counting to early times tables. Pink, purple and rainbow toy-like look with endless levels, optional bumpers, and grown-ups' settings for math level and daily play time. No ads.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
-html,body{height:100%;margin:0;overflow:hidden;color-scheme:light;background:#57c1ee;color:#17325c;font:600 18px/1.35 "Baloo 2",ui-rounded,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;margin:0;overflow:hidden;color-scheme:light;background:#ff9fd0;color:#17325c;font:600 18px/1.35 "Baloo 2",ui-rounded,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 h1,h2,p{margin:0}h2{font-size:32px;line-height:1.05;font-weight:800}
-button{font:inherit;font-weight:800;min-height:52px;min-width:52px;padding:6px 22px;border:0;border-radius:18px;background:#ff5a5f;color:#fff;box-shadow:0 5px 0 #c9353d;cursor:pointer;touch-action:manipulation}
-button:active{transform:translateY(4px);box-shadow:0 1px 0 #c9353d}
+button{font:inherit;font-weight:800;min-height:52px;min-width:52px;padding:6px 22px;border:0;border-radius:18px;background:#ff4f9a;color:#fff;box-shadow:0 5px 0 #c92f74;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #c92f74}
 button:focus-visible{outline:4px solid #17325c;outline-offset:2px}
 button.quiet,button[aria-pressed=false]{background:#fff;color:#17325c;box-shadow:0 5px 0 #b9cfe2}
 button[aria-pressed=true]{background:#ffc928;color:#17325c;box-shadow:0 5px 0 #d79a00}
@@ -18,18 +19,19 @@ button[aria-pressed=true]{background:#ffc928;color:#17325c;box-shadow:0 5px 0 #d
 .ui button{pointer-events:auto}.bar{display:flex;gap:10px;align-items:center}.bar .gap{flex:1}
 .pill{background:#fff;border-radius:18px;padding:8px 16px;min-height:52px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px}
 .coin{width:22px;height:22px;border-radius:50%;background:#ffc928;border:4px solid #e09a00}
-#home h1{font-size:clamp(52px,11vw,104px);line-height:.9;font-weight:800;color:#fff;text-align:center;margin-top:2vh;text-shadow:0 5px 0 #1b6fa8}
+#home h1{font-size:clamp(52px,11vw,104px);line-height:.9;font-weight:800;text-align:center;margin-top:2vh;text-shadow:4px 0px 0 #fff,-4px 0px 0 #fff,0px 4px 0 #fff,0px -4px 0 #fff,3px 3px 0 #fff,-3px 3px 0 #fff,3px -3px 0 #fff,-3px -3px 0 #fff,0 9px 0 #8a3fb5}
+#home h1.long{font-size:clamp(40px,8vw,84px)}
 #home .mid{flex:1;display:flex;align-items:center;justify-content:space-between;max-width:560px;width:100%;margin:0 auto}
 #home .low{display:flex;flex-direction:column;align-items:center;gap:12px}
 #play{font-size:32px;min-width:230px;min-height:76px}
-#bname{font-size:24px;color:#fff;font-weight:800;text-shadow:0 2px 0 #1b6fa8}
+#bname{font-size:24px;color:#5a2a8a;font-weight:800;background:#fff;border-radius:14px;padding:2px 16px}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
-#prog{flex:1;max-width:420px;height:20px;background:#ffffff88;border-radius:10px;overflow:hidden;margin:0 auto}#prog i{display:block;height:100%;width:0;background:#ff5a5f;border-radius:10px}
+#prog{flex:1;max-width:420px;height:20px;background:#ffffff88;border-radius:10px;overflow:hidden;margin:0 auto}#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff4f9a,#ffc928,#3cc46b,#2aa9e0,#8a4fd0);border-radius:10px}
 #tip{margin:auto auto 6vh;background:#fff;padding:10px 22px;border-radius:18px;font-size:22px;text-align:center}
 #clue{align-self:center;margin-top:14px;background:#fff;color:#17325c;box-shadow:0 6px 0 #b9cfe2;border-radius:24px;padding:10px 26px;font-size:clamp(40px,7vw,60px);line-height:1.1;display:flex;align-items:center;gap:18px}
 #clue.yes{background:#3cc46b;color:#fff;box-shadow:0 6px 0 #27934c}
 #clue svg{width:38px;height:38px;flex:none}#dots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#dots i{width:34px;height:34px;border-radius:50%;background:#ff5a5f}
-.sheet{position:fixed;inset:0;display:grid;place-items:center;background:#0d3f6b99;padding:16px;z-index:5}
+.sheet{position:fixed;inset:0;display:grid;place-items:center;background:#4a1f6b99;padding:16px;z-index:5}
 .card{background:#fff;border-radius:28px;padding:26px;max-width:440px;width:100%;text-align:center}.card p{margin:8px 0 14px}.card{max-height:100%;overflow:auto}#adult .card{max-width:520px}#opts h2+p{margin-top:4px}#opts .row+h2{margin-top:20px}
 #sum{display:block;font-size:30px;margin:10px}#ans{font:inherit;font-size:24px;width:130px;text-align:center;padding:8px;border:3px solid #b9cfe2;border-radius:14px;user-select:text;-webkit-user-select:text}
 #stars svg{width:72px;height:72px}
@@ -37,7 +39,7 @@ button[aria-pressed=true]{background:#ffc928;color:#17325c;box-shadow:0 5px 0 #d
 </style></head><body>
 <canvas id="c" aria-label="Game view"></canvas>
 <div id="home" class="ui"><div class="bar"><div class="pill"><span class="coin"></span><span id="bank">0</span></div><span class="gap"></span><button class="quiet snd">Sound on</button><button class="grown quiet">Grown-ups</button></div>
-<h1>Sky Roller</h1>
+<h1 aria-label="Colour Roll"><span style="color:#ff4f9a">C</span><span style="color:#ff8a3d">o</span><span style="color:#ffc928">l</span><span style="color:#3cc46b">o</span><span style="color:#2aa9e0">u</span><span style="color:#8a4fd0">r</span> <span style="color:#ff8a3d">R</span><span style="color:#ffc928">o</span><span style="color:#3cc46b">l</span><span style="color:#2aa9e0">l</span></h1>
 <div class="mid"><button id="prev" class="quiet" aria-label="Last ball">◀</button><button id="next" class="quiet" aria-label="Next ball">▶</button></div>
 <div class="low"><div id="bname"></div><button id="play">Play</button><div class="row"><button id="bump" aria-pressed="false">Bumpers off</button><button id="restart" class="quiet">Start at level 1</button></div></div></div>
 <div id="hud" class="ui" hidden><div class="bar"><button id="quit" class="quiet">Home</button><div id="prog"><i></i></div><div class="pill"><span class="coin"></span><span id="got">0</span></div></div><button id="clue" aria-label="Hear it again" hidden><span id="q"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 9.500v5h4l5 4v-13l-5 4z" fill="currentColor"/><path d="M15.500 9a4.500 4.500 0 010 6M18.300 6.200a8.500 8.500 0 010 11.600"/></svg></button><div id="tip">Slide your finger to steer</div></div>
@@ -46,7 +48,8 @@ button[aria-pressed=true]{background:#ffc928;color:#17325c;box-shadow:0 5px 0 #d
 <div id="adult" class="sheet" hidden><div class="card">
 <div id="ask"><h2>Grown-ups only</h2><form id="askform"><label for="ans" id="sum"></label><input id="ans" inputmode="numeric" autocomplete="off"><p id="wrong" role="status"></p><button>Open</button> <button type="button" id="closeAdult2" class="quiet">Cancel</button></form></div>
 <div id="opts" hidden><h2>Play time each day</h2><p id="left"></p><div class="row"><button data-m="0">No limit</button><button data-m="10">10 min</button><button data-m="20">20 min</button><button data-m="30">30 min</button><button data-m="45">45 min</button></div><p>Picking a time starts today's count again.</p>
-<h2>Math on this iPad</h2><p>Pick a starting point. It gets harder or easier as they play.</p><div class="row"><button data-k="0">No math</button><button data-k="1">Counting</button><button data-k="2">Add to 10</button><button data-k="3">Add and take away to 20</button><button data-k="4">Times 2, 5, 10</button><button data-k="5">Times 3, 4</button></div><button id="closeAdult">Done</button></div>
+<h2>Math on this iPad</h2><p>Pick a starting point. It gets harder or easier as they play.</p><div class="row"><button data-k="0">No math</button><button data-k="1">Counting</button><button data-k="2">Add to 10</button><button data-k="3">Add and take away to 20</button><button data-k="4">Times 2, 5, 10</button><button data-k="5">Times 3, 4</button></div>
+<h2>Game name</h2><div class="row"><button data-n="Colour Roll">Colour Roll</button><button data-n="Colour Roll Parade">Colour Roll Parade</button></div><button id="closeAdult">Done</button></div>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -63,10 +66,13 @@ setInterval(()=>{if(document.hidden||timeUp&&T.day===dayKey())return;T.used++;if
 function openGate(){const a=12+Math.floor(Math.random()*7),b=6+Math.floor(Math.random()*4);gate=a*b;$('sum').textContent=a+' × '+b+' = ?';$('ans').value='';$('ask').hidden=false;$('opts').hidden=true;$('wrong').textContent='';$('adult').hidden=false}
 document.querySelectorAll('.grown').forEach(b=>b.onclick=openGate);
 $('askform').onsubmit=e=>{e.preventDefault();if(+$('ans').value===gate){$('ask').hidden=true;$('opts').hidden=false;marks()}else $('wrong').textContent='Not quite. Try again.'};
-function marks(){document.querySelectorAll('#opts [data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===T.lim));document.querySelectorAll('#opts [data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===S.math))}
+function marks(){document.querySelectorAll('#opts [data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===T.lim));document.querySelectorAll('#opts [data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===S.math));document.querySelectorAll('#opts [data-n]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===gname))}
 document.querySelectorAll('#opts [data-m]').forEach(b=>b.onclick=()=>{T.lim=+b.dataset.m;T.used=0;store.set('playtime',T);marks();checkTime()});
 document.querySelectorAll('#opts [data-k]').forEach(b=>b.onclick=()=>{S.math=+b.dataset.k;S.run=0;save();marks();if(mode==='home')home()});
 $('closeAdult').onclick=$('closeAdult2').onclick=()=>$('adult').hidden=true;
+const NAMES=['Colour Roll','Colour Roll Parade'];let gname=store.get('skyrollername',null);if(!NAMES.includes(gname))gname=document.querySelector('meta[name=game-name]')?.content||NAMES[1];
+function showName(){document.title=gname;const h=document.querySelector('#home h1');h.setAttribute('aria-label',gname);h.textContent='';h.classList.toggle('long',gname.length>12);[...gname].forEach((c,i)=>{const s=document.createElement('span');s.textContent=c;s.style.color=['#ff4f9a','#ff8a3d','#ffc928','#3cc46b','#2aa9e0','#8a4fd0'][i%6];h.append(s)})}
+document.querySelectorAll('#opts [data-n]').forEach(b=>b.onclick=()=>{gname=b.dataset.n;store.set('skyrollername',gname);showName();marks()});showName();
 
 /* ---------- sound ---------- */
 let ac,muted=store.get('muted',false);
@@ -81,6 +87,7 @@ function say(t){if(muted||!synth)return;try{hush();const u=new SpeechSynthesisUt
 
 /* ---------- saved things ---------- */
 const S=Object.assign({coins:0,level:1,own:[0],ball:0,bumpers:false,math:1,run:0},store.get('skyroller',{}));
+if(!S.v){S.own=S.own.map(i=>i>8?i+1:i);if(S.ball>8)S.ball++;S.v=1}
 const save=()=>store.set('skyroller',S);
 
 /* ---------- math: S.math is 0 off, 1 counting, 2 add to 10, 3 add and take away to 20, 4 times 2/5/10, 5 times 3/4 ---------- */
@@ -111,16 +118,18 @@ const BALLS=[
  ['Basketball',140,c=>{P(c,'#ee7a25');c.strokeStyle='#3a2014';c.lineWidth=5;[0,64,128,192,256].forEach(x=>{c.beginPath();c.moveTo(x,0);c.lineTo(x,128);c.stroke()});c.beginPath();c.moveTo(0,64);c.lineTo(256,64);c.stroke()}],
  ['Little planet',180,c=>{P(c,'#2a7fd0');c.fillStyle='#57bd5c';[[40,45,34],[75,80,24],[150,40,40],[190,70,28],[235,95,20]].forEach(([x,y,r])=>{c.beginPath();c.ellipse(x,y,r,r*.6,.4,0,7);c.fill()});c.fillStyle='#fff';c.fillRect(0,0,256,10);c.fillRect(0,118,256,10)}],
  ['Disco ball',240,c=>{for(let x=0;x<16;x++)for(let y=0;y<10;y++){c.fillStyle=['#f4f7ff','#bcd0ff','#ffc5ec','#a9fff0','#d8d8ec'][(x*7+y*3)%5];c.fillRect(x*16,y*13,15,12)}}],
+ ['Rainbow',30,c=>{['#ff4f9a','#ff8a3d','#ffc928','#3cc46b','#2aa9e0','#8a4fd0'].forEach((f,i)=>{c.fillStyle=f;c.fillRect(0,i*22,256,22)})}],
  ['Gold star',320,c=>{P(c,'#ffc928');c.fillStyle='#fff3b8';for(let i=0;i<4;i++){c.save();c.translate(32+i*64,64);c.beginPath();for(let k=0;k<10;k++){const r=k%2?9:22,a=k*Math.PI/5-Math.PI/2;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.fill();c.restore()}}]
 ];
 
 /* ---------- scene ---------- */
-const THEMES=[
- {sky:['#2f9fe0','#c9f0ff'],sea:'#2fb5d8',a:'#ffffff',b:'#ffd84d',e:'#ff5a5f',land:'#63c45c',tree:'#2f9a4c',ob:'#7a4be0'},
+const RB=['#ff8fb8','#ffc48a','#fff08f','#a5ecb0','#9fd8ff','#cdb0ff'],THEMES=[
+ {sky:['#ff7fc0','#ffe6f4'],sea:'#c9a6ff',a:'#ffffff',b:'#ffb8de',e:'#9b4fe0',land:'#e3c8ff',tree:'#ff86b8',ob:'#25b3a0'},
+ {sky:['#4aa8ec','#e4f6ff'],sea:'#7fd4f0',rain:RB,a:'#ffffff',b:'#ffffff',e:'#8a4fd0',land:'#9fe6a0',tree:'#ff86b8',ob:'#ff4f9a'},
+ {sky:['#8a5fe0','#f3e2ff'],sea:'#ff9fd0',a:'#ffffff',b:'#d9c2ff',e:'#ff4f9a',land:'#ffc2e2',tree:'#a06be8',ob:'#ffb020'},
  {sky:['#ff8f6b','#ffe3a8'],sea:'#f4a25f',a:'#fff4e0',b:'#ff9fb0',e:'#8a3fb5',land:'#f3d08a',tree:'#3aa76a',ob:'#1f9fb5'},
- {sky:['#6cb7ee','#f2fbff'],sea:'#a6dcf2',a:'#ffffff',b:'#a9d9ff',e:'#2464c9',land:'#ffffff',tree:'#3a8f7d',ob:'#ee4f6a'},
- {sky:['#ff9ecb','#fff0f7'],sea:'#9fe3dd',a:'#ffffff',b:'#c9b2ff',e:'#ff5fa0',land:'#b5efb0',tree:'#ff86b8',ob:'#25b3a0'},
- {sky:['#141a52','#6b4bb8'],sea:'#232a72',a:'#4a56c8',b:'#3b45a8',e:'#5ff0d8',land:'#3a8a86',tree:'#5ad0a0',ob:'#ff6fb0'}];
+ {sky:['#ff9ecb','#fff0f7'],sea:'#9fe3dd',rain:RB,a:'#ffffff',b:'#c9b2ff',e:'#ff5fa0',land:'#b5efb0',tree:'#ff86b8',ob:'#25b3a0'},
+ {sky:['#141a52','#6b4bb8'],sea:'#232a72',a:'#4a56c8',b:'#3b45a8',e:'#ff6fd0',land:'#3a8a86',tree:'#5ad0a0',ob:'#5ff0d8'}];
 const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
 R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,400);
@@ -166,10 +175,10 @@ function build(level){
  world=new THREE.Group();scene.add(world);L=level;const th=THEMES[Math.floor((level-1)/2)%THEMES.length];
  const g=document.createElement('canvas');g.width=4;g.height=256;const q=g.getContext('2d'),gr=q.createLinearGradient(0,0,0,256);gr.addColorStop(0,th.sky[0]);gr.addColorStop(.62,th.sky[1]);q.fillStyle=gr;q.fillRect(0,0,4,256);
  scene.background=new THREE.CanvasTexture(g);scene.fog=new THREE.Fog(th.sky[1],55,190);sea.material.color.set(th.sea);
- const pos=[],col=[],C=[th.a,th.b,th.e,'#dfe8f2'].map(c=>new THREE.Color(c));
+ const pos=[],col=[],C=[th.a,th.b,th.e,'#dfe8f2'].map(c=>new THREE.Color(c)),RC=th.rain?.map(c=>new THREE.Color(c));
  const quad=(a,b,c,d,k)=>{for(const p of[a,b,c,a,c,d]){pos.push(...p);col.push(k.r,k.g,k.b)}};
  for(let i=0;i<trk.length-1;i++){const a=trk[i],b=trk[i+1];if(a.gap||b.gap)continue;
-  const fin=i>=finish&&i<finish+4,z0=-i,z1=-i-1,al=a.x-a.w/2,ar=a.x+a.w/2,bl=b.x-b.w/2,br=b.x+b.w/2,e=.45,top=C[(i>>2)&1];
+  const fin=i>=finish&&i<finish+4,z0=-i,z1=-i-1,al=a.x-a.w/2,ar=a.x+a.w/2,bl=b.x-b.w/2,br=b.x+b.w/2,e=.45,top=RC?RC[(i>>2)%RC.length]:C[(i>>2)&1];
   if(fin){for(let k=0;k<8;k++){const f=(l,r,t)=>l+(r-l)*t;quad([f(al,ar,k/8),a.y,z0],[f(al,ar,(k+1)/8),a.y,z0],[f(bl,br,(k+1)/8),b.y,z1],[f(bl,br,k/8),b.y,z1],new THREE.Color((k+i)%2?'#ffffff':'#22304f'))}}
   else quad([al+e,a.y,z0],[ar-e,a.y,z0],[br-e,b.y,z1],[bl+e,b.y,z1],top);
   const h=S.bumpers?.9:.12;
@@ -195,7 +204,7 @@ function build(level){
   const a=put(sg,sm,t.x+x,low+.4,-s);a.scale.set(R0,1.4,R0);const b=put(lg,lm,t.x+x,low+1.6,-s);b.scale.set(R0,2.2,R0);a.castShadow=b.castShadow=false;
   for(let k=0;k<4;k++){const an=r()*6.3,d=R0*.65*r(),h=1.4+r()*1.8,tx=t.x+x+Math.cos(an)*d,tz=-s+Math.sin(an)*d;const q=put(kg,km,tx,low+3.3,tz),u=put(tg,tm,tx,low+3.6+h*1.3,tz);u.scale.setScalar(h);q.castShadow=u.castShadow=false}
   if(s%2===0){const cx=t.x-side*(18+r()*40),cy=t.y+5+r()*16;for(let k=0;k<4;k++){const u=put(pg,wm2,cx+(k-1.5)*3,cy+(k%3?1:0),-s-20+r()*3);u.scale.set(3,2+r(),2.4);u.castShadow=false}}}}
-const DC=['#ff5a5f','#1f8fd6','#8a4fd0'];
+const DC=['#ff4f9a','#1f8fd6','#8a4fd0'];
 function doors(g){if(g.g){world.remove(g.g);g.g.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()})}
  Object.assign(g,question(S.math),{done:false,miss:0,open:0,shake:0,bad:new Set()});
  g.g=new THREE.Group();g.g.position.set(g.x,g.y,-g.s);world.add(g.g);g.d=[];const n=g.c.length,w=11/n;
