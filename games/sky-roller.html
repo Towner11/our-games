@@ -18,7 +18,7 @@ button[aria-pressed=true]{background:#ffc928;color:#17325c;box-shadow:0 5px 0 #d
 .ui{position:fixed;inset:0;pointer-events:none;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;flex-direction:column}
 .ui button{pointer-events:auto}.bar{display:flex;gap:10px;align-items:center}.bar .gap{flex:1}
 .pill{background:#fff;border-radius:18px;padding:8px 16px;min-height:52px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px}
-.coin{width:22px;height:22px;border-radius:50%;background:#ffc928;border:4px solid #e09a00}.coin{display:grid;place-items:center}.coin::after{content:"★";font-size:11px;line-height:1;color:#fff6c9}#hs{font-weight:800;color:#8a4fd0;margin-top:-6px}#hearts{gap:4px;padding:8px 12px}#hearts svg{width:30px;height:30px}#hearts .off{opacity:.25;filter:grayscale(1)}
+.coin{width:22px;height:22px;border-radius:50%;background:#ffc928;border:4px solid #e09a00}.coin{display:grid;place-items:center}.coin::after{content:"★";font-size:11px;line-height:1;color:#fff6c9}#hs{font-weight:800;color:#8a4fd0;margin-top:-6px}#hearts{gap:4px;padding:8px 12px}#hearts svg{width:30px;height:30px}#hearts .off{opacity:.25;filter:grayscale(1)}summary{cursor:pointer;font-weight:800;color:#8a4fd0;min-height:44px;display:grid;place-items:center}details{margin-bottom:8px}
 #home h1{font-size:clamp(52px,11vw,104px);line-height:.9;font-weight:800;text-align:center;margin-top:2vh;text-shadow:4px 0px 0 #fff,-4px 0px 0 #fff,0px 4px 0 #fff,0px -4px 0 #fff,3px 3px 0 #fff,-3px 3px 0 #fff,3px -3px 0 #fff,-3px -3px 0 #fff,0 9px 0 #8a3fb5}
 #home h1.long{font-size:clamp(40px,8vw,84px)}
 #home .mid{flex:1;display:flex;align-items:center;justify-content:space-between;max-width:560px;width:100%;margin:0 auto}
@@ -32,7 +32,7 @@ button[aria-pressed=true]{background:#ffc928;color:#17325c;box-shadow:0 5px 0 #d
 #clue.yes{background:#3cc46b;color:#fff;box-shadow:0 6px 0 #27934c}
 #clue svg{width:38px;height:38px;flex:none}#pow{align-self:center;margin-top:10px;background:#ffc928;color:#17325c;border-radius:16px;padding:4px 18px;font-size:22px;font-weight:800}#dots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#dots i{width:34px;height:34px;border-radius:50%;background:#ff5a5f}
 .sheet{position:fixed;inset:0;display:grid;place-items:center;background:#4a1f6b99;padding:16px;z-index:5}
-.card{background:#fff;border-radius:28px;padding:26px;max-width:440px;width:100%;text-align:center}.card p{margin:8px 0 14px}.card{max-height:100%;overflow:auto}#adult .card{max-width:520px}#opts h2+p{margin-top:4px}#opts .row+h2{margin-top:20px}#how{text-align:left;background:#f3ecff;border-radius:16px;padding:10px 16px;font-size:16px}#how b{display:block;font-size:18px}#how div{display:flex;justify-content:space-between;gap:12px}
+.card{background:#fff;border-radius:28px;padding:26px;max-width:440px;width:100%;text-align:center}.card p{margin:8px 0 14px}.card{max-height:100%;overflow:auto}#adult .card{max-width:520px}#opts h2+p{margin-top:4px}#opts .row+h2{margin-top:20px}#how{margin-bottom:12px;text-align:left;background:#f3ecff;border-radius:16px;padding:10px 16px;font-size:16px}#how b{display:block;font-size:18px}#how b+div~b{margin-top:8px}#how div{display:flex;justify-content:space-between;gap:12px}
 #sum{display:block;font-size:30px;margin:10px}#ans{font:inherit;font-size:24px;width:130px;text-align:center;padding:8px;border:3px solid #b9cfe2;border-radius:14px;user-select:text;-webkit-user-select:text}
 #stars svg{width:72px;height:72px}
 #win{background:none;align-items:end;padding-bottom:7vh}
@@ -48,7 +48,8 @@ button[aria-pressed=true]{background:#ffc928;color:#17325c;box-shadow:0 5px 0 #d
 <div id="adult" class="sheet" hidden><div class="card">
 <div id="ask"><h2>Grown-ups only</h2><form id="askform"><label for="ans" id="sum"></label><input id="ans" inputmode="numeric" autocomplete="off"><p id="wrong" role="status"></p><button>Open</button> <button type="button" id="closeAdult2" class="quiet">Cancel</button></form></div>
 <div id="opts" hidden><h2>Play time each day</h2><p id="left"></p><div class="row"><button data-m="0">No limit</button><button data-m="10">10 min</button><button data-m="20">20 min</button><button data-m="30">30 min</button><button data-m="45">45 min</button></div><p>Picking a time starts today's count again.</p>
-<h2>Math</h2><p>Pick a grade to start from. It moves up after 5 right in a row, and down after 3 misses in a row.</p><div class="row"><button data-k="0">No math</button><button data-k="1">Kindergarten</button><button data-k="2">Grade 1</button><button data-k="3">Grade 2</button><button data-k="4">Grade 3</button><button data-k="5">Grade 4</button></div><div id="how"></div>
+<h2>Math</h2><p>The level moves up and down by itself, one small step at a time, aiming for about 8 right out of 10 on the first try. Your child never sees a score. Nothing leaves this iPad.</p><div id="how"></div>
+<details><summary>Change it yourself</summary><div class="row"><button data-k="0">No math</button><button data-k="1">Kindergarten</button><button data-k="2">Grade 1</button><button data-k="3">Grade 2</button><button data-k="4">Grade 3</button><button data-k="5">Grade 4</button></div><div class="row"><button data-x="0">Moves by itself</button><button data-x="1">Stay where I set it</button></div></details>
 <h2>Hearts</h2><p>Three hearts a level. A wrong door or a fall costs one.</p><div class="row"><button data-l="1">On</button><button data-l="0">Off</button></div>
 <h2>Game name</h2><div class="row"><button data-n="Colour Roll">Colour Roll</button><button data-n="Colour Roll Parade">Colour Roll Parade</button></div><button id="closeAdult">Done</button></div>
 </div></div>
@@ -68,12 +69,16 @@ setInterval(()=>{if(document.hidden||timeUp&&T.day===dayKey())return;T.used++;if
 function openGate(){const a=12+Math.floor(Math.random()*7),b=6+Math.floor(Math.random()*4);gate=a*b;$('sum').textContent=a+' × '+b+' = ?';$('ans').value='';$('ask').hidden=false;$('opts').hidden=true;$('wrong').textContent='';$('adult').hidden=false}
 document.querySelectorAll('.grown').forEach(b=>b.onclick=openGate);
 $('askform').onsubmit=e=>{e.preventDefault();if(+$('ans').value===gate){$('ask').hidden=true;$('opts').hidden=false;marks()}else $('wrong').textContent='Not quite. Try again.'};
-function marks(){document.querySelectorAll('#opts [data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===T.lim));document.querySelectorAll('#opts [data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===S.math));document.querySelectorAll('#opts [data-n]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===gname));document.querySelectorAll('#opts [data-l]').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.l===!!S.lives));
+function marks(){document.querySelectorAll('#opts [data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===T.lim));document.querySelectorAll('#opts [data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===S.math));document.querySelectorAll('#opts [data-n]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===gname));document.querySelectorAll('#opts [data-l]').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.l===!!S.lives));document.querySelectorAll('#opts [data-x]').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.x===!!S.lock));
  const how=$('how');how.textContent='';const add=(t,e,r)=>{const d=document.createElement(t);d.textContent=e;if(r){const s=document.createElement('span');s.textContent=r;d.append(s)}how.append(d)};
- add('b',S.math?'Now on: '+SKILL[S.math]:'Math is off');let any=0;for(let k=1;k<=MAXM;k++){const st=S.stat[k];if(st?.[0]){any=1;add('div',SKILL[k],st[1]+' of '+st[0]+' right first try')}}if(!any)add('div','No number doors answered yet')}
+ add('b',S.math?'Now on: '+SKILL[S.math]+', step '+(S.sub+1)+' of 3':'Math is off');if(S.math){const H=S.hist,n=H.length,sum=H.reduce((a,b)=>a+b,0);add('div',n?sum+' of the last '+n+' right first try':'No number doors answered at this level yet');
+  if(S.moved){const d=new Date(S.moved[0]),days=Math.round((new Date().setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5);add('div',(S.moved[1]>0?'Moved up ':'Moved to an easier level ')+(days<1?'today':days<2?'yesterday':days<7?'on '+d.toLocaleDateString(undefined,{weekday:'long'}):'on '+d.toLocaleDateString(undefined,{month:'long',day:'numeric'})))}
+  if(S.lock)add('div','Staying where you set it');else if(S.place)add('div','Still finding the right level')}
+ let any=0;for(let k=1;k<=MAXM;k++){const st=S.stat[k];if(st?.[0]){if(!any)add('b','So far');any=1;add('div',SKILL[k],st[1]+' of '+st[0])}}}
 document.querySelectorAll('#opts [data-m]').forEach(b=>b.onclick=()=>{T.lim=+b.dataset.m;T.used=0;store.set('playtime',T);marks();checkTime()});
-document.querySelectorAll('#opts [data-k]').forEach(b=>b.onclick=()=>{S.math=+b.dataset.k;S.run=0;save();marks();if(mode==='home')home()});
+document.querySelectorAll('#opts [data-k]').forEach(b=>b.onclick=()=>{S.math=+b.dataset.k;S.sub=0;S.run=0;S.hist=[];S.ease=0;S.place=true;save();marks();if(mode==='home')home()});
 document.querySelectorAll('#opts [data-l]').forEach(b=>b.onclick=()=>{S.lives=!!+b.dataset.l;save();marks();showHearts()});
+document.querySelectorAll('#opts [data-x]').forEach(b=>b.onclick=()=>{S.lock=!!+b.dataset.x;save();marks()});
 $('closeAdult').onclick=$('closeAdult2').onclick=()=>$('adult').hidden=true;
 const NAMES=['Colour Roll','Colour Roll Parade'];let gname=store.get('skyrollername',null);if(!NAMES.includes(gname))gname=document.querySelector('meta[name=game-name]')?.content||NAMES[1];
 function showName(){document.title=gname;const h=document.querySelector('#home h1');h.setAttribute('aria-label',gname);h.textContent='';h.classList.toggle('long',gname.length>12);[...gname].forEach((c,i)=>{const s=document.createElement('span');s.textContent=c;s.style.color=['#ff4f9a','#ff8a3d','#ffc928','#3cc46b','#2aa9e0','#8a4fd0'][i%6];h.append(s)})}
@@ -91,25 +96,32 @@ function hush(){window.GameVoice?.stop();try{synth?.cancel()}catch{}}
 function say(t){if(muted)return;if(window.GameVoice)return GameVoice.say(t);if(!synth)return;try{hush();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(voice)u.voice=voice;u.rate=.92;u.pitch=1.1;synth.speak(u)}catch{}}
 
 /* ---------- saved things ---------- */
-const S=Object.assign({coins:0,level:1,own:[0],ball:0,bumpers:false,math:1,run:0,lives:true,streak:0,stat:{}},store.get('skyroller',{}));
+const S=Object.assign({coins:0,level:1,own:[0],ball:0,bumpers:false,math:1,run:0,lives:true,streak:0,hist:[],ease:0,place:true,lock:false,sub:0,stat:{}},store.get('skyroller',{}));
+{const o=store.get('skyroller',{}),had=Object.keys(o.stat||{}).length>0||o.math>1;if(o.sub===undefined&&had){S.sub=2;S.place=false;S.hist=[]}}
 if(!S.v){S.own=S.own.map(i=>i>8?i+1:i);if(S.ball>8)S.ball++;S.v=1}
 const save=()=>store.set('skyroller',S);
 
 /* ---------- math: S.math is 0 off, 1 counting, 2 add to 10, 3 add and take away to 20, 4 times 2/5/10, 5 times 3/4 ---------- */
 const MAXM=5,PACE=[0,8,9,9,8,8],ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-function question(k){let a,b,n,q,v,dots=0,step=1;
- if(k<=1){n=ri(2,10);if(Math.random()<.6){dots=n;q='';v='How many dots?'}else{q=''+n;v='Find number '+n}}
- else if(k===2){n=ri(3,10);a=ri(1,n-1);b=n-a;q=a+' + '+b;v='What is '+a+' plus '+b+'?'}
- else if(k===3&&Math.random()<.5){a=ri(8,20);b=ri(2,Math.min(9,a-1));n=a-b;q=a+' − '+b;v='What is '+a+' take away '+b+'?'}
- else if(k===3){n=ri(11,20);a=ri(Math.max(2,n-10),Math.min(10,n-2));b=n-a;q=a+' + '+b;v='What is '+a+' plus '+b+'?'}
- else{const t=k===4?[2,5,10]:[3,4];a=ri(2,k===4?10:9);b=t[ri(0,t.length-1)];n=a*b;step=b;q=a+' × '+b;v='What is '+a+' times '+b+'?'}
+function question(k,s=2){let a,b,n,q,v,dots=0,step=1;
+ if(k<=1){n=ri(2,[5,8,10][s]);if(Math.random()<.6){dots=n;q='';v='How many dots?'}else{q=''+n;v='Find number '+n}}
+ else if(k===2){n=ri([3,4,5][s],[5,8,10][s]);a=ri(1,n-1);b=n-a;q=a+' + '+b;v='What is '+a+' plus '+b+'?'}
+ else if(k===3&&s>1&&Math.random()<.5){a=ri(8,20);b=ri(2,Math.min(9,a-1));n=a-b;q=a+' − '+b;v='What is '+a+' take away '+b+'?'}
+ else if(k===3){n=ri(11,s?20:14);a=ri(Math.max(2,n-10),Math.min(10,n-2));b=n-a;q=a+' + '+b;v='What is '+a+' plus '+b+'?'}
+ else{const t=k===4?[[2,10],[2,10,5],[2,5,10]][s]:[[3],[3,4],[3,4]][s];a=ri(2,k===4?[5,6,10][s]:[5,6,9][s]);b=t[ri(0,t.length-1)];n=a*b;step=b;q=a+' × '+b;v='What is '+a+' times '+b+'?'}
  const near=[n-step,n+step,n+2*step,n-2*step].filter(x=>x>0),c=[n];
  while(c.length<(k<=1?2:3))c.push(near.splice(ri(0,Math.min(1,near.length-1)),1)[0]);
  for(let i=c.length-1;i>0;i--){const j=ri(0,i);[c[i],c[j]]=[c[j],c[i]]}
- return{n,q,v:v.replace(/^What is (.*)\?$/,'$1!'),dots,c,yes:dots?''+n:q===''+n?q:q+' = '+n,sayYes:['Yes! ','Woohoo! ','Zoom! '][ri(0,2)]+n+'!'}}
+ return{k,sub:s,n,q,v:v.replace(/^What is (.*)\?$/,'$1!'),dots,c,yes:dots?''+n:q===''+n?q:q+' = '+n,sayYes:['Yes! ','Woohoo! ','Zoom! '][ri(0,2)]+n+'!'}}
 /* five first-try answers in a row moves up; three misses in a row moves down */
 const SKILL=['','Counting to 10','Adding to 10','Adding and taking away to 20','Times 2, 5 and 10','Times 3 and 4'];
-function learned(ok){const st=S.stat[S.math]??=[0,0];st[0]++;if(ok)st[1]++;S.run=ok?Math.max(0,S.run)+1:Math.min(0,S.run)-1;const k=S.math;if(S.run>=5&&k<MAXM)S.math++;if(S.run<=-3&&k>1)S.math--;if(S.math!==k)S.run=0;save();return S.math!==k}
+function learned(ok,k=S.math,s=S.sub){const st=S.stat[k]??=[0,0];st[0]++;if(ok)st[1]++;if(k!==S.math||s!==S.sub||S.lock){save();return false}
+ const t0=(k-1)*3+s,top=MAXM*3-1;let t=t0;
+ if(S.place){if(ok){S.run=Math.max(0,S.run)+1;if(S.run>=2){t+=3;S.run=0}}else{S.place=false;S.run=0;t--}}
+ else{const H=S.hist;H.push(ok?1:0);if(H.length>6)H.shift();const n=H.length,sum=H.reduce((a,b)=>a+b,0);if(n-sum>=2)t--;else if(n>=6&&sum>=6)t++}
+ t=Math.max(0,Math.min(top,t));if(t>=top)S.place=false;
+ if(t!==t0){S.math=1+Math.floor(t/3);S.sub=t%3;S.hist=[];S.moved=[Date.now(),t>t0?1:-1]}save();return t!==t0}
+function askLevel(){return S.math}
 
 /* ---------- balls: name, price, painter on a 256x128 map ---------- */
 const P=(c,f)=>{c.fillStyle=f;c.fillRect(0,0,256,128)};
@@ -230,7 +242,7 @@ function build(level){
   if(s%2===0){const cx=t.x-side*(18+r()*40),cy=t.y+5+r()*16;for(let k=0;k<4;k++){const u=put(pg,wm2,cx+(k-1.5)*3,cy+(k%3?1:0),-s-20+r()*3);u.scale.set(3,2+r(),2.4);u.castShadow=false}}}}
 const DC=['#ff4f9a','#1f8fd6','#8a4fd0'];
 function doors(g){if(g.g){world.remove(g.g);g.g.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()})}
- Object.assign(g,question(S.math),{done:false,open:0,shake:0,wait:0,think:0});g.tries??=0;
+ Object.assign(g,question(askLevel(),S.sub),{done:false,open:0,shake:0,wait:0,think:0});g.tries??=0;
  g.g=new THREE.Group();g.g.position.set(g.x,g.y,-g.s);world.add(g.g);g.d=[];const n=g.c.length,w=11/n;
  g.c.forEach((v,i)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w-.4,4.2,.5),mat(DC[i]));o.position.set(-5.5+w*(i+.5),2.1,0);o.castShadow=true;g.g.add(o);
   const face=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.4),new THREE.MeshBasicMaterial({transparent:true}));face.position.z=.27;o.add(face);o.face=face;paintDoor(o,v,false);g.d.push(o)});
@@ -254,11 +266,11 @@ function gateStep(os,dt){
  if(g.c[i]===g.n&&B.s>=g.s-2.5){g.done=true;[659,880,1175].forEach((f,i)=>tone(f,.18,'triangle',.18,f,i*.08));
   const first=!g.tries,win5=first?5:2;got+=win5;$('got').textContent=got;g.yes+='   +'+win5;B.zip=1;B.v=24;tone(300,.4,'sawtooth',.07,1200);clue(g,true);say(g.sayYes);setTimeout(()=>{if(cur===g){cur=null;clue(null)}},1700);
   if(first){S.streak++;if(S.lives&&hearts<3){hearts++;showHearts()}if(S.streak%3===0)power('rainbow',12,'Rainbow run!');else power(['magnet','giant'][S.streak%2])}
-  if(first&&learned(true))for(const o of gates)if(!o.done&&o.s>g.s)newDoors(o)}
+  if(first&&learned(true,g.k,g.sub))for(const o of gates)if(!o.done&&o.s>g.s)newDoors(o)}
  else if(B.s>=g.s-1.2){B.s=g.s-1.25;B.v=-24;B.zip=0;B.want=0;wob=1;g.tries++;g.hit=i;g.shake=.6;paintDoor(g.d[i],g.c[i],true);tone(180,.35,'sine',.28,420);
   g.wait=2.8;S.streak=0;const e=$('clue');clue(g);e.classList.remove('yes');if(g.dots){const s=document.createElement('span');s.textContent='= '+g.n;$('q').append(s)}else $('q').textContent=g.yes;
   say('Boing! '+(g.dots?g.n+'!':g.q===''+g.n?g.v+'!':g.v+' '+g.n+'!'));
-  if(learned(false))for(const o of gates)if(o!==g&&!o.done)newDoors(o);loseHeart()}}
+  if(learned(false,g.k,g.sub))for(const o of gates)if(o!==g&&!o.done)newDoors(o);loseHeart()}}
 function powTex(k){const c=document.createElement('canvas');c.width=256;c.height=128;const q=c.getContext('2d');
  if(k==='rainbow')['#ff4f9a','#ff8a3d','#ffc928','#3cc46b','#2aa9e0','#8a4fd0'].forEach((f,i)=>{q.fillStyle=f;q.fillRect(0,i*22,256,22)});
  else{P(q,k==='magnet'?'#e8322f':'#3cc46b');q.strokeStyle=q.fillStyle='#fff';q.lineWidth=12;q.lineCap='round';for(let i=0;i<4;i++){const x=32+i*64;q.beginPath();if(k==='magnet'){q.moveTo(x-14,40);q.lineTo(x-14,70);q.arc(x,70,14,Math.PI,0,true);q.lineTo(x+14,40);q.stroke()}else{q.moveTo(x,34);q.lineTo(x+20,66);q.lineTo(x+8,66);q.lineTo(x+8,94);q.lineTo(x-8,94);q.lineTo(x-8,66);q.lineTo(x-20,66);q.fill()}}}
@@ -348,6 +360,6 @@ function frame(n){requestAnimationFrame(frame);let dt=Math.min(.05,(n-last)/1000
  cam.position.copy(camP);cam.lookAt(camL);sun.position.set(B.x+9,B.y+30,-B.s+8);sun.target.position.set(B.x,B.y,-B.s-8);sea.position.x=B.x;sea.position.z=-B.s;
  R.render(scene,cam)}
 checkTime();home();requestAnimationFrame(frame);
-window.__g={B,S,start,get obs(){return obs},get coins(){return coins},get mode(){return mode},get fin(){return finish},step,get trk(){return trk},get gates(){return gates},get splits(){return splits},get loops(){return loops},get pows(){return pows},get pw(){return pw},get hstar(){return hstar},get hearts(){return hearts},power,question,at};
+window.__g={B,S,start,get obs(){return obs},get coins(){return coins},get mode(){return mode},get fin(){return finish},step,get trk(){return trk},get gates(){return gates},get splits(){return splits},get loops(){return loops},get pows(){return pows},get pw(){return pw},get hstar(){return hstar},get hearts(){return hearts},learned,askLevel,power,question,at};
 }
 </script></body></html>

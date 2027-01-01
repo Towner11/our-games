@@ -44,6 +44,7 @@ button[aria-pressed=true]{background:#ffc83d;color:#3a2118;box-shadow:0 5px 0 #c
 #cs .card{max-width:640px}#chs button,#days button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px;min-height:0}#chs b{font-size:26px}#cs small{font-size:14px;font-weight:700;opacity:.75}#cs button:disabled{opacity:.45}
 .bdg{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#fff;border:7px solid #d9cdbb;filter:grayscale(1)}.bdg.on{filter:none;border-color:#0000;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(#e23b3b,#f59a2e,#ffd94a,#4fb860,#3f8fe0,#9a5fd0,#e23b3b) border-box}.bdg img,.bdg svg{width:48px;height:48px}.bdg svg{fill:#7a4a2c;stroke:#7a4a2c}.bdg.mini{width:34px;height:34px;border-width:4px;display:inline-grid;vertical-align:middle;margin-right:8px}.bdg.mini img,.bdg.mini svg{width:22px;height:22px}#sofar{font-weight:800}#gl{display:grid;gap:8px;margin:8px 0}#gl button{display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:center;text-align:left;padding:8px 12px;min-height:0}#gl .bdg{grid-row:span 2}#gl small{grid-column:2}.big .bdg{width:150px;height:150px;margin:auto}.big .bdg img,.big .bdg svg{width:96px;height:96px}
 #ttlB{all:unset;cursor:pointer;display:inline-block;pointer-events:auto}#ttlB.rb{background:linear-gradient(90deg,#ff6b6b,#ffb14a,#ffe25a,#6fd36b,#5fb0ff,#b07cf0);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 #5c2c19)}#yname{font:inherit;font-size:24px;width:260px;text-align:center;padding:8px;border:3px solid #c9a67c;border-radius:14px;background:#fff;color:#3a2118;user-select:text;-webkit-user-select:text}
+.lvI{font-size:15px;margin:6px 0 10px}
 #wearing{align-self:center;background:#fff6e6;border-radius:22px;padding:10px 24px;font-size:clamp(23px,3vw,32px);font-weight:800}
 #theme{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));background:#ffc83d;border-radius:16px;padding:12px 18px;font-weight:800;font-size:20px}
 #tabs button{min-width:110px}#shows .row{display:grid;gap:14px}#shows .row button{font-size:24px;min-height:70px}#award svg{width:150px;height:190px}#award p{font-size:22px}
@@ -84,8 +85,8 @@ svg.ln{fill:none;stroke-width:2.800}#steps svg,#gaits svg,#dress svg,#back svg,.
 <div id="ask"><h2>Grown-ups only</h2><form id="askform"><label for="ans" id="sum"></label><input id="ans" inputmode="numeric" autocomplete="off"><p id="wrong" role="status"></p><button>Open</button> <button type="button" id="closeAdult2" class="quiet">Cancel</button></form></div>
 <div id="opts" hidden><h2>Play time each day</h2><p id="left"></p><div class="row"><button data-m="0">No limit</button><button data-m="10">10 min</button><button data-m="20">20 min</button><button data-m="30">30 min</button><button data-m="45">45 min</button></div><p>Picking a time starts today's count again.</p>
 <h2>Reading the stable notes</h2><div class="row"><button data-k="read" data-v="1">Short notes</button><button data-k="read" data-v="2">Sentences</button><button data-k="read" data-v="3">Longer notes</button></div>
-<div class="row"><button data-k="aloud" data-v="0">Help when stuck</button><button data-k="aloud" data-v="1">Read all aloud</button></div>
-<h2>Math at feed time</h2><div class="row"><button data-k="math" data-v="0">Off</button><button data-k="math" data-v="1">Counting</button><button data-k="math" data-v="2">Adding</button><button data-k="math" data-v="3">Groups</button></div><div id="pic3" hidden><h2>Horse picture</h2><div class="row"><button data-k="flat" data-v="0">3D horse</button><button data-k="flat" data-v="1">Flat horse</button></div></div><p id="cred" style="font-size:13px"></p><button id="closeAdult">Done</button></div>
+<div class="row"><button data-k="aloud" data-v="0">Help when stuck</button><button data-k="aloud" data-v="1">Read all aloud</button></div><p id="rdInfo" class="lvI"></p>
+<h2>Math at feed time</h2><div class="row"><button data-k="math" data-v="0">Off</button><button data-k="math" data-v="1">Counting</button><button data-k="math" data-v="2">Adding</button><button data-k="math" data-v="3">Groups</button></div><p id="mtInfo" class="lvI"></p><h2>Levels</h2><div class="row"><button data-k="lock" data-v="0">Move by themselves</button><button data-k="lock" data-v="1">Stay where I set them</button></div><p class="lvI">The levels move up and down by themselves, one step at a time, aiming for about 8 right out of 10 without help. Your child never sees a score. Nothing leaves this iPad.</p><div id="pic3" hidden><h2>Horse picture</h2><div class="row"><button data-k="flat" data-v="0">3D horse</button><button data-k="flat" data-v="1">Flat horse</button></div></div><p id="cred" style="font-size:13px"></p><button id="closeAdult">Done</button></div>
 </div></div>
 
 <script src="voice.js" async></script>
@@ -333,15 +334,20 @@ function checkTime(){if(T.day!==dayKey()){T.day=dayKey();T.used=0}timeUp=T.lim>0
 setInterval(()=>{if(document.hidden||timeUp&&T.day===dayKey())return;T.used++;if(T.used%5===0)store.set('playtime',T);checkTime()},1000);
 function openGate(){const a=12+Math.floor(Math.random()*7),b=6+Math.floor(Math.random()*4);gate=a*b;$('sum').textContent=a+' × '+b+' = ?';$('ans').value='';$('ask').hidden=false;$('opts').hidden=true;$('wrong').textContent='';$('adult').hidden=false}
 document.querySelectorAll('.grown').forEach(b=>b.onclick=openGate);
-$('askform').onsubmit=e=>{e.preventDefault();if(+$('ans').value===gate){$('ask').hidden=true;$('opts').hidden=false;marks()}else $('wrong').textContent='Not quite. Try again.'};
+$('askform').onsubmit=e=>{e.preventDefault();if(+$('ans').value===gate){$('ask').hidden=true;$('opts').hidden=false;marks();lvMarks();lvInfo()}else $('wrong').textContent='Not quite. Try again.'};
 function marks(){document.querySelectorAll('#opts [data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===T.lim))}
 document.querySelectorAll('#opts [data-m]').forEach(b=>b.onclick=()=>{T.lim=+b.dataset.m;T.used=0;store.set('playtime',T);marks();checkTime()});
 $('closeAdult').onclick=$('closeAdult2').onclick=()=>$('adult').hidden=true;
 
 /* ---------- learning levels (grown-ups) ---------- */
-const LV=Object.assign({read:1,math:1,aloud:0,flat:0},store.get('willowlearn',{}));
+const LV=Object.assign({read:1,math:1,aloud:0,flat:0,lock:0},store.get('willowlearn',{}));
+/* levels that adjust themselves: each try is logged as right first time without help (1) or not yet (0). Over the last ten, nine or more right moves up a step and fewer than six and a half moves down a step, so play settles at about eight in ten. The child never sees a score or a level. */
+if(!LV.log||typeof LV.log!=='object')LV.log={};if(!LV.moved||typeof LV.moved!=='object')LV.moved={};for(const q of['read','math'])LV.log[q]=(Array.isArray(LV.log[q])?LV.log[q]:[]).filter(v=>v===0||v===1).slice(-10);
+const LVN={read:['','Short notes','Sentences','Longer notes'],math:['Off','Counting','Adding','Groups']};
+function logLv(q,ok){if(q==='read'&&LV.aloud||q==='math'&&!LV.math)return;const a=LV.log[q];a.push(ok?1:0);if(a.length>10)a.shift();if(!LV.lock&&a.length>=8){const rate=a.reduce((x,y)=>x+y,0)/a.length;const mv=d=>{LV[q]+=d;a.length=0;LV.moved={...LV.moved,[q]:[d,new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})]}};if(rate>=.9&&LV[q]<3)mv(1);else if(rate<.65&&LV[q]>1)mv(-1)}store.set('willowlearn',LV)}
+function lvInfo(){for(const[q,id]of[['read','rdInfo'],['math','mtInfo']]){const a=LV.log[q],n=a.length,k=a.reduce((x,y)=>x+y,0),off=q==='math'?!LV.math:LV.aloud;$(id).textContent=off?(q==='math'?'Math is off.':'Reading aloud is on, so the reading level stays put.'):'Now: '+LVN[q][LV[q]]+'. '+(n?'Last '+n+': '+k+' right first time without help. ':'No tries yet at this level. ')+(Array.isArray(LV.moved?.[q])?'Last moved '+(LV.moved[q][0]>0?'up':'down')+' on '+String(LV.moved[q][1]).slice(0,12)+'.':'It has not moved yet.')}}
 const lvMarks=()=>document.querySelectorAll('#opts [data-k]').forEach(b=>b.setAttribute('aria-pressed',LV[b.dataset.k]===+b.dataset.v));
-document.querySelectorAll('#opts [data-k]').forEach(b=>b.onclick=()=>{const key=b.dataset.k;if(LV[key]===+b.dataset.v)return;LV[key]=+b.dataset.v;store.set('willowlearn',LV);lvMarks();if(G.scene==='work'&&!ready){if(key==='math'&&G.step===6)go(6);else note()}});lvMarks();
+document.querySelectorAll('#opts [data-k]').forEach(b=>b.onclick=()=>{const key=b.dataset.k;if(LV[key]===+b.dataset.v)return;LV[key]=+b.dataset.v;if(LV.log[key])LV.log[key].length=0;store.set('willowlearn',LV);lvMarks();lvInfo();if(G.scene==='work'&&!ready){if(key==='math'&&G.step===6)go(6);else note()}});lvMarks();
 
 /* ---------- sound and voice ---------- */
 let ac,muted=store.get('muted',false);
@@ -611,8 +617,8 @@ function tip(t){$('hint').textContent=t;$('hint').hidden=false;tipT=4;talk(t)}
 function tipOff(){$('hint').hidden=true;tipT=0}
 function note(quiet){G.idle=0;G.help=false;G.miss=0;words(noteFor());if(LV.aloud&&!quiet)talk(noteText)}
 const helping=()=>LV.aloud||G.help;
-function stuck(){G.help=true;talk(noteText)}
-$('hear').onclick=()=>{G.idle=0;talk(noteText)};
+function stuck(){G.help=true;G.used=1;talk(noteText)}
+$('hear').onclick=()=>{G.idle=0;G.used=1;talk(noteText)};
 const many=(n,w)=>n+' '+w+(n===1?'':'s'),pickOf=a=>a[Math.floor(Math.random()*a.length)],rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function noteFor(){const n=H().name,l=LV.read-1,i=G.step;
  if(i===0)return['Brush off the mud.',n+' is muddy. Brush off all the mud.',n+' rolled in the mud this morning. Brush every spot until the coat shines.'][l];
@@ -627,26 +633,28 @@ function noteFor(){const n=H().name,l=LV.read-1,i=G.step;
 function newCard(){const m=LV.math;if(m===1){const a=rnd(1,2);return{Apple:a,Carrot:rnd(1,2)}}
  if(m===2){const a=rnd(2,4),b=rnd(1,3);return{t:a+' + '+b,n:a+b,w:pickOf(['Apple','Carrot'])}}
  const b=rnd(2,3),e=rnd(2,3);return{t:b+' bags of '+e,n:b*e,w:pickOf(['Apple','Carrot'])}}
-function treat(f){const c=G.card;if(c.t)c.n--;else if(c[f]>0)c[f]--;else{G.shake=.7;neigh();tip('Full of '+f.toLowerCase()+'s!');return}
+function feedDone(){logLv('math',!G.cmiss&&!G.help);G.stage='blanket';note(true);trick();tip('Yum, yum, yum!');screens()}
+function treat(f){const c=G.card;if(c.t){if(c.n<1){G.cmiss++;G.shake=.7;neigh();tip('Full up! Tap All full.');return}c.n--}else if(c[f]>0)c[f]--;else{G.cmiss++;G.shake=.7;neigh();tip('Full of '+f.toLowerCase()+'s!');return}
  G.chew=1.2;for(let i=0;i<4;i++)tone(180,.06,'square',.05,120,i*.2);spark(...wld(300,-360),'#d6336c','h',4);
- if(c.t?c.n<1:c.Apple+c.Carrot<1){G.stage='blanket';note(true);trick();tip('Yum, yum, yum!')}}
+ if(!c.t&&c.Apple+c.Carrot<1)feedDone()}
 function dream(){X.save();X.translate(0,72);const c=G.card;X.fillStyle='#fffaf2';E('#fffaf2',168,-452,8);E('#fffaf2',146,-470,13);RR('#fffaf2',-120,-540,250,92,40);X.fillStyle='#3a2118';X.textAlign='center';X.textBaseline='middle';
  const ic=(f,x)=>{X.save();X.translate(x,-492);X.scale(.55,.55);foods[f](0,0);X.restore();X.fillStyle='#3a2118'},tx=(t,x,z)=>{X.font='800 '+z+'px Grandstander,ui-rounded,system-ui,sans-serif';X.fillText(t,x,-490)};
  if(c.t){tx(c.t,-28,c.t.length>6?26:42);ic(c.w,92)}else{const l=['Apple','Carrot'].filter(f=>c[f]>0);l.forEach((f,i)=>{const x=5+(l.length>1?(i?57:-57):0);tx(c[f],x-24,46);ic(f,x+22)})}X.restore()}
 /* tricks: tap the horse */
 function trick(){if(G.trick)return;let n;do n=rnd(0,3);while(n===G.lastTrick);G.lastTrick=n;G.trick={n,t:0};G.happy=1.2;neigh();spark(200,-400,'#d6336c','h',6)}
 function go(i){if(foal()&&i>1&&i<5)i=5;if(i===3){if(!G.gear.bridle){go(2);return}return startRide()}
- G.scene='work';G.step=i;ready=false;drag=null;G.fly=null;G.suds=[];G.happy=0;G.food={};G.stage='food';tipOff();delete G.gear.blanket;G.rinse=false;
+ G.scene='work';G.step=i;ready=false;drag=null;G.fly=null;G.suds=[];G.happy=0;G.food={};G.stage='food';G.used=0;G.cmiss=0;tipOff();delete G.gear.blanket;G.rinse=false;
  if(i===0){G.gear={};G.mud=Array.from({length:17},(_,n)=>({x:-158+(n*71)%290+Math.random()*14,y:-74+(n*43)%116,r:16+(n*7)%15,d:1}));G.mud.push({x:190,y:-170,r:17,d:1},{x:176,y:-118,r:16,d:1},{x:268,y:-160,r:13,d:1})}
  if(i===1)G.hoof=[1,1,1,1];if(i===2){G.gear={};setOrder()}
  if(i===4)G.gear=allGear();
  if(i===5){G.gear={};G.mud=Array.from({length:12},(_,n)=>({x:-150+(n*83)%290,y:-74+(n*37)%112,r:16+(n*5)%10,d:1}));G.need=14}
  if(i===6){G.gear={};G.mud=[]}
  if(i===6)G.card=newCard();tool={x:200,y:95};screens();note()}
-function done(t){if(ready)return;ready=true;later();earn(G.step===6?5:2);if(G.step===6&&S.hay>0){S.hay--;save();G.fx.push({x:-40,y:-440,vx:0,vy:-50,t:0,l:2.6,c:'#fff6e6',s:'t',txt:'Hay left: '+S.hay});if(!S.hay)t+=' That was the last hay. The shop has more.'}if(G.step!==6)trick();G.happy=2.5;yay();for(let i=0;i<26;i++)G.fx.push({x:40+(Math.random()-.5)*380,y:-260-Math.random()*160,vx:(Math.random()-.5)*160,vy:-90-Math.random()*90,t:0,l:1.7,c:['#d6336c','#ffc83d','#fff','#2f9e63'][i%4],s:'h'});say(grow()||t);screens()}
+function done(t){if(ready)return;ready=true;logLv('read',!G.used);later();earn(G.step===6?5:2);if(G.step===6&&S.hay>0){S.hay--;save();G.fx.push({x:-40,y:-440,vx:0,vy:-50,t:0,l:2.6,c:'#fff6e6',s:'t',txt:'Hay left: '+S.hay});if(!S.hay)t+=' That was the last hay. The shop has more.'}if(G.step!==6)trick();G.happy=2.5;yay();for(let i=0;i<26;i++)G.fx.push({x:40+(Math.random()-.5)*380,y:-260-Math.random()*160,vx:(Math.random()-.5)*160,vy:-90-Math.random()*90,t:0,l:1.7,c:['#d6336c','#ffc83d','#fff','#2f9e63'][i%4],s:'h'});say(grow()||t);screens()}
 function screens(){size();pid=null;pm=null;drag=null;$('stable').hidden=G.scene!=='stable'||CAMP.on;$('secUI').hidden=G.scene!=='secret';$('work').hidden=G.scene!=='work'&&G.scene!=='muck';$('ride').hidden=G.scene!=='ride';$('barnUI').hidden=G.scene!=='barn';$('rib').textContent=H().name+' · '+H().ribbons+(H().ribbons===1?' rosette':' rosettes')+' · '+S.coins+(S.coins===1?' coin':' coins');
  if(G.scene==='work')$('steps').innerHTML=ready?`<button class="go" id="nx">${ico('next')}${foal()&&G.step===1?'Wash':['Clean the hooves','Tack up','Go for a ride','','Wash','Feed','Back to the stable'][G.step]}</button>`:STEPS.map((s,i)=>foal()&&i>1&&i<5?'':`<button data-i="${i}" aria-pressed="${i===G.step}">${ico(['brush','shoe','tack','play','down','drop','apple'][i])}${s[0]}</button>`).join('');
  if(G.scene==='muck')$('steps').innerHTML=ready?`<button class="go" id="nx">${ico('next')}Back to the stable</button>`:'';
+ if(G.scene==='work'&&!ready&&G.step===6&&G.stage==='treats'&&G.card?.t){$('steps').insertAdjacentHTML('afterbegin','<button class="go" id="full">All full!</button>');$('full').onclick=()=>{if(G.card.n<1){tone(600);feedDone()}else{G.cmiss++;G.shake=.7;neigh();tip('Still hungry! Count again.')}}}
  const n=$('nx');if(n&&CAMP.job==='care'){n.lastChild.textContent=CAMP.d===4?'Go for a ride':'Back to camp';n.onclick=()=>{tone(600);if(CAMP.d===4){CAMP.job='ride';go(3);say2('Ride, then tap Go back to barn.')}else campAfter()}}else if(n)n.onclick=()=>{tone(600);G.scene==='muck'||G.step===6?home():go(foal()&&G.step===1?5:G.step+1)};document.querySelectorAll('#steps [data-i]').forEach(b=>b.onclick=()=>{tone(500);go(+b.dataset.i)})}
 function home(){const cj=CAMP.job;CAMP.job=null;if(cj==='care')CAMP.on=false;if(cj==='ride'){quiet();return campAfter()}G.scene='stable';G.gear={};G.mud=[];G.hoof=[0,0,0,0];G.suds=[];tipOff();$('edit').hidden=true;$('homeGo').hidden=false;screens();names();{const a=newPets();if(a.length&&booted)petNew=S.pets.length-1;if(petNew!=null){petUI(petNew);petNew=null;talk('A '+PETS[pi][0]+' has come to live at the stable!')}}quiet();if($('pet').hidden)growCheck()}
 function names(){$('showDay').hidden=foal();const n=$('names');n.hidden=!$('edit').hidden||!!G.dress;n.replaceChildren(...S.h.map((h,i)=>{const b=document.createElement('button');b.textContent=h.name;b.setAttribute('aria-pressed',i===S.cur);b.onclick=()=>{S.cur=i;save();neigh();names();talk(h.name)};return b}))}
@@ -722,7 +730,7 @@ function drop(){if(G.scene==='muck')return mdrop();const d=drag;drag=null;if(!d)
  if(G.step===2){const[sx,sy]=wld(spot[d.n][0],spot[d.n][1]+UP),near=Math.hypot(d.x-sx,d.y-sy)<(d.n==='bridle'?120:140);if(near&&d.n===next()){G.gear[d.n]=1;tone(520,.1,'triangle');tone(780,.15,'triangle',.14,780,.1);spark(sx,sy,'#ffc83d','h',6);const n=next();tipOff();n?note():done(H().name+' is ready to ride!')}
   else if(near){tone(220,.15);G.shake=.7;G.help=true;neigh();tip(pickOf(['Ha ha! That tickles.','Oops, silly!','Hee hee! Not yet.']))}}
  if(G.step===6&&G.stage==='treats'){if(d.y<-60&&d.x>40||Math.hypot(d.x-d.sx,d.y-d.sy)<14)treat(d.n);return}
- if(G.step===6){const b=d.n==='Blanket';if(b?Math.hypot(d.x+30,d.y+270)<190:(([mx,my])=>Math.hypot(d.x-mx,d.y-my)<150)(wld(280,-360))){if(b){G.gear.blanket=1;H().ribbons++;save();done('Good night, '+H().name+'! You earned a rosette.')}else{G.food[d.n]=1;G.chew=1.8;for(let i=0;i<5;i++)tone(180,.06,'square',.05,120,i*.28);spark(...wld(300,-360),'#d6336c','h',4);const n=Object.keys(G.food).length;if(LV.math?n===2:n===3){G.stage=LV.math?'treats':'blanket';note();if(!LV.aloud)talk('Yum!')}else tip('Yum!')}}}}
+ if(G.step===6){const b=d.n==='Blanket';if(b?Math.hypot(d.x+30,d.y+270)<190:(([mx,my])=>Math.hypot(d.x-mx,d.y-my)<150)(wld(280,-360))){if(b){G.gear.blanket=1;H().ribbons++;save();done('Good night, '+H().name+'! You earned a rosette.')}else{G.food[d.n]=1;G.chew=1.8;for(let i=0;i<5;i++)tone(180,.06,'square',.05,120,i*.28);spark(...wld(300,-360),'#d6336c','h',4);const n=Object.keys(G.food).length;if(LV.math?n===2:n===3){G.stage=LV.math?'treats':'blanket';G.cmiss=0;note();screens();if(G.stage==='treats'&&G.card.t)tip('Feed the right number, then tap All full.');else if(!LV.aloud)talk('Yum!')}else tip('Yum!')}}}}
 cv.addEventListener('pointerdown',e=>{G.idle=0;if(G.scene==='secret')return sdown(e);if(G.scene==='barn')return bdown(e);if(G.scene!=='ride'){if(pid!==null)return;pid=e.pointerId}try{cv.setPointerCapture(e.pointerId)}catch{}const p=wp(e);pm=p;
  if(G.scene==='ride'){const bl=R.things.find(o=>o.t==='balloon'&&!o.h&&Math.hypot(o.x-R.d-p.x,-o.y-p.y)<66);if(bl){pop(bl);return}if(R.foot){if(p.x>-220&&p.x<340&&p.y<0){if(R.show==='turn')move('pat');G.happy=1.2;spark(200,-400,'#d6336c','h',5);tone(700,.2,'triangle',.1,900)}}else jump();return}
  const onH=p.x>-200&&p.x<320&&p.y<0&&p.y>-540;if(G.scene==='stable'){if(CAMP.hide){catTap(p);return}if(!G.dress&&$('edit').hidden&&troughTap(p))return;const j=G.dress||!$('edit').hidden?-1:S.pets.findIndex((q,i)=>Math.hypot(p.x-PPOS(i)[0],p.y-PPOS(i)[1]+40)<62);if(j>=0){hop[j]=1;petSnd(j);spark(PPOS(j)[0],PPOS(j)[1]-90,'#d6336c','h',5);talk(S.pets[j].name);return}if(onH&&$('edit').hidden&&!G.dye)trick();return}
@@ -931,6 +939,6 @@ function tick(dt){time+=dt;ambience(dt);if(tipT>0&&(tipT-=dt)<=0)tipOff();if((G.
 for(const[q,n]of Object.entries({'#change':'palette','#shopGo':'coin','#beach':'drop','#shClose':'check','#jarIn':'down','#jarOut':'up','#dressUp':'shirt','#foalGo':'heart','#barnGo':'barn','#bHome':'next','#bPaint':'palette','#muckGo':'hay','#showDay':'rosette','#care':'brush','[data-w=turn]':'shirt','[data-w=jump]':'fence','[data-w=gym]':'balloon','.toHome':'barn','#back':'barn','#jump':'up','#closeDress':'check','#closeEdit':'check','#match':'match','#surprise':'star','[data-s=Horse]':'shoe','[data-s=Rider]':'person','[data-s=Outfits]':'star','#again':'rosette','#awHome':'barn','#marks':'dots'}))document.querySelector(q).insertAdjacentHTML('afterbegin',ico(n));
 document.querySelectorAll('#shows [data-w]').forEach(b=>b.insertAdjacentHTML('beforeend','<span></span>'));
 purse();checkTime();home();sky();storyBtn();sign();booted=true;requestAnimationFrame(frame);
-window.__h={G,R,S,CAMP,growCheck,later,done,award,campDay,campAfter,secret,mapUI,zf,M,PPOS,get d3(){return was3},set auto(v){auto=v},get slow(){return slow},LV,foot,trick,startRide,earn,shopUI,go,tick,pos:n=>pos(items()),spot,toPx:(x,y)=>[ox+x*k,gy+y*k],get ready(){return ready}};
+window.__h={G,R,S,CAMP,logLv,treat,screens,growCheck,later,done,award,campDay,campAfter,secret,mapUI,zf,M,PPOS,get d3(){return was3},set auto(v){auto=v},get slow(){return slow},LV,foot,trick,startRide,earn,shopUI,go,tick,pos:n=>pos(items()),spot,toPx:(x,y)=>[ox+x*k,gy+y*k],get ready(){return ready}};
 }
 </script></body></html>
