@@ -4,6 +4,13 @@ These games include the following free, open-licensed parts.
 The spoken clips were made with the Kokoro-82M voice model by hexgrad,
 licensed under the Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
 
+=== 3D horse in Willow Stable ===
+This work is based on "Toon Horse with Saddle (Rigged, Animated)"
+(https://sketchfab.com/3d-models/toon-horse-with-saddle-rigged-animated-db8fe38f93cb48e7a5c9df446a105f7a)
+by flairetic, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Changes: smoother and reshaped model (horse, pony, foal), new mane, tail and plaits,
+new colours and tack, added standing and jumping.
+
 === three.js ===
 The MIT License
 
