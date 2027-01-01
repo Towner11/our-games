@@ -17,7 +17,7 @@ for(const g of GAMES){
   h=h.replace(bar,()=>bar+`<button class="quiet" onclick="location.href='../'">Games</button>`).replace('</head>',()=>head('Our Games','../')+'</head>');
   const bad=h.match(/(?:src|href)="https?:[^"]+"|url\(["']?https?:[^)]+\)|@import[^;]+|fetch\(["'`]https?:[^)]+/);if(bad)throw Error(`${g.id} still needs the internet: ${bad[0].slice(0,120)}`);
   out[`${g.id}/index.html`]=h;out[`${g.id}.jpg`]=fs.readFileSync(p('assets',g.id+'.jpg'));
-  const v=p('voices',g.id+'.voice.js');if(fs.existsSync(v))out[`${g.id}/voice.js`]=fs.readFileSync(v); // recorded voice, kept beside the page
+  const v=p('voices',g.id+'.voice.js');if(h.includes("voice.js")&&fs.existsSync(v))out[`${g.id}/voice.js`]=fs.readFileSync(v); // recorded voice, kept beside the page
 }
 for(const s of [180,512])out[`icon-${s}.png`]=fs.readFileSync(p('assets',`icon-${s}.png`));
 out['manifest.json']=JSON.stringify({name:'Our Games',short_name:'Our Games',id:'./',start_url:'./',scope:'./',display:'standalone',background_color:'#57c1ee',theme_color:'#57c1ee',icons:[180,512].map(s=>({src:`icon-${s}.png`,sizes:`${s}x${s}`,type:'image/png'}))});

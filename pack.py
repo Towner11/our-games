@@ -32,7 +32,7 @@ for f, h in packed.items():
     f.write_bytes(h.encode())
 for d in sorted(p.parent for p in packed):  # recorded voices sit beside each page
     v, o = R / 'voices' / (d.name + '.voice.js'), d / 'voice.js'
-    if v.exists():
+    if v.exists() and 'voice.js' in packed[d / 'index.html']:
         o.write_bytes(v.read_bytes())
     elif o.exists():
         o.unlink()
