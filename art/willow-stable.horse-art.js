@@ -43,7 +43,7 @@ function still(h,o={}){const b=kind(h),m=M[b],g=o.gear||{},key=JSON.stringify([b
   if(!bay||hair)hairOn();
   if(!rc&&(mk===4||ci===5))put('patch',{c:mul(ci===5?'#7a4426':'#fff6ea',1.3),lift:ci===5?null:'rgb(90,86,80)'});
   if(!rc){if(mk===1||mk===2)put(m.L.blaze?'blaze':'star');if(mk===3)put(m.L.star?'star':'blaze');if(mk===1||mk===2||mk===4)put('sockH');if(mk===2||mk===4)put('sockF')}
-  const lea=k=>{const i=W[k]==null?-1:W[k];return i===14||(i<0&&tk===14)?{r:1,a:1.2,len:200}:{c:TK[i]||LEATHER}},pt=h.pat|0;let over=false;
+  const lea=k=>{const i=W[k]==null?-1:W[k];return i===14?{r:1,a:1.2,len:200}:{c:TK[i]||LEATHER}},pt=h.pat|0;let over=false;
   if(g.blanket&&m.L.rug){put('rug',cloth(wr('rug'),pt));over=true}
   if(g.pad&&m.L.pad){put('pad',cloth(wr('pad'),pt));over=true}
   if(g.saddle&&!foal&&m.L.saddle){put('saddle',lea('saddle'));put('stir');over=true}
