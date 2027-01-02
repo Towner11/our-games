@@ -62,6 +62,68 @@ button[aria-pressed=true]{background:#ffc928;color:#17325c;box-shadow:0 5px 0 #d
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(!Object.hasOwn)Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k)</script>
+<script>/*volume*/
+/* Volume for words and for background sounds. The same block is pasted into every game: change the master in sounds/volume/volume.js, never one copy.
+   It must run before the game's own script. It needs no calls from the sound code:
+   - a recorded clip wired straight to the speakers is the voice (voice.js does this), so it follows the words level;
+   - everything else wired to the speakers (music, effects, sounds made in code) follows the background level;
+   - the iPad's own voice follows the words level, and is not started at all when words are off.
+   Levels are saved as 'volume' {w,b,pw,pb} from 0 to 1; pw and pb are what "Sound back on" returns to. Both at 0 always equals the older 'muted' save.
+   GameVolume.open(()=>muted,flip,line): shows the panel; flip() is the game's old sound switch, called only when all-quiet changes; line is a recorded line to try the voice with. */
+window.GameVolume=(()=>{
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},num=(x,d)=>typeof x==='number'&&x>=0&&x<=1?x:d;
+const s=read('volume')||{},V={w:num(s.w,1),b:num(s.b,1),pw:num(s.pw,1)||1,pb:num(s.pb,1)||1};
+const silent=()=>!V.w&&!V.b,hush=()=>{if(silent())return;if(V.w)V.pw=V.w;if(V.b)V.pb=V.b;else V.pb=0;if(!V.w)V.pw=0;V.w=V.b=0},back=()=>{V.w=V.pw;V.b=V.pb;if(silent())V.w=V.b=1};
+const keep=()=>{try{localStorage.setItem('volume',JSON.stringify(V))}catch{}};
+/* 'muted' wins, because the menu and older versions of the games only know that one */
+if(read('muted')===true)hush();else if(silent())back();
+const buses=new Map(),loud=v=>v*v;
+function bus(c,k){let m=buses.get(c);if(!m)buses.set(c,m={});if(!m[k]){const g=m[k]=c.createGain();g.gain.value=loud(V[k]);wire.call(g,c.destination)}return m[k]}
+const wire=AudioNode.prototype.connect,unwire=AudioNode.prototype.disconnect;
+const live=d=>typeof AudioDestinationNode!=='undefined'&&d instanceof AudioDestinationNode&&!(d.context instanceof OfflineAudioContext);
+const way=n=>n instanceof AudioBufferSourceNode?'w':'b';
+AudioNode.prototype.connect=function(d,...a){if(!live(d))return wire.call(this,d,...a);wire.call(this,bus(d.context,way(this)),...a);return d};
+AudioNode.prototype.disconnect=function(d,...a){return live(d)?unwire.call(this,bus(d.context,way(this)),...a):unwire.apply(this,arguments)};
+try{const P=SpeechSynthesis.prototype,speak=P.speak;P.speak=function(u){if(!V.w){setTimeout(()=>u.dispatchEvent(new Event('end')),0);return}u.volume=loud(V.w);return speak.call(this,u)}}catch{}
+function apply(){for(const[c,m]of buses)for(const k in m){const p=m[k].gain,t=c.currentTime;p.cancelScheduledValues(t);p.setTargetAtTime(loud(V[k]),t,.03)}
+ if(!V.w)try{speechSynthesis.cancel()}catch{}keep()}
+/* with words off, the music must not keep dipping to make room for them */
+addEventListener('load',()=>{const g=window.GameSounds;if(g?.duck){const d=g.duck;g.duck=x=>{if(V.w)d(x)}}});
+const CSS=`:host{position:fixed;inset:0;z-index:2147483000;font-family:inherit;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.box:focus{outline:0}*{box-sizing:border-box}.back{position:absolute;inset:0;background:#2b1a1499;display:grid;place-items:center;padding:max(16px,var(--top,0px)) 16px 16px;overflow:auto}
+.box{background:#fffaf2;color:#2b1a14;border-radius:34px;padding:26px;width:min(620px,100%);display:grid;gap:20px;box-shadow:0 14px 0 #0003}
+.row{display:grid;grid-template-columns:84px 1fr;gap:18px;align-items:center;--c:#d6246e}.row.b{--c:#2f6fd0}
+button{font:inherit;font-weight:800;color:inherit;border:0;cursor:pointer;padding:0;touch-action:none}
+.pic{width:84px;height:84px;border-radius:50%;background:var(--c)}.pic svg{width:100%;height:100%;display:block}.pic .no{display:none}.off .pic{background:#9a8f8a}.off .no{display:inline}.off .yes{opacity:.55}
+.bar{height:84px;position:relative;cursor:pointer;touch-action:none}.bar:before{content:"";position:absolute;left:0;right:0;top:20px;bottom:20px;border-radius:22px;background:#e9ddd0}
+.fill{position:absolute;left:0;top:20px;bottom:20px;border-radius:22px;background:var(--c);width:calc(36px + (100% - 72px)*var(--v))}.off .fill{background:#9a8f8a}
+.knob{position:absolute;top:6px;width:72px;height:72px;border-radius:50%;background:#fff;border:7px solid var(--c);left:calc((100% - 72px)*var(--v));box-shadow:0 4px 0 #0002}.off .knob{border-color:#9a8f8a}
+.end{display:grid;grid-template-columns:1fr 1fr;gap:14px}.end button{min-height:72px;border-radius:24px;font-size:24px}.q{background:#4a3a6b;color:#fff}.ok{background:#2f8f4e;color:#fff}
+button:focus-visible,.bar:focus-visible{outline:5px solid #2b1a14;outline-offset:3px;border-radius:30px}
+@media(max-width:430px){.box{padding:18px}.row{grid-template-columns:64px 1fr;gap:10px}.pic{width:64px;height:64px}.end button{font-size:19px}}`;
+const MOUTH='<path class="yes" fill="#fff" d="M14 40c8-13 16-17 22-12 3 2 5 2 8 0 6-5 14-1 22 12-8 16-17 23-26 23S22 56 14 40z"/><path class="yes" fill="#7a1038" d="M23 41c10-4 24-4 34 0-5 9-11 13-17 13s-12-4-17-13z"/><path class="yes" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M71 30c5 6 5 15 0 21"/>';
+const NOTE='<path class="yes" fill="#fff" d="M32 20l30-7v36a10 8 0 1 1-6-7V27l-18 4v25a10 8 0 1 1-6-7z"/>';
+const SLASH='<path class="no" stroke="#fff" stroke-width="12" stroke-linecap="round" d="M20 62L62 18"/><path class="no" stroke="#c4262e" stroke-width="7" stroke-linecap="round" d="M20 62L62 18"/>';
+let host,shut,was=0;/* was: the level when a drag began */
+function open(isMuted,flip,line){if(host)return;
+ if(isMuted()!==silent())isMuted()?hush():back();
+ const from=document.activeElement;host=document.createElement('div');const r=host.attachShadow({mode:'open'});
+ r.innerHTML='<style>'+CSS+'</style><div class="back"><div class="box" tabindex="-1" role="dialog" aria-modal="true" aria-label="Sound">'+[['w','Words',MOUTH],['b','Music and sounds',NOTE]].map(([k,n,p])=>'<div class="row '+k+'"><button class="pic" aria-label="'+n+' on or off"><svg viewBox="0 0 84 84" aria-hidden="true">'+p+SLASH+'</svg></button><div class="bar" role="slider" tabindex="0" aria-label="'+n+'" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div><div class="knob"></div></div></div>').join('')+'<div class="end"><button class="q"></button><button class="ok">Done</button></div></div></div>';
+ const $=q=>r.querySelector(q),sync=()=>{if(isMuted()!==silent())flip()};
+ const show=()=>{for(const k of['w','b']){const e=$('.row.'+k);e.classList.toggle('off',!V[k]);e.style.setProperty('--v',V[k]);$('.'+k+' .bar').setAttribute('aria-valuenow',Math.round(V[k]*100))}$('.q').textContent=silent()?'Sound back on':'All quiet'};
+ const put=(k,v)=>{v=v<.07?0:Math.min(1,v);if(v===V[k])return;if(V[k]&&!v)V['p'+k]=was||V[k];V[k]=v;apply();show()};
+ const hear=k=>{sync();if(!V[k])return;try{if(k==='w'){if(window.GameVoice)GameVoice.say(line);else{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(line);u.lang='en-GB';speechSynthesis.speak(u)}}else{const G=window.GameSounds,n=['whinny','star-coin','gulp'].find(x=>G?.names.includes(x));if(n)G.play(n,.5)}}catch{}};
+ for(const k of['w','b']){const b=$('.'+k+' .bar');let id=null;const at=e=>{const q=b.getBoundingClientRect();put(k,(e.clientX-q.left-36)/(q.width-72))};
+  b.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;was=V[k];try{b.setPointerCapture(id)}catch{}at(e)};b.onpointermove=e=>{if(e.pointerId===id)at(e)};b.onpointerup=b.onpointercancel=e=>{if(e.pointerId===id){id=null;was=0;hear(k)}};
+  b.onkeydown=e=>{const d={ArrowRight:.1,ArrowUp:.1,ArrowLeft:-.1,ArrowDown:-.1}[e.key];if(d){e.preventDefault();put(k,Math.round((V[k]+d)*10)/10);hear(k)}};
+  $('.'+k+' .pic').onclick=()=>{put(k,V[k]?0:V['p'+k]||1);hear(k)}}
+ $('.q').onclick=()=>{if(silent()){back();apply();show();hear('w')}else{hush();apply();show();sync()}};
+ shut=()=>{sync();host.remove();host=null;try{from?.focus()}catch{}};
+ $('.ok').onclick=shut;$('.back').onclick=e=>{if(e.target===$('.back'))shut()};
+ for(const t of['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','mousedown','mouseup','click','keydown','keyup'])host.addEventListener(t,e=>{if(t==='keydown'&&e.key==='Escape')shut();e.stopPropagation()});
+ show();document.body.append(host);$('.box').focus({preventScroll:true})}
+return{open,level:k=>V[k==='words'?'w':'b'],shown:()=>!!host}})();
+/*volume end*/</script>
 <script src="voice.js" async></script>
 <script src="sounds.js" async></script>
 <script>
@@ -100,7 +162,7 @@ document.querySelectorAll('#opts [data-n]').forEach(b=>b.onclick=()=>{gname=b.da
 let ac,muted=store.get('muted',false);
 function tone(f,t=.12,type='sine',v=.15,to=f,wait=0){if(muted)return;try{ac??=new (window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+wait;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+t)}catch{}}
 const showSnd=()=>document.querySelectorAll('.snd').forEach(b=>b.textContent=muted?'Sound off':'Sound on');
-document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{muted=!muted;store.set('muted',muted);if(muted)hush();showSnd();tune();tone(660)});showSnd();
+document.querySelectorAll('.snd').forEach(b=>{const flip=()=>{muted=!muted;store.set('muted',muted);if(muted)hush();showSnd();tune();tone(660)};b.onclick=()=>GameVolume.open(()=>muted,flip,'Yay!')});showSnd();
 const synth=window.speechSynthesis;let voice=null;
 const pickVoice=()=>{const v=(synth?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)&&v.localService);voice=v.find(v=>/samantha|karen|ava/i.test(v.name))||v.find(v=>v.default)||v[0]||null};
 try{pickVoice();synth?.addEventListener?.('voiceschanged',pickVoice)}catch{}
@@ -322,7 +384,7 @@ function gateStep(os,dt){
   if(g.think>0&&mode==='play'&&g===cur)g.think-=dt}
  if(mode!=='play')return;
  const g=gates.find(g=>!g.done&&B.s>g.s-50&&B.s<g.s+1);
- if(g&&g!==cur){cur=g;B.zip=0;$('tip').hidden=true;clue(g);say((S.met?'':'Roll through the right door. ')+g.v);if(!S.met){S.met=1;save()}}
+ if(g&&g!==cur){cur=g;B.zip=0;$('tip').hidden=true;if(!S.met){note('Roll through the right door!');clearTimeout(note.t);note.t=setTimeout(()=>$('tip').hidden=true,4500)}clue(g);say((S.met?'':'Roll through the right door. ')+g.v);if(!S.met){S.met=1;save()}}
  if(!g){if(cur&&!cur.done){cur=null;clue(null)}return}
  if(g.wait>0){if(B.s>g.s-1.3){B.s=g.s-1.3;B.v=Math.min(B.v,0)}return}
  if(g.tries){const tx=g.x-5.5+11/g.c.length*(g.c.indexOf(g.n)+.5);B.x+=(tx-B.x)*Math.min(1,dt*2.5)}
