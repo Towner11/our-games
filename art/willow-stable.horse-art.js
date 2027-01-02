@@ -31,8 +31,15 @@ function tint(b,k,s){const im=IM[b+'-'+k],o=M[b].L[k];if(!im||!o||!im.width)retu
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';x.drawImage(im,0,0)}
  return c}
 function lift(hex,k){const n=parseInt(hex.slice(1),16),v=[n>>16,n>>8&255,n&255],l=(v[0]*.3+v[1]*.59+v[2]*.11)/255,s=(Math.max(...v)-Math.min(...v))/255,f=Math.max(0,l-.3)*k,w=[1,1-.35*s,1-.75*s];return f?'rgb('+v.map((q,i)=>Math.round(q*f*w[i])).join(',')+')':null}
-function kind(h){const s=h.size|0;return s===2?'foal':s===1?'pony':h.mst?'plait':'horse'}
-function scale(h){const s=h.size|0;if(s===1)return .8;if(s!==2)return 1;const g=Math.max(0,Math.min(9,h.grow|0));return .58+((h.big?1:.8)-.58)*g/10*.5}
+/* breeds: h.breed picks the body and the height. A missing or unknown key keeps the look of the horse's size.
+   coats and marks are the typical ones for the breed (coat 10, rainbow, is always allowed); body is the painted body used. */
+const BREEDS=[{key:'tb',name:'Thoroughbred',body:'horse',scale:1,coats:[0,1,2,3,9,10],marks:[0,1,2,3]},
+ {key:'welsh',name:'Welsh pony',body:'pony',scale:.8,coats:[0,1,2,3,4,6,8,10],marks:[0,1,2,3]},
+ {key:'shet',name:'Shetland pony',body:'pony',scale:.62,coats:[0,1,2,3,4,5,6,9,10],marks:[0,1,2,3,4]},
+ {key:'conn',name:'Connemara pony',body:'pony',scale:.9,coats:[0,2,3,4,6,7,10],marks:[0,3]}];
+const breed=h=>BREEDS.find(b=>b.key===h.breed)||null;
+function kind(h){const s=h.size|0,br=breed(h);return s===2?'foal':(br?br.body==='pony':s===1)?'pony':h.mst?'plait':'horse'}
+function scale(h){const s=h.size|0,br=breed(h);if(s!==2)return br?br.scale:s===1?.8:1;const g=Math.max(0,Math.min(9,h.grow|0)),to=br?br.scale:h.big?1:.8,f0=.58*Math.min(1,to/.8);return f0+(to-f0)*g/10*.5}
 function cloth(i,pat){if(pat===6)return{r:1,soft:1,spark:1,a:.6,len:300};if(pat===5)return{r:1,a:Math.PI/2,len:110};if(i===14)return{r:1,a:.55,len:300};return{c:TK[i]||TK[0],pat:pat}}
 function still(h,o={}){const b=kind(h),m=M[b],g=o.gear||{},key=JSON.stringify([b,h.coat,h.mc,h.mark,h.mane,h.tack,h.pat,h.wear,g]);let c=cache.get(key);
  if(!c){c=cv(m.w,m.h);const x=c.getContext('2d'),put=(k,s)=>{const t=tint(b,k,s);if(t)x.drawImage(t,m.L[k][0],m.L[k][1])};
@@ -54,6 +61,6 @@ function still(h,o={}){const b=kind(h),m=M[b],g=o.gear||{},key=JSON.stringify([b
   if(cache.size>24)cache.delete(cache.keys().next().value);cache.set(key,c)}
  return{canvas:c,w:m.w,h:m.h,ground:m.ground,top:m.top,cx:m.cx,scale:scale(h)}}
 function draw(ctx,h,o={}){if(!api.ready)return false;const s=still(h,o),m=M[kind(h)],k=(o.h||300)*s.scale/(m.ground-m.top);ctx.save();ctx.translate(o.x||0,o.y||0);ctx.scale(o.flip?-k:k,k);ctx.drawImage(s.canvas,-s.cx,-s.ground);ctx.restore();return true}
-return Object.assign(api,{load,draw,still,kind})})();
+return Object.assign(api,{load,draw,still,kind,breeds:BREEDS})})();
 
 ;window.HPIC=HPIC;HPIC.load("",{"horse":{"w":763,"h":820,"ground":816,"top":18,"cx":363,"L":{"bay":[2,18],"coat":[2,18],"legs":[108,504],"muz":[677,185],"hair":[2,18],"keep":[121,117],"blaze":[128,19],"sockH":[108,562],"sockF":[478,562],"patch":[11,19],"pad":[216,252],"saddle":[243,223],"stir":[315,382],"bridle":[390,96],"ring":[671,209],"bonnet":[595,2],"wraps":[103,647],"rug":[123,243],"star":[126,23]}},"plait":{"w":752,"h":823,"ground":819,"top":22,"cx":345,"L":{"bay":[2,22],"coat":[2,22],"legs":[94,507],"muz":[674,190],"hair":[2,22],"keep":[111,120],"star":[116,24],"sockH":[99,681],"sockF":[469,681],"patch":[71,29],"pad":[195,253],"saddle":[222,224],"stir":[295,384],"bridle":[372,97],"ring":[663,211],"bonnet":[582,2],"wraps":[92,650],"rug":[101,247],"blaze":[118,22]}},"pony":{"w":837,"h":812,"ground":809,"top":3,"cx":415,"L":{"bay":[2,3],"coat":[2,3],"legs":[142,551],"muz":[767,194],"hair":[2,3],"keep":[148,137],"star":[203,4],"sockH":[143,666],"sockF":[512,666],"patch":[17,4],"pad":[214,254],"saddle":[249,206],"stir":[327,400],"bridle":[407,111],"ring":[727,240],"bonnet":[607,2],"wraps":[140,639],"rug":[138,231]}},"foal":{"w":582,"h":782,"ground":779,"top":5,"cx":258,"L":{"bay":[2,5],"coat":[2,5],"legs":[12,485],"muz":[510,195],"hair":[2,5],"keep":[22,119],"star":[37,6],"sockH":[12,633],"sockF":[301,633],"patch":[4,6],"pad":[145,251],"rug":[68,239],"bonnet":[398,2],"wraps":[7,610]}}});
