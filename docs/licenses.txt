@@ -15,6 +15,8 @@ This work is based on "Toon Horse with Saddle (Rigged, Animated)"
 by flairetic, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 Changes: smoother and reshaped model (horse, pony, foal), new mane, tail and plaits,
 new colours and tack, added standing and jumping.
+The adult horse's shape is now a new model, AI-generated for this game with Meshy through Higgsfield.
+Its bones, saddle, bridle and skin weights still come from the work above.
 
 === three.js ===
 The MIT License
