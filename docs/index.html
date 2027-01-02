@@ -11,14 +11,17 @@ main img{display:block;width:100%;aspect-ratio:1;object-fit:cover;margin-bottom:
 document.querySelectorAll('[data-save]').forEach(e=>{try{const n=JSON.parse(localStorage.getItem(e.dataset.save));if(typeof n==='string'&&n.trim())e.textContent=n.trim().slice(0,24)}catch{}});
 (async()=>{const st=document.getElementById('st'),up=document.getElementById('up'),sw=navigator.serviceWorker,need=["./","icon-180.png","icon-512.png","manifest.json","sky-roller.jpg","sky-roller/","sky-roller/sounds.js","sky-roller/voice.js","snake-bite.jpg","snake-bite/","snake-bite/sounds.js","snake-bite/voice.js","willow-stable.jpg","willow-stable/","willow-stable/horse-art.js","willow-stable/rider-art.js","willow-stable/sounds.js","willow-stable/voice.js"];
 const say=(t,c='')=>{st.textContent=t;st.className=c},ready=()=>say('Ready for the plane ✓','ok');
-// A new version downloads while the saved one keeps working. Say so, then offer one big button that loads it.
+// A new version downloads while the saved one keeps working. Once it is all there, the menu loads it by itself: never in a game, never while the grown-ups box is open, and at most once a minute. The button is the backup.
 let had=!!sw?.controller,fresh=false;up.onclick=()=>{up.disabled=true;location.reload()};
-const watch=w=>{if(!w||!had||fresh)return;say('Getting the new version… stay on Wi-Fi','busy');w.addEventListener('statechange',()=>{if(w.state==='redundant'&&!fresh)ready()})};
-try{sw.addEventListener('controllerchange',()=>{if(had){fresh=true;st.hidden=true;up.hidden=false;up.focus({preventScroll:true})}had=true});
+let off=false,check=()=>{};document.querySelector('main').addEventListener('click',e=>{if(e.target.closest('a')){off=true;setTimeout(()=>off=false,8000)}});
+const auto=()=>{if(off||document.hidden||!document.getElementById('mv').hidden)return setTimeout(auto,1000);let t=0;try{t=+sessionStorage.getItem('switched')||0;sessionStorage.setItem('switched',Date.now())}catch{return}if(Date.now()-t<60000)return;location.reload()};
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+const watch=w=>{if(!w||!had||fresh)return;say('Getting the new version… stay on Wi-Fi','busy');w.addEventListener('statechange',()=>{if(w.state==='redundant'&&!fresh){ready();setTimeout(check,60000)}})};
+try{sw.addEventListener('controllerchange',()=>{if(had){fresh=true;st.hidden=true;up.hidden=false;setTimeout(auto,600)}had=true});
 const reg=await sw.register('sw.js',{updateViaCache:'none'}).catch(e=>{if(!sw.controller)throw e;return sw.getRegistration()});await sw.ready;try{await navigator.storage.persist()}catch{}
 const got=await Promise.all(need.map(u=>caches.match(new URL(u,location.href).href)));if(!got.every(Boolean))throw 0;ready();
 reg.addEventListener('updatefound',()=>watch(reg.installing));watch(reg.installing);
-const check=()=>{if(!document.hidden&&!fresh)reg.update().catch(()=>{})};document.addEventListener('visibilitychange',check);addEventListener('online',check);check()}catch{if(!fresh)say('Not saved yet. Connect to Wi-Fi and open again')}})()
+check=()=>{if(!document.hidden&&!fresh)reg.update().catch(()=>{})};document.addEventListener('visibilitychange',check);addEventListener('online',check);check()}catch{if(!fresh)say('Not saved yet. Connect to Wi-Fi and open again')}})()
 // Grown-ups: save every game's progress to a file or a code, and bring it back. There is no server; the grown-up picks where the copy goes.
 ;(()=>{const $=i=>document.getElementById(i),box=$('mv'),B=$('mvB'),LS=localStorage,GK={sky:['skyroller','skyrollername'],wil:['willow','willowlearn'],snk:['snakebite']},ALL=['skyroller','skyrollername','willow','willowlearn','playtime','muted','snakebite'];
 const pl=(n,w)=>n+' '+w+(n===1?'':'s');
