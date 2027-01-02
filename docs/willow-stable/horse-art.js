@@ -16,18 +16,19 @@ function cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;r
 function rainbow(x,ang,len,soft){const dx=Math.cos(ang),dy=Math.sin(ang),g=x.createLinearGradient(0,0,dx*len*4,dy*len*4);for(let c=0;c<4;c++)RB.forEach((s,i)=>g.addColorStop((c+i/6)/4,soft?mix(s,'#ffffff',.5):s));return g}
 function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 const tiles={};
-function tile(x,pat,col){const key=pat+col;if(tiles[key])return tiles[key];const t=cv(60,52),c=t.getContext('2d');c.fillStyle=col;c.fillRect(0,0,60,52);c.fillStyle=CREAM;
+function tile(x,pat,col,sc=1){const key=pat+col+sc;if(tiles[key])return tiles[key];const t=cv(Math.round(60*sc),Math.round(52*sc)),c=t.getContext('2d');c.scale(t.width/60,t.height/52);c.fillStyle=col;c.fillRect(0,0,60,52);c.fillStyle=CREAM;
  const at=(f)=>{for(const[px,py]of[[15,13],[45,39],[-15,39],[75,39],[15,65],[45,-13]])f(px,py)};
  if(pat===1)at((px,py)=>{c.beginPath();for(let k=0;k<10;k++){const r=k%2?3.6:8.5,a=k*Math.PI/5;c.lineTo(px+Math.sin(a)*r,py-Math.cos(a)*r)}c.fill()});
  else if(pat===2)at((px,py)=>{c.beginPath();c.moveTo(px,py+7);c.bezierCurveTo(px-12,py-2,px-5,py-10,px,py-4);c.bezierCurveTo(px+5,py-10,px+12,py-2,px,py+7);c.fill()});
  else if(pat===3)at((px,py)=>{c.beginPath();c.arc(px,py,5.5,0,7);c.fill()});
+ else if(pat===5)RB.forEach((s,i)=>{c.fillStyle=s;c.fillRect(0,14+i*4,60,4.2)});
  else if(pat===4){c.globalAlpha=.85;c.fillRect(0,10,60,6);c.fillRect(0,36,60,6);c.fillRect(12,0,6,52);c.fillRect(42,0,6,52)}
  return tiles[key]=x.createPattern(t,'repeat')}
-function fill(x,s){if(s.r)return rainbow(x,s.a||.5,s.len||520,s.soft);if(s.pat>=1&&s.pat<=4)return tile(x,s.pat,s.c);return s.c}
+function fill(x,s){if(s.r)return rainbow(x,s.a||.5,s.len||520,s.soft);if(s.pat>=1&&s.pat<=5)return tile(x,s.pat,s.c,s.sc||1);return s.c}
 function tint(b,k,s){const im=IM[b+'-'+k],o=M[b].L[k];if(!im||!o||!im.width)return null;const c=cv(im.width,im.height),x=c.getContext('2d');x.drawImage(im,0,0);
  if(s){x.globalCompositeOperation='multiply';x.translate(-o[0],-o[1]);x.fillStyle=fill(x,s);x.fillRect(o[0],o[1],c.width,c.height);
   if(s.lift){x.globalCompositeOperation='screen';x.fillStyle=s.lift;x.fillRect(o[0],o[1],c.width,c.height)}
-  if(s.spark){x.globalCompositeOperation='source-over';x.fillStyle='#fff';for(let i=0;i<260;i++){const r=Math.sin(i*12.9898)*43758.5453,q=Math.sin(i*78.233)*12345.678;x.beginPath();x.arc(o[0]+(r-Math.floor(r))*c.width,o[1]+(q-Math.floor(q))*c.height,1.6,0,7);x.fill()}}
+  if(s.spark){x.globalCompositeOperation='source-over';x.fillStyle='#fff';for(let i=0,n=Math.max(40,Math.round(c.width*c.height/420));i<n;i++){const r=Math.sin(i*12.9898)*43758.5453,q=Math.sin(i*78.233)*12345.678;x.beginPath();x.arc(o[0]+(r-Math.floor(r))*c.width,o[1]+(q-Math.floor(q))*c.height,i%3?1.5:2.4,0,7);x.fill()}}
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';x.drawImage(im,0,0)}
  return c}
 function lift(hex,k){const n=parseInt(hex.slice(1),16),v=[n>>16,n>>8&255,n&255],l=(v[0]*.3+v[1]*.59+v[2]*.11)/255,s=(Math.max(...v)-Math.min(...v))/255,f=Math.max(0,l-.3)*k,w=[1,1-.35*s,1-.75*s];return f?'rgb('+v.map((q,i)=>Math.round(q*f*w[i])).join(',')+')':null}
@@ -44,7 +45,8 @@ const BREEDS=[{key:'tb',name:'Thoroughbred',body:'horse',scale:1,coats:[0,1,2,3,
 const breed=h=>BREEDS.find(b=>b.key===h.breed)||null;
 function kind(h){const s=h.size|0,br=breed(h);return s===2?'foal':br&&br.body!=='horse'?br.body:s===1?'pony':h.mst?'plait':'horse'}
 function scale(h){const s=h.size|0,br=breed(h);if(s!==2)return br?br.scale:s===1?.8:1;const g=Math.max(0,Math.min(9,h.grow|0)),to=br?br.scale:h.big?1:.8,f0=.58*Math.min(1,to/.8);return f0+(to-f0)*g/10*.5}
-function cloth(i,pat){if(pat===6)return{r:1,soft:1,spark:1,a:.6,len:300};if(pat===5)return{r:1,a:Math.PI/2,len:110};if(i===14)return{r:1,a:.55,len:300};return{c:TK[i]||TK[0],pat:pat}}
+/* patterns 5 (rainbow stripes) and 6 (sparkles) sit on the chosen colour; all rainbow only when the colour itself is rainbow (14) */
+function cloth(i,pat,sc){if(i===14)return pat===6?{r:1,soft:1,spark:1,a:.6,len:300}:pat===5?{r:1,a:Math.PI/2,len:110}:{r:1,a:.55,len:300};return{c:TK[i]||TK[0],pat:pat,sc:sc,spark:pat===6?2:0}}
 function still(h,o={}){const b=kind(h),m=M[b],g=o.gear||{},key=JSON.stringify([b,h.coat,h.mc,h.mark,h.mane,h.tack,h.pat,h.wear,g]);let c=cache.get(key);
  if(!c){c=cv(m.w,m.h);const x=c.getContext('2d'),put=(k,s)=>{const t=tint(b,k,s);if(t)x.drawImage(t,m.L[k][0],m.L[k][1])};
   const foal=b==='foal',rc=h.coat===CO.length,ci=rc?5:CO[h.coat]?h.coat:0,co=CO[ci],mo=CO[h.mc]||co,mk=b==='heavy'?2:(h.mark|0)%5,tk=h.tack|0,W=h.wear||{},wr=p=>W[p]!=null?W[p]:p==='bonnet'||p==='wraps'?-1:tk;
@@ -60,9 +62,9 @@ function still(h,o={}){const b=kind(h),m=M[b],g=o.gear||{},key=JSON.stringify([b
   if(g.pad&&m.L.pad){put('pad',cloth(wr('pad'),pt));over=true}
   if(g.saddle&&!foal&&m.L.saddle){put('saddle',lea('saddle'));put('stir');over=true}
   if(over)hairOn();
-  if(g.wraps&&wr('wraps')>=0&&m.L.wraps)put('wraps',cloth(wr('wraps'),0));
+  if(g.wraps&&wr('wraps')>=0&&m.L.wraps)put('wraps',cloth(wr('wraps'),pt,.5));
   if(g.bridle&&!foal&&m.L.bridle){put('bridle',lea('bridle'));put('ring')}
-  if(g.bonnet&&wr('bonnet')>=0&&m.L.bonnet)put('bonnet',cloth(wr('bonnet'),0));
+  if(g.bonnet&&wr('bonnet')>=0&&m.L.bonnet)put('bonnet',cloth(wr('bonnet'),pt,.5));
   if(cache.size>24)cache.delete(cache.keys().next().value);cache.set(key,c)}
  return{canvas:c,w:m.w,h:m.h,ground:m.ground,top:m.top,cx:m.cx,scale:scale(h)}}
 function draw(ctx,h,o={}){if(!api.ready)return false;const s=still(h,o),m=M[kind(h)],k=(o.h||300)*s.scale/(m.ground-m.top);ctx.save();ctx.translate(o.x||0,o.y||0);ctx.scale(o.flip?-k:k,k);ctx.drawImage(s.canvas,-s.cx,-s.ground);ctx.restore();return true}
