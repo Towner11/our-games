@@ -59,6 +59,7 @@ button[aria-pressed=true]{background:#ffc928;color:#17325c;box-shadow:0 5px 0 #d
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>if(!Object.hasOwn)Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k)</script>
 <script src="voice.js" async></script>
 <script src="sounds.js" async></script>
 <script>
@@ -243,7 +244,7 @@ function make(lv){const level=HL=Math.max(1,lv+3+Math.round(S.td||0));
  {const f=1-Math.min(.25,level*.013);for(const p of T)if(p.w<10.5&&!p.keep)p.w=Math.max(3.4,p.w*f)}
  trk=T;build(lv)}
 function build(level){
- if(world){scene.remove(world);world.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();if(o.material&&!o.material.keep)o.material.dispose()})}
+ if(world){scene.remove(world);world.traverse(o=>{if(!o.geometry?.keep)o.geometry?.dispose();o.material?.map?.dispose();if(o.material&&!o.material.keep)o.material.dispose()})}scene.background?.dispose?.();
  world=new THREE.Group();scene.add(world);L=level;const W=WORLDS[U('world')|0],th=W?W.th:THEMES[Math.floor((level-1)/2)%THEMES.length];
  const g=document.createElement('canvas');g.width=4;g.height=256;const q=g.getContext('2d'),gr=q.createLinearGradient(0,0,0,256);gr.addColorStop(0,th.sky[0]);gr.addColorStop(.62,th.sky[1]);q.fillStyle=gr;q.fillRect(0,0,4,256);
  scene.background=new THREE.CanvasTexture(g);scene.fog=new THREE.Fog(th.sky[1],55,190);sea.material.color.set(th.sea);
@@ -334,7 +335,8 @@ function powTex(k){const c=document.createElement('canvas');c.width=256;c.height
  if(k==='rainbow')['#ff4f9a','#ff8a3d','#ffc928','#3cc46b','#2aa9e0','#8a4fd0'].forEach((f,i)=>{q.fillStyle=f;q.fillRect(0,i*22,256,22)});
  else{P(q,k==='magnet'?'#e8322f':'#3cc46b');q.strokeStyle=q.fillStyle='#fff';q.lineWidth=12;q.lineCap='round';for(let i=0;i<4;i++){const x=32+i*64;q.beginPath();if(k==='magnet'){q.moveTo(x-14,40);q.lineTo(x-14,70);q.arc(x,70,14,Math.PI,0,true);q.lineTo(x+14,40);q.stroke()}else{q.moveTo(x,34);q.lineTo(x+20,66);q.lineTo(x+8,66);q.lineTo(x+8,94);q.lineTo(x-8,94);q.lineTo(x-8,66);q.lineTo(x-20,66);q.fill()}}}
  const t=new THREE.CanvasTexture(c);return t}
-function sparkle(q){const g=new THREE.ShapeGeometry(starShape(.3,.13));for(let i=0;i<28;i++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:['#ff4f9a','#ff8a3d','#ffc928','#3cc46b','#2aa9e0','#8a4fd0'][i%6],side:THREE.DoubleSide}));m.position.set(q.x,q.y,-q.s);world.add(m);sparks.push({m,v:[(Math.random()-.5)*9,3+Math.random()*8,-B.v*.8+(Math.random()-.5)*7],life:1.3})}}
+const sparkleGeo=new THREE.ShapeGeometry(starShape(.3,.13));sparkleGeo.keep=true;
+function sparkle(q){const g=sparkleGeo;for(let i=0;i<28;i++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:['#ff4f9a','#ff8a3d','#ffc928','#3cc46b','#2aa9e0','#8a4fd0'][i%6],side:THREE.DoubleSide}));m.position.set(q.x,q.y,-q.s);world.add(m);sparks.push({m,v:[(Math.random()-.5)*9,3+Math.random()*8,-B.v*.8+(Math.random()-.5)*7],life:1.3})}}
 function showCnt(){const e=$('cnt');e.textContent='';if(!cnt)return;for(let i=0;i<cnt.need;i++){const s=document.createElement('i');if(i<cnt.n)s.className='on';e.append(s)}}
 function power(k,secs=7,label){pw=k?{t:k,left:secs}:null;$('pow').hidden=!k;if(k)$('pow').textContent=label||PN[k]}
 let hearts=3;
@@ -346,15 +348,19 @@ function at(s){const i=Math.max(0,Math.min(trk.length-2,Math.floor(s))),f=Math.m
 /* ---------- play ---------- */
 const B={s:4,x:0,y:1,v:0,vy:0,air:false,want:0,kx:0,zip:0};let wob=0,sq=0,lz=0,lastLp=null,mode='home',got=0,cp=0,clock=0,lastIn=0,conf=[],refY=0;
 function put0(s){const t=at(s);Object.assign(B,{s,x:t.x,y:t.y+.95,v:0,vy:0,air:false,want:0,kx:0,zip:0,loop:null,oy:0,oz:0});refY=t.y}
-function start(l){tryOn=null;$('shop').hidden=true;setHat();S.level=l;save();make(l);got=0;cp=0;falls=0;lvQ=lvOK=0;put0(4);mode='play';showCnt();$('cnt').hidden=true;$('home').hidden=$('win').hidden=true;$('hud').hidden=false;$('tip').hidden=false;$('tip').textContent=l===1?'Slide your finger to steer':'Level '+l;$('got').textContent=0;wob=0;power();hearts=3;showHearts();clue(null);say(l===1?'Slide your finger to steer.':'Level '+l+'. Let\'s roll!');setTimeout(()=>$('tip').hidden=true,2600);snapCam()}
-function home(){hush();clue(null);power();mode='home';make(S.level);put0(8);$('home').hidden=false;$('hud').hidden=$('win').hidden=true;showBall(S.ball);showGoal();snapCam()}
+function start(l){tryOn=null;$('shop').hidden=true;setHat();S.level=Math.max(S.level||1,l);save();make(l);got=0;banked=0;cp=0;falls=0;lvQ=lvOK=0;put0(4);mode='play';showCnt();$('cnt').hidden=true;$('home').hidden=$('win').hidden=true;$('hud').hidden=false;$('tip').hidden=false;$('tip').textContent=l===1?'Slide your finger to steer':'Level '+l;$('got').textContent=0;wob=0;power();hearts=3;showHearts();clue(null);say(l===1?'Slide your finger to steer.':'Level '+l+'. Let\'s roll!');setTimeout(()=>$('tip').hidden=true,2600);snapCam()}
+let banked=0;
+/* coins picked up so far in an unfinished level go in the bank once, when she leaves it */
+function bank(){if(mode!=='play'||got<=banked)return;S.coins+=got-banked;banked=got;save()}
+addEventListener('pagehide',bank);document.addEventListener('visibilitychange',()=>{if(document.hidden)bank()});
+function home(){bank();hush();clue(null);power();mode='home';make(S.level);put0(8);$('home').hidden=false;$('hud').hidden=$('win').hidden=true;showBall(S.ball);showGoal();snapCam()}
 let view=S.ball;
 function showBall(i){view=(i+BALLS.length)%BALLS.length;const b=BALLS[view],own=S.own.includes(view);paintBall(view);$('bname').textContent=b[0];$('play').textContent=own?'Play level '+S.level:S.coins>=b[1]?'Get for '+b[1]:'Needs '+b[1]+' coins';$('play').className=own||S.coins>=b[1]?'':'quiet';$('bank').textContent=S.coins;if(own){S.ball=view;save()}$('bump').textContent=S.bumpers?'Bumpers on':'Bumpers off';$('bump').setAttribute('aria-pressed',S.bumpers)}
 $('prev').onclick=()=>{tone(420);showBall(view-1)};$('next').onclick=()=>{tone(500);showBall(view+1)};
 $('play').onclick=()=>{if(S.own.includes(view)){tone(520,.2,'triangle',.2,900);start(S.level)}else if(S.coins>=BALLS[view][1]){S.coins-=BALLS[view][1];S.own.push(view);[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.2,f,i*.1));showBall(view)}else tone(200,.2,'square',.06,150)};
 $('bump').onclick=()=>{S.bumpers=!S.bumpers;save();home()};$('restart').onclick=()=>{S.level=1;save();home()};
 $('quit').onclick=home;$('go').onclick=()=>start(L+1);$('again').onclick=()=>start(L);
-function win(){mode='win';const tot=coins.length,n=got>=tot*.85?3:got>=tot*.5?2:1;S.coins+=got;S.level=L+1;levelMath();S.td=Math.max(-4,Math.min(16,(S.td||0)+(falls?falls<2?1:falls<5?0:-2:2)));save();[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.2,f,i*.11));
+function win(){mode='win';const tot=coins.length,n=got>=tot*.85?3:got>=tot*.5?2:1;S.coins+=got-banked;banked=got;S.level=Math.max(S.level||1,L+1);levelMath();S.td=Math.max(-4,Math.min(16,(S.td||0)+(falls?falls<2?1:falls<5?0:-2:2)));save();[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.2,f,i*.11));
  clue(null);say('Level '+L+' done!'+(got>150?'':' You got '+got+' coins.'));$('wt').textContent='Level '+L+' done!';$('wc').textContent='You got '+got+' coins!';$('hs').textContent=hstar?hstar.hit?'You found the horse star!':'The horse star is still hiding.':'';$('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24"><path fill="${i<n?'#ffc928':'#dbe6ef'}" stroke="${i<n?'#e09a00':'#c3d3e0'}" d="M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/></svg>`).join('');
  const cs=['#ff5a5f','#ffc928','#2aa9e0','#3cc46b','#fff'];const g=new THREE.PlaneGeometry(.45,.3);for(let i=0;i<110;i++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:cs[i%5],side:THREE.DoubleSide}));m.position.set(B.x+(Math.random()-.5)*6,B.y+2,-B.s-6);world.add(m);conf.push({m,v:[(Math.random()-.5)*12,9+Math.random()*9,(Math.random()-.5)*8]})}
  setTimeout(()=>{if(mode==='win')$('win').hidden=false},1100)}
@@ -462,7 +468,7 @@ function setHat(){while(hatG.children.length){const o=hatG.children.pop();o.geom
  if(i===6){halo=add(new THREE.TorusGeometry(.6,.08,10,40),'#ff4f9a',0,.42,0,{emissive:0x331133});halo.rotation.x=Math.PI/2;halo.castShadow=false}}
 const heartShape=k=>{const s=new THREE.Shape();s.moveTo(0,-.9*k);s.bezierCurveTo(-1.5*k,.1*k,-.9*k,1.2*k,0,.45*k);s.bezierCurveTo(.9*k,1.2*k,1.5*k,.1*k,0,-.9*k);return s};
 const keepM=c=>{const m=new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide});m.keep=true;return m};
-const TG={spark:new THREE.ShapeGeometry(starShape(.24,.09)),heart:new THREE.ShapeGeometry(heartShape(.26)),star:new THREE.ShapeGeometry(starShape(.34,.15)),bub:new THREE.SphereGeometry(.2,10,8),strip:new THREE.PlaneGeometry(1.5,1.1),bit:new THREE.PlaneGeometry(.34,.22)},TM=RBW.map(keepM),BM=(()=>{const m=new THREE.MeshBasicMaterial({color:'#dff4ff',transparent:true,opacity:.6});m.keep=true;return m})();
+const TG={spark:new THREE.ShapeGeometry(starShape(.24,.09)),heart:new THREE.ShapeGeometry(heartShape(.26)),star:new THREE.ShapeGeometry(starShape(.34,.15)),bub:new THREE.SphereGeometry(.2,10,8),strip:new THREE.PlaneGeometry(1.5,1.1),bit:new THREE.PlaneGeometry(.34,.22)},TM=(Object.values(TG).forEach(g=>g.keep=true),RBW.map(keepM)),BM=(()=>{const m=new THREE.MeshBasicMaterial({color:'#dff4ff',transparent:true,opacity:.6});m.keep=true;return m})();
 function puff(g,m,x,y,z,v,life,o={}){const q=new THREE.Mesh(g,m);q.position.set(x,y,z);world.add(q);sparks.push({m:q,v,life,l0:life,keepM:true,...o});return q}
 function burst(q,g,n,sp,cols=TM){for(let i=0;i<n;i++){const a=Math.random()*6.3,r=sp*(.5+Math.random()*.6);puff(g,cols[i%cols.length],q.x,q.y,-q.s,[Math.cos(a)*r,3+Math.random()*7,-B.v*.8+Math.sin(a)*r],1.3)}}
 function landFx(q){const k=U('land');if(k===1)burst(q,TG.heart,22,5,[TM[0],keepPink,TM[0]]);else if(k===2)burst(q,TG.bit,44,7);else if(k===3){burst(q,TG.star,30,8);for(let i=0;i<24;i++){const a=i/24*6.3;puff(TG.spark,TM[i%6],q.x,q.y+.2,-q.s,[Math.cos(a)*9,4,-B.v*.8+Math.sin(a)*9],1)}}else sparkle(q)}
@@ -509,6 +515,6 @@ function decoCandy(put,r,x,low,z,R0){const gm=mat(GUM[Math.floor(r()*5)]),g=put(
  if(!swirl){const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,128,128);q.strokeStyle='#ff5a9d';q.lineWidth=11;q.beginPath();for(let a=0;a<25;a+=.1){const d=a*2.5;q.lineTo(64+Math.cos(a)*d,64+Math.sin(a)*d)}q.stroke();swirl=c}
  const h=9+r()*8,lx=x+(r()-.5)*R0*2.4,lz=z+R0+2+r()*4,st=put(new THREE.CylinderGeometry(.32,.32,h,8),mat('#ffffff'),lx,low+h/2,lz),d=put(new THREE.CylinderGeometry(3,3,.7,26),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(swirl),emissive:0x332233}),lx,low+h+2,lz);d.rotation.x=Math.PI/2;st.castShadow=d.castShadow=false}
 checkTime();home();if(!S.grade)$('grade').hidden=false;requestAnimationFrame(frame);
-window.__g={B,S,start,get obs(){return obs},get coins(){return coins},get mode(){return mode},get fin(){return finish},step,get trk(){return trk},get gates(){return gates},get splits(){return splits},get loops(){return loops},get pows(){return pows},get pw(){return pw},get hstar(){return hstar},get pcs(){return pcs},get megas(){return megas},get falls(){return falls},get rescue(){return rescue},get bwall(){return bwall},levelMath,get lv(){return[lvQ,lvOK]},set lv(v){[lvQ,lvOK]=v},get hatG(){return hatG},setHat,shopDraw,get sparks(){return sparks},get tryOn(){return tryOn},get hearts(){return hearts},get cnt(){return cnt},get pads(){return pads},get HL(){return HL},learned,askLevel,power,question,clue,at};
+window.__g={B,S,start,home,win,sparkle,get got(){return got},set got(v){got=v},get mem(){return R.info.memory},get obs(){return obs},get coins(){return coins},get mode(){return mode},get fin(){return finish},step,get trk(){return trk},get gates(){return gates},get splits(){return splits},get loops(){return loops},get pows(){return pows},get pw(){return pw},get hstar(){return hstar},get pcs(){return pcs},get megas(){return megas},get falls(){return falls},get rescue(){return rescue},get bwall(){return bwall},levelMath,get lv(){return[lvQ,lvOK]},set lv(v){[lvQ,lvOK]=v},get hatG(){return hatG},setHat,shopDraw,get sparks(){return sparks},get tryOn(){return tryOn},get hearts(){return hearts},get cnt(){return cnt},get pads(){return pads},get HL(){return HL},learned,askLevel,power,question,clue,at};
 }
 </script></body></html>

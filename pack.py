@@ -28,12 +28,16 @@ for src in sorted((R / 'games').glob('*.html')):
     if bad:
         sys.exit(f'{src.stem} still needs the internet: {bad.group(0)[:120]}')
     packed[D / src.stem / 'index.html'] = h
+BESIDE = (('voices', 'voice'), ('sounds', 'sounds'), ('art', 'rider-art'))  # files that sit beside a page
+missing = [f'{folder}/{f.parent.name}.{kind}.js' for f, h in packed.items() for folder, kind in BESIDE
+           if f'{kind}.js' in h and not (R / folder / f'{f.parent.name}.{kind}.js').exists()]
+if missing:
+    sys.exit('Missing: ' + ', '.join(missing) + '. Nothing was changed.')
 for f, h in packed.items():
     f.write_bytes(h.encode())
-for d in sorted(p.parent for p in packed):  # recorded voices, music, sounds and big pictures sit beside each page
-    for folder, kind in (('voices', 'voice'), ('sounds', 'sounds'), ('art', 'rider-art')):
-        v, o = R / folder / f'{d.name}.{kind}.js', d / f'{kind}.js'
-        if v.exists() and f'{kind}.js' in packed[d / 'index.html']:
+    for folder, kind in BESIDE:
+        v, o = R / folder / f'{f.parent.name}.{kind}.js', f.parent / f'{kind}.js'
+        if f'{kind}.js' in h:
             o.write_bytes(v.read_bytes())
         elif o.exists():
             o.unlink()
