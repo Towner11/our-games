@@ -52,6 +52,7 @@ button[aria-pressed=true]{background:#ffc928;color:#3d1b5e;box-shadow:0 5px 0 #d
 #tabs{flex-wrap:nowrap}#tabs button{flex:1;padding:6px}
 input{font:inherit;font-size:24px;width:130px;min-height:52px;border:3px solid #7a35ad;border-radius:14px;text-align:center;background:#fff;color:#3d1b5e;user-select:text;-webkit-user-select:text}label{font-size:28px;display:block}
 #opts{display:flex;flex-direction:column;gap:12px}#opts h2{font-size:24px;margin-top:8px}#opts button{padding:6px 14px}#how{text-align:left;background:#fdeaf5;border-radius:18px;padding:12px 16px}#how div{display:flex;justify-content:space-between;gap:12px}
+@media(max-width:1000px){#stars{position:absolute;left:18px;top:calc(var(--sky) + 64px)}}
 @media(max-width:700px){#top{top:calc(var(--sky) + 64px)}#line{zoom:1}#stars{display:none}.bar{gap:6px}.pill{padding:6px 10px;font-size:19px}#home .low button{font-size:26px;min-height:70px;padding:6px 26px}#treat{font-size:28px;padding:6px 12px}#line{padding:4px 6px}#sumrow{gap:4px;font-size:22px}#mine,#boss{min-width:42px;font-size:24px;padding:0 5px}#hole{width:82px;height:39px}#hole svg{width:82px;height:39px}#hole span{left:40px;width:42px;line-height:41px;font-size:21px}#dots i{width:9px;height:9px;gap:2px}#gr{gap:8px}}
 @media(max-height:560px){#panel{height:54vh}#home h1{font-size:58px}}
 </style><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Rainbow Club"><link rel="apple-touch-icon" href="../icon-180.png"><link rel="manifest" href="../manifest.json"></head><body>
@@ -59,7 +60,7 @@ input{font:inherit;font-size:24px;width:130px;min-height:52px;border:3px solid #
 <div id="home" class="ui"><div class="bar"><button class="quiet" onclick="location.href='../'">Games</button><div class="pill"><span class="coin"></span><span class="bank">0</span></div><span class="gap"></span><button class="quiet snd">Sound on</button><button class="grown quiet">Grown-ups</button></div>
 <h1 aria-label="Snake Bite"><span>Snake</span> <span class="p">Bite</span></h1>
 <div class="low"><button id="dress" class="quiet">Dress up</button><button id="play">Play</button></div></div>
-<div id="hud" class="ui" hidden><div class="bar"><button id="hm" class="quiet" aria-label="Home"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M12 2.500L1.500 12h3v9h5.500v-6h4v6h5.500v-9h3z"/></svg></button><div id="stars"></div><span class="gap"></span><div class="pill"><span class="coin"></span><span class="bank">0</span></div></div><div id="top"><div id="line"><div id="sumrow"><div id="mine"></div><b>+</b><div id="hole"><svg viewBox="0 0 110 52" aria-hidden="true"><path d="M8 34c10-22 22-18 32-4s20 12 30-4" fill="none" stroke-width="15" stroke-linecap="round"/><circle cx="82" cy="26" r="24"/></svg><span id="miss"></span></div><b>=</b><div id="boss"><svg viewBox="0 0 38 22" aria-hidden="true"><path d="M3 20L1 4l9 6 9-9 9 9 9-6-2 16z" fill="#ffc928" stroke="#b67600" stroke-width="2"/></svg><span id="bn"></span></div></div><div id="dots"></div></div><div id="stack" hidden></div></div><div id="treat" hidden></div></div>
+<div id="hud" class="ui" hidden><div class="bar"><button id="hm" class="quiet" aria-label="Home"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M12 2.500L1.500 12h3v9h5.500v-6h4v6h5.500v-9h3z"/></svg></button><button class="quiet vol" aria-label="Sound"></button><div id="stars"></div><span class="gap"></span><div class="pill"><span class="coin"></span><span class="bank">0</span></div></div><div id="top"><div id="line"><div id="sumrow"><div id="mine"></div><b>+</b><div id="hole"><svg viewBox="0 0 110 52" aria-hidden="true"><path d="M8 34c10-22 22-18 32-4s20 12 30-4" fill="none" stroke-width="15" stroke-linecap="round"/><circle cx="82" cy="26" r="24"/></svg><span id="miss"></span></div><b>=</b><div id="boss"><svg viewBox="0 0 38 22" aria-hidden="true"><path d="M3 20L1 4l9 6 9-9 9 9 9-6-2 16z" fill="#ffc928" stroke="#b67600" stroke-width="2"/></svg><span id="bn"></span></div></div><div id="dots"></div></div><div id="stack" hidden></div></div><div id="treat" hidden></div></div>
 <div id="over" class="sheet" hidden><div class="card"><div class="big" id="ostars"></div><h2 id="ot"></h2><div id="ov"></div><div class="row"><button id="odress" class="quiet">Dress up</button><button id="again">Play</button></div></div></div>
 <div id="shop" hidden><div class="bar"><button id="sx" class="quiet" aria-label="Home"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M12 2.500L1.500 12h3v9h5.500v-6h4v6h5.500v-9h3z"/></svg></button><span class="gap"></span><button id="buy" hidden></button><span class="gap"></span><div class="pill"><span class="coin"></span><span class="bank">0</span></div></div><div id="panel"><div class="row" id="tabs"><button data-c="skin">Skin</button><button data-c="hat">Hats</button><button data-c="trail">Trails</button></div><div id="items"></div></div></div>
 <div id="grade" class="sheet top" hidden><div class="card"><h2>What grade are you in?</h2><div id="gr"></div><div id="gok" hidden><div id="gbig"></div><div class="row"><button id="gback" class="quiet">Back</button><button id="ggo">Let's gobble!</button></div></div></div></div>
@@ -91,17 +92,17 @@ if(read('muted')===true)hush();else if(silent())back();
 const buses=new Map(),loud=v=>v*v;
 function bus(c,k){let m=buses.get(c);if(!m)buses.set(c,m={});if(!m[k]){const g=m[k]=c.createGain();g.gain.value=loud(V[k]);wire.call(g,c.destination)}return m[k]}
 const wire=AudioNode.prototype.connect,unwire=AudioNode.prototype.disconnect;
-const live=d=>typeof AudioDestinationNode!=='undefined'&&d instanceof AudioDestinationNode&&!(d.context instanceof OfflineAudioContext);
+const live=d=>typeof AudioDestinationNode!=='undefined'&&d instanceof AudioDestinationNode&&!(typeof OfflineAudioContext!=='undefined'&&d.context instanceof OfflineAudioContext)/* Safari before 14.1 has no such name */;
 const way=n=>n instanceof AudioBufferSourceNode?'w':'b';
 AudioNode.prototype.connect=function(d,...a){if(!live(d))return wire.call(this,d,...a);wire.call(this,bus(d.context,way(this)),...a);return d};
 AudioNode.prototype.disconnect=function(d,...a){return live(d)?unwire.call(this,bus(d.context,way(this)),...a):unwire.apply(this,arguments)};
 try{const P=SpeechSynthesis.prototype,speak=P.speak;P.speak=function(u){if(!V.w){setTimeout(()=>u.dispatchEvent(new Event('end')),0);return}u.volume=loud(V.w);return speak.call(this,u)}}catch{}
 function apply(){for(const[c,m]of buses)for(const k in m){const p=m[k].gain,t=c.currentTime;p.cancelScheduledValues(t);p.setTargetAtTime(loud(V[k]),t,.03)}
- if(!V.w)try{speechSynthesis.cancel()}catch{}keep()}
+ if(!V.w)try{speechSynthesis.cancel()}catch{}keep();marks()}
 /* with words off, the music must not keep dipping to make room for them */
 addEventListener('load',()=>{const g=window.GameSounds;if(g?.duck){const d=g.duck;g.duck=x=>{if(V.w)d(x)}}});
-const CSS=`:host{position:fixed;inset:0;z-index:2147483000;font-family:inherit;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.box:focus{outline:0}*{box-sizing:border-box}.back{position:absolute;inset:0;background:#2b1a1499;display:grid;place-items:center;padding:max(16px,var(--top,0px)) 16px 16px;overflow:auto}
+const CSS=`:host{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;font-family:inherit;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.box:focus{outline:0}*{box-sizing:border-box}.back{position:absolute;top:0;right:0;bottom:0;left:0;background:#2b1a1499;display:grid;place-items:center;padding:max(16px,var(--top,0px)) 16px 16px;overflow:auto}
 .box{background:#fffaf2;color:#2b1a14;border-radius:34px;padding:26px;width:min(620px,100%);display:grid;gap:20px;box-shadow:0 14px 0 #0003}
 .row{display:grid;grid-template-columns:84px 1fr;gap:18px;align-items:center;--c:#d6246e}.row.b{--c:#2f6fd0}
 button{font:inherit;font-weight:800;color:inherit;border:0;cursor:pointer;padding:0;touch-action:none}
@@ -115,6 +116,10 @@ button:focus-visible,.bar:focus-visible{outline:5px solid #2b1a14;outline-offset
 const MOUTH='<path class="yes" fill="#fff" d="M14 40c8-13 16-17 22-12 3 2 5 2 8 0 6-5 14-1 22 12-8 16-17 23-26 23S22 56 14 40z"/><path class="yes" fill="#7a1038" d="M23 41c10-4 24-4 34 0-5 9-11 13-17 13s-12-4-17-13z"/><path class="yes" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M71 30c5 6 5 15 0 21"/>';
 const NOTE='<path class="yes" fill="#fff" d="M32 20l30-7v36a10 8 0 1 1-6-7V27l-18 4v25a10 8 0 1 1-6-7z"/>';
 const SLASH='<path class="no" stroke="#fff" stroke-width="12" stroke-linecap="round" d="M20 62L62 18"/><path class="no" stroke="#c4262e" stroke-width="7" stroke-linecap="round" d="M20 62L62 18"/>';
+/* the small loudspeaker for use during play: <button class="quiet vol">. It opens the same panel as the Sound button, and a game holds still while shown() is true */
+const ear='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:block;pointer-events:none"><path d="M3 9.500v5h4l5 4v-13l-5 4z" fill="currentColor"/>';
+function marks(){document.querySelectorAll('.vol').forEach(b=>{b.innerHTML=ear+(silent()?'<path d="M16 9.500l5 5M21 9.500l-5 5"/></svg>':'<path d="M15.500 9a4.500 4.500 0 010 6M18.300 6.200a8.500 8.500 0 010 11.600"/></svg>');b.style.flex='none';b.style.paddingLeft=b.style.paddingRight='13px';b.setAttribute('aria-label',silent()?'Sound, now off':'Sound');b.onclick=()=>{b.blur();document.querySelector('.snd').click()}})}
+document.addEventListener('DOMContentLoaded',marks);
 let host,shut,was=0;/* was: the level when a drag began */
 function open(isMuted,flip,line){if(host)return;
  if(isMuted()!==silent())isMuted()?hush():back();
@@ -133,7 +138,7 @@ function open(isMuted,flip,line){if(host)return;
  $('.ok').onclick=shut;$('.back').onclick=e=>{if(e.target===$('.back'))shut()};
  for(const t of['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','mousedown','mouseup','click','keydown','keyup'])host.addEventListener(t,e=>{if(t==='keydown'&&e.key==='Escape')shut();e.stopPropagation()});
  show();document.body.append(host);$('.box').focus({preventScroll:true})}
-return{open,level:k=>V[k==='words'?'w':'b'],shown:()=>!!host}})();
+return{open,marks,level:k=>V[k==='words'?'w':'b'],shown:()=>!!host}})();
 /*volume end*/</script>
 <script src="voice.js" async></script>
 <script id="snd" src="sounds.js" async></script>
@@ -420,7 +425,7 @@ function draw(){const x=ctx;x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle=P.out;x.
  if(tre)for(const g of goods)if(g.k==='pick'&&(tre.k!=='word'||g.v===tre.w[tre.i].toUpperCase()))arrow(x,g,'#ffe98a',c=>pickPic(c,g.v,18));
  if(guide>0&&!finger){const f=foes.find(f=>f.val===need()&&onScreen(f)),px=f?(f.x-cam.x)*cam.z+VW/2:VW/2+Math.cos(now)*150,py=f?(f.y-cam.y)*cam.z+VH/2:VH*.72;circ(x,px,py,34,'#ffffffb0');x.strokeStyle='#e8368f';x.lineWidth=6;x.beginPath();x.arc(px,py,34,0,7);x.stroke();circ(x,px,py,16,'#e8368f')}
 }
-let last=0,wasPaused=false;function frame(t){requestAnimationFrame(frame);const dt=clamp((t-last)/1000,0,.05);last=t;const stop=!$('adult').hidden||!$('bye').hidden||!$('grade').hidden;
+let last=0,wasPaused=false;function frame(t){requestAnimationFrame(frame);const dt=clamp((t-last)/1000,0,.05);last=t;const stop=GameVolume.shown()||!$('adult').hidden||!$('bye').hidden||!$('grade').hidden;
  // Keep the paused canvas until a resize, setting or loaded image needs a fresh picture.
  if(stop&&wasPaused&&!viewDirty)return;wasPaused=stop;viewDirty=false;if(!stop)update(dt);draw()}
 
