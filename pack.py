@@ -28,7 +28,7 @@ for src in sorted((R / 'games').glob('*.html')):
     if bad:
         sys.exit(f'{src.stem} still needs the internet: {bad.group(0)[:120]}')
     packed[D / src.stem / 'index.html'] = h
-BESIDE = (('voices', 'voice'), ('sounds', 'sounds'), ('art', 'rider-art'), ('art', 'horse-art'))  # files that sit beside a page
+BESIDE = (('voices', 'voice'), ('voices', 'voice2'), ('sounds', 'sounds'), ('art', 'rider-art'), ('art', 'horse-art'))  # files that sit beside a page
 missing = [f'{folder}/{f.parent.name}.{kind}.js' for f, h in packed.items() for folder, kind in BESIDE
            if f'{kind}.js' in h and not (R / folder / f'{f.parent.name}.{kind}.js').exists()]
 if missing:
