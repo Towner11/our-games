@@ -278,7 +278,7 @@ function makeTreat(){const g=lev(),kinds=g<=2?['pattern','word']:g===3?['pattern
  if(k==='pattern'){const f=shuffle([...FOOD]),p=pick(g<2?['ABABA','ABABAB']:g<3?['ABABA','AABAAB','ABCABC']:['AABBAABB','ABCABCA','ABBABBA']);const L=p.length,at=c=>f['ABC'.indexOf(c)];const u=p[0]+p[1]+p[2],per=p.startsWith('ABAB')?2:p.startsWith('AABB')?4:3;t.show=[...p].slice(0,7).map(at);t.ans=at(p[t.show.length%per]);t.opts=shuffle([...new Set([t.ans,f[0],f[1],f[2]])]).slice(0,3);if(!t.opts.includes(t.ans))t.opts[0]=t.ans;t.say='What comes next?'}
  if(k==='word'){const pool=g<=2?WORDS[1]:g===3?WORDS[1]+' '+WORDS[3]:g===4?WORDS[3]+' '+WORDS[4]:WORDS[4]+' '+WORDS[5];t.w=pick(pool.split(' ').filter(w=>w!==S.lastW));S.lastW=t.w;t.opts=[...t.w.toUpperCase()];t.life=26+t.w.length*3;t.say='Spell '+t.w+'!'}
  if(k==='make'){const M=g===1?5:g===2?10:g===3?20:g===4?100:1000,st=g===4?10:g>4?50:1;const a=RI(1,M/st-1)*st,b=M-a;t.q=[a,M];t.ans=b;t.opts=near(b,st,M);t.say='Make '+M+'!'}
- if(k==='skip'){const st=pick(g===3?[2,5,10]:g===4?[3,4,5,10,25]:[25,50,100,6,7]),a=st*RI(0,g===3?2:4);t.seq=[a+st,a+2*st,a+3*st];t.ans=a+4*st;t.opts=near(t.ans,st>10?st/5:st>4?st/5:1,9999);t.say='What comes next?'}
+ if(k==='skip'){const st=pick(g===3?[2,5,10]:g===4?[3,4,5,10,25]:[25,50,100,6,7]),a=st*RI(0,g===3?2:4);t.seq=[a+st,a+2*st,a+3*st];t.ans=a+4*st;t.opts=near(t.ans,Math.max(1,Math.round(st/5)),9999);t.say='What comes next?'}
  if(k==='groups'){const a=RI(2,4),b=RI(2,5);t.p=[a,b];t.ans=a*b;t.opts=near(a*b,a>2?a:2,99);t.say='How many berries?'}
  if(k==='times'){const a=RI(2,g>5?9:6),b=RI(3,9);t.p=[a,b];t.ans=a*b;t.opts=near(a*b,a,200);t.say='What comes next?';t.say=''}
  return t}
