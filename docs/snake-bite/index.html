@@ -67,12 +67,74 @@ input{font:inherit;font-size:24px;width:130px;min-height:52px;border:3px solid #
 <div id="adult" class="sheet top" style="z-index:10" hidden><div class="card">
 <div id="ask"><h2>Grown-ups only</h2><form id="askform"><label for="ans" id="sum"></label><input id="ans" inputmode="numeric" autocomplete="off"><p id="wrong" role="status"></p><button>Open</button> <button type="button" id="ca2" class="quiet">Cancel</button></form></div>
 <div id="opts" hidden><h2>Play time each day</h2><p id="left"></p><div class="row"><button data-m="0">No limit</button><button data-m="10">10 min</button><button data-m="20">20 min</button><button data-m="30">30 min</button><button data-m="45">45 min</button></div><p>Picking a time starts today's count again. The limit is shared with the other games.</p>
-<h2>Learning</h2><div id="how"></div><p>To open each boss she has to make its number exactly, by eating snakes that add up to it. Bigger snakes and ones that go over the number make her bounce off softly. There is no clock, and lifting a finger stops her snake so she can think. Tapping the sum reads it again. One golden card (a pattern, word or sum) comes after the first boss and can be skipped. They get harder and easier by themselves. Nothing leaves this iPad.</p>
+<h2>Learning</h2><div id="how"></div><p>To open each boss she has to make its number exactly, by eating snakes that add up to it. Bigger snakes and ones that go over the number make her bounce off softly. There is no clock, and her snake swims to her finger and waits when she lifts it, so she can think. Tapping the sum reads it again. One golden card (a pattern, word or sum) comes after the first boss and can be skipped. They get harder and easier by themselves. Nothing leaves this iPad.</p>
 <h2>Grade</h2><div class="row" id="ag"></div>
 <h2>Music</h2><div class="row"><button data-u="1">On</button><button data-u="0">Off</button></div>
 <h2>Golden cards</h2><div class="row"><button data-t="1">On</button><button data-t="0">Off</button></div>
 <h2>Size of the numbers</h2><p>They get bigger after good rounds and smaller after hard ones. <span id="sn"></span></p><div class="row"><button data-s="1">Smaller</button><button data-s="4">Just right</button><button data-s="7">Bigger</button></div>
 <button id="ca">Done</button></div></div></div>
+<script>/*volume*/
+/* Volume for words and for background sounds. The same block is pasted into every game: change the master in sounds/volume/volume.js, never one copy.
+   It must run before the game's own script. It needs no calls from the sound code:
+   - a recorded clip wired straight to the speakers is the voice (voice.js does this), so it follows the words level;
+   - everything else wired to the speakers (music, effects, sounds made in code) follows the background level;
+   - the iPad's own voice follows the words level, and is not started at all when words are off.
+   Levels are saved as 'volume' {w,b,pw,pb} from 0 to 1; pw and pb are what "Sound back on" returns to. Both at 0 always equals the older 'muted' save.
+   GameVolume.open(()=>muted,flip,line): shows the panel; flip() is the game's old sound switch, called only when all-quiet changes; line is a recorded line to try the voice with. */
+window.GameVolume=(()=>{
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},num=(x,d)=>typeof x==='number'&&x>=0&&x<=1?x:d;
+const s=read('volume')||{},V={w:num(s.w,1),b:num(s.b,1),pw:num(s.pw,1)||1,pb:num(s.pb,1)||1};
+const silent=()=>!V.w&&!V.b,hush=()=>{if(silent())return;if(V.w)V.pw=V.w;if(V.b)V.pb=V.b;else V.pb=0;if(!V.w)V.pw=0;V.w=V.b=0},back=()=>{V.w=V.pw;V.b=V.pb;if(silent())V.w=V.b=1};
+const keep=()=>{try{localStorage.setItem('volume',JSON.stringify(V))}catch{}};
+/* 'muted' wins, because the menu and older versions of the games only know that one */
+if(read('muted')===true)hush();else if(silent())back();
+const buses=new Map(),loud=v=>v*v;
+function bus(c,k){let m=buses.get(c);if(!m)buses.set(c,m={});if(!m[k]){const g=m[k]=c.createGain();g.gain.value=loud(V[k]);wire.call(g,c.destination)}return m[k]}
+const wire=AudioNode.prototype.connect,unwire=AudioNode.prototype.disconnect;
+const live=d=>typeof AudioDestinationNode!=='undefined'&&d instanceof AudioDestinationNode&&!(d.context instanceof OfflineAudioContext);
+const way=n=>n instanceof AudioBufferSourceNode?'w':'b';
+AudioNode.prototype.connect=function(d,...a){if(!live(d))return wire.call(this,d,...a);wire.call(this,bus(d.context,way(this)),...a);return d};
+AudioNode.prototype.disconnect=function(d,...a){return live(d)?unwire.call(this,bus(d.context,way(this)),...a):unwire.apply(this,arguments)};
+try{const P=SpeechSynthesis.prototype,speak=P.speak;P.speak=function(u){if(!V.w){setTimeout(()=>u.dispatchEvent(new Event('end')),0);return}u.volume=loud(V.w);return speak.call(this,u)}}catch{}
+function apply(){for(const[c,m]of buses)for(const k in m){const p=m[k].gain,t=c.currentTime;p.cancelScheduledValues(t);p.setTargetAtTime(loud(V[k]),t,.03)}
+ if(!V.w)try{speechSynthesis.cancel()}catch{}keep()}
+/* with words off, the music must not keep dipping to make room for them */
+addEventListener('load',()=>{const g=window.GameSounds;if(g?.duck){const d=g.duck;g.duck=x=>{if(V.w)d(x)}}});
+const CSS=`:host{position:fixed;inset:0;z-index:2147483000;font-family:inherit;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.box:focus{outline:0}*{box-sizing:border-box}.back{position:absolute;inset:0;background:#2b1a1499;display:grid;place-items:center;padding:max(16px,var(--top,0px)) 16px 16px;overflow:auto}
+.box{background:#fffaf2;color:#2b1a14;border-radius:34px;padding:26px;width:min(620px,100%);display:grid;gap:20px;box-shadow:0 14px 0 #0003}
+.row{display:grid;grid-template-columns:84px 1fr;gap:18px;align-items:center;--c:#d6246e}.row.b{--c:#2f6fd0}
+button{font:inherit;font-weight:800;color:inherit;border:0;cursor:pointer;padding:0;touch-action:none}
+.pic{width:84px;height:84px;border-radius:50%;background:var(--c)}.pic svg{width:100%;height:100%;display:block}.pic .no{display:none}.off .pic{background:#9a8f8a}.off .no{display:inline}.off .yes{opacity:.55}
+.bar{height:84px;position:relative;cursor:pointer;touch-action:none}.bar:before{content:"";position:absolute;left:0;right:0;top:20px;bottom:20px;border-radius:22px;background:#e9ddd0}
+.fill{position:absolute;left:0;top:20px;bottom:20px;border-radius:22px;background:var(--c);width:calc(36px + (100% - 72px)*var(--v))}.off .fill{background:#9a8f8a}
+.knob{position:absolute;top:6px;width:72px;height:72px;border-radius:50%;background:#fff;border:7px solid var(--c);left:calc((100% - 72px)*var(--v));box-shadow:0 4px 0 #0002}.off .knob{border-color:#9a8f8a}
+.end{display:grid;grid-template-columns:1fr 1fr;gap:14px}.end button{min-height:72px;border-radius:24px;font-size:24px}.q{background:#4a3a6b;color:#fff}.ok{background:#2f8f4e;color:#fff}
+button:focus-visible,.bar:focus-visible{outline:5px solid #2b1a14;outline-offset:3px;border-radius:30px}
+@media(max-width:430px){.box{padding:18px}.row{grid-template-columns:64px 1fr;gap:10px}.pic{width:64px;height:64px}.end button{font-size:19px}}`;
+const MOUTH='<path class="yes" fill="#fff" d="M14 40c8-13 16-17 22-12 3 2 5 2 8 0 6-5 14-1 22 12-8 16-17 23-26 23S22 56 14 40z"/><path class="yes" fill="#7a1038" d="M23 41c10-4 24-4 34 0-5 9-11 13-17 13s-12-4-17-13z"/><path class="yes" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M71 30c5 6 5 15 0 21"/>';
+const NOTE='<path class="yes" fill="#fff" d="M32 20l30-7v36a10 8 0 1 1-6-7V27l-18 4v25a10 8 0 1 1-6-7z"/>';
+const SLASH='<path class="no" stroke="#fff" stroke-width="12" stroke-linecap="round" d="M20 62L62 18"/><path class="no" stroke="#c4262e" stroke-width="7" stroke-linecap="round" d="M20 62L62 18"/>';
+let host,shut,was=0;/* was: the level when a drag began */
+function open(isMuted,flip,line){if(host)return;
+ if(isMuted()!==silent())isMuted()?hush():back();
+ const from=document.activeElement;host=document.createElement('div');const r=host.attachShadow({mode:'open'});
+ r.innerHTML='<style>'+CSS+'</style><div class="back"><div class="box" tabindex="-1" role="dialog" aria-modal="true" aria-label="Sound">'+[['w','Words',MOUTH],['b','Music and sounds',NOTE]].map(([k,n,p])=>'<div class="row '+k+'"><button class="pic" aria-label="'+n+' on or off"><svg viewBox="0 0 84 84" aria-hidden="true">'+p+SLASH+'</svg></button><div class="bar" role="slider" tabindex="0" aria-label="'+n+'" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div><div class="knob"></div></div></div>').join('')+'<div class="end"><button class="q"></button><button class="ok">Done</button></div></div></div>';
+ const $=q=>r.querySelector(q),sync=()=>{if(isMuted()!==silent())flip()};
+ const show=()=>{for(const k of['w','b']){const e=$('.row.'+k);e.classList.toggle('off',!V[k]);e.style.setProperty('--v',V[k]);$('.'+k+' .bar').setAttribute('aria-valuenow',Math.round(V[k]*100))}$('.q').textContent=silent()?'Sound back on':'All quiet'};
+ const put=(k,v)=>{v=v<.07?0:Math.min(1,v);if(v===V[k])return;if(V[k]&&!v)V['p'+k]=was||V[k];V[k]=v;apply();show()};
+ const hear=k=>{sync();if(!V[k])return;try{if(k==='w'){if(window.GameVoice)GameVoice.say(line);else{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(line);u.lang='en-GB';speechSynthesis.speak(u)}}else{const G=window.GameSounds,n=['whinny','star-coin','gulp'].find(x=>G?.names.includes(x));if(n)G.play(n,.5)}}catch{}};
+ for(const k of['w','b']){const b=$('.'+k+' .bar');let id=null;const at=e=>{const q=b.getBoundingClientRect();put(k,(e.clientX-q.left-36)/(q.width-72))};
+  b.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;was=V[k];try{b.setPointerCapture(id)}catch{}at(e)};b.onpointermove=e=>{if(e.pointerId===id)at(e)};b.onpointerup=b.onpointercancel=e=>{if(e.pointerId===id){id=null;was=0;hear(k)}};
+  b.onkeydown=e=>{const d={ArrowRight:.1,ArrowUp:.1,ArrowLeft:-.1,ArrowDown:-.1}[e.key];if(d){e.preventDefault();put(k,Math.round((V[k]+d)*10)/10);hear(k)}};
+  $('.'+k+' .pic').onclick=()=>{put(k,V[k]?0:V['p'+k]||1);hear(k)}}
+ $('.q').onclick=()=>{if(silent()){back();apply();show();hear('w')}else{hush();apply();show();sync()}};
+ shut=()=>{sync();host.remove();host=null;try{from?.focus()}catch{}};
+ $('.ok').onclick=shut;$('.back').onclick=e=>{if(e.target===$('.back'))shut()};
+ for(const t of['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','mousedown','mouseup','click','keydown','keyup'])host.addEventListener(t,e=>{if(t==='keydown'&&e.key==='Escape')shut();e.stopPropagation()});
+ show();document.body.append(host);$('.box').focus({preventScroll:true})}
+return{open,level:k=>V[k==='words'?'w':'b'],shown:()=>!!host}})();
+/*volume end*/</script>
 <script src="voice.js" async></script>
 <script id="snd" src="sounds.js" async></script>
 <script>
@@ -83,8 +145,8 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{re
 const $=i=>document.getElementById(i),all=(q,f)=>document.querySelectorAll(q).forEach(f);
 const R=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),shuffle=a=>{for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmt=n=>n<1000?''+n:String(n).replace(/\B(?=(\d{3})+$)/g,',');
-const S=Object.assign({v:3,coins:30,grade:0,sk:3,round:0,best:0,treats:true,off:0,hist:[],stat:{},cmp:[0,0],seen:0,has:[],use:{skin:'pink',hat:'bow',trail:'none'}},store.get('snakebite',{}));
-if(S.v<2){S.v=2;S.cmp=[0,0];S.seen=0}if(S.v<3){S.v=3;S.seen=0}const save=()=>store.set('snakebite',S);
+const S=Object.assign({v:4,coins:30,grade:0,sk:3,round:0,best:0,treats:true,off:0,hist:[],stat:{},cmp:[0,0],seen:0,has:[],use:{skin:'pink',hat:'bow',trail:'none'}},store.get('snakebite',{}));
+if(S.v<2){S.v=2;S.cmp=[0,0];S.seen=0}if(S.v<4){S.v=4;S.seen=0}const save=()=>store.set('snakebite',S);
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 let T=store.get('playtime',{lim:0,day:dayKey(),used:0}),timeUp=false,gate=0,viewDirty=true;
 function checkTime(){if(T.day!==dayKey()){T.day=dayKey();T.used=0}const was=timeUp;timeUp=T.lim>0&&T.used>=T.lim*60;if(timeUp&&!was){clearSteering();say('All done for today. Great playing!')}$('bye').hidden=!timeUp;if(was!==timeUp)tune();$('left').textContent=T.lim?Math.max(0,Math.ceil((T.lim*60-T.used)/60))+' min left today':'No time limit set'}
@@ -97,7 +159,7 @@ function say(t){if(muted)return;window.GameSounds?.duck(1+String(t).split(' ').l
 /* music follows the sound button, the Music switch and the daily time limit */
 function tune(){const g=window.GameSounds;if(!g)return;g.mute(muted);g.setMusic(S.music!==false);g.music(timeUp?null:'main')}$('snd').addEventListener('load',tune);
 const hush=()=>{window.GameVoice?.stop();try{speechSynthesis.cancel()}catch{}};
-const showSnd=()=>all('.snd',b=>b.textContent=muted?'Sound off':'Sound on');all('.snd',b=>b.onclick=()=>{muted=!muted;store.set('muted',muted);if(muted)hush();tune();showSnd();tone(660)});showSnd();tune();
+const showSnd=()=>all('.snd',b=>b.textContent=muted?'Sound off':'Sound on');all('.snd',b=>{const flip=()=>{muted=!muted;store.set('muted',muted);if(muted)hush();tune();showSnd();tone(660)};b.onclick=()=>GameVolume.open(()=>muted,flip,'Yay!')});showSnd();tune();
 let bankShown;const bank=()=>{if(bankShown===S.coins)return;bankShown=S.coins;all('.bank',b=>b.textContent=S.coins)};
 
 /* ---------- grades: start number, number step, and the three goals of a round. Roughly the BC curriculum: K makes 5 to 10, Grade 1 to 20, Grade 2 to 100, Grade 3 adds two- and three-digit numbers ---------- */
@@ -192,7 +254,7 @@ function head(x,s,mood){const r=s.r*(1.22+s.pop*.18);x.save();x.translate(s.x,s.
  for(const k of[-1,1]){const ex=r*.08,ey=k*r*.45;if(pic&&mood!=='angry')continue;if(pic){x.strokeStyle='#3d1b5e';x.lineWidth=r*.15;x.lineCap='round';x.beginPath();x.moveTo(ex+r*.44,ey-k*r*.28);x.lineTo(ex+r*.1,ey+k*r*.3);x.stroke();continue}if(s.blink<0){x.strokeStyle='#3d1b5e';x.lineWidth=r*.09;x.beginPath();x.moveTo(ex,ey-r*.2);x.lineTo(ex,ey+r*.2);x.stroke();continue}circ(x,ex,ey,r*.32*sc,'#fff');circ(x,ex+r*.1,ey,r*(mood==='scared'?.11:.19),'#2b1240');circ(x,ex+r*.16,ey-r*.07,r*.07,'#fff');
   if(mood==='angry'){x.strokeStyle='#3d1b5e';x.lineWidth=r*.15;x.lineCap='round';x.beginPath();x.moveTo(ex+r*.44,ey-k*r*.28);x.lineTo(ex+r*.1,ey+k*r*.3);x.stroke()}}
  x.restore();
- const H=s.boss?'crown':s.hat;if(H!=='none'){const q=r*1.25,o=H==='shades'?.1:-.62;x.drawImage(hat(H),s.x+Math.cos(s.a)*r*o-q,s.y+Math.sin(s.a)*r*o-q*(H==='shades'?1.1:1.15),q*2,q*2)}}
+ const H=s.boss?'crown':s.hat;if(H!=='none'){const q=r*1.25,o=H==='shades'?-.2:H==='bow'||H==='rainbowbow'?-.66:-.74;x.save();x.translate(s.x,s.y);x.rotate(s.a-Math.PI/2+(s.wob?Math.sin(s.t*26)*.25:0));x.drawImage(hat(H),-q,o*r-q,q*2,q*2);x.restore()}}
 let tags=[];function tag(x,s,me){let y=s.y-s.r*(s.boss||s.hat!=='none'&&s.hat!=='shades'?2.5:1.75),e=s.expr,t=e||fmt(s.show),f=(me?34:s.boss?42:34)*(1+s.pop*.35)*(1/cam.z)*.84;x.font='800 '+f+'px "Baloo 2",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';const w=x.measureText(t).width+f*.7,dots=S.grade<=2&&!e&&s.val<=10,h=f*1.15+(dots?f*.3*Math.ceil(s.val/10)+4:0);
  const bw=dots?Math.max(w,f*(.5+.27*Math.min(10,s.val))):w,gap=f*.15;for(let k=0;k<14;k++){const o=tags.find(o=>Math.abs(o.x-s.x)<(o.w+bw)/2+gap&&y>o.y-o.h-gap&&y-h<o.y+gap);if(!o)break;y=o.y-o.h-gap*2}tags.push({x:s.x,y,w:bw,h});x.fillStyle=me?'#e8368f':s.boss?'#ffc928':'#fff';x.beginPath();rr(x,s.x-bw/2,y-h,bw,h,f*.45);x.fill();x.fillStyle=me?'#fff':'#3d1b5e';x.fillText(t,s.x,y-h+f*.63);
  if(dots){for(let i=0;i<s.val;i++){const c=i%10;x.beginPath();x.arc(s.x+(c-(Math.min(10,s.val)-1)/2)*f*.27+(s.val>5?(c>4?f*.05:-f*.05):0),y-h+f*1.25+Math.floor(i/10)*f*.3,f*.1,0,7);x.fill()}}
@@ -212,7 +274,7 @@ const qq=()=>G[S.grade].q,rq=n=>Math.max(qq(),Math.round(n/qq())*qq());
 function nextGoal(){const v=me.val,B=bosses[stage],q=qq(),k=Math.max(1,3-step),g=B-v;if(k===1&&g<v)aim=B;else{const top=Math.min(v-q,g-q);let n=clamp(rq(g/k*R(.7,1.3)),q,Math.max(q,top));aim=g<=q?B:v+n;if(S.grade===4&&R()<.5){const t=Math.round(aim/10)*10;if(t>v&&t-v<=top)aim=t}}missed=0;idle=0;hinted=0;from=v;bar()}
 function guideSay(named,tap){const v=me.val,n=need(),t="You're "+v+'. Find '+([8,11,18].includes(n)||n>79&&n<90?'an ':'a ')+n+' to make '+aim+'!',can=q=>!window.GameVoice||GameVoice.plan(q),q=named?can(t)?t:'Find the glowing snake!':can('Make '+aim+'!')?'Make '+aim+'!':tap?'What comes next?':'';if(!q){due=0;return}if(tap){if(now-lastSay>1.5){lastSay=now;say(q)}}else due=chat(q)?0:now+.5}
 /* help fades as she gets sums right: 3 says and shows the number, 2 points at once, 1 points after a few seconds, 0 after longer. A miss or wandering brings it straight back */
-const shown=()=>mode==='play'&&!full&&!calm&&(missed>0||S.help>=3||idle>30),pointing=()=>mode==='play'&&!full&&!calm&&!done&&(missed>0||idle>(S.help>=3?.6:S.help===2?4:S.help===1?12:22));
+const shown=()=>mode==='play'&&!full&&!calm&&(missed>0||S.help>=3||idle>30),pointing=()=>mode==='play'&&!full&&!calm&&!done&&(missed>0||tapT>now||idle>(S.help>=3?.6:S.help===2?4:S.help===1?12:22));
 function goodVal(){return need()}
 function partVal(){const d=need(),q=qq();return d>q?q*RI(1,Math.max(1,Math.round(d/q)-1)):bigVal()}
 function bigVal(){const v=me.val,q=qq();if(v>20&&q===1&&R()<.35){const d=String(v).split(''),i=d.length-2;[d[i],d[i+1]]=[d[i+1],d[i]];const n=+d.join('');if(n>v)return n}return v+q*RI(1,Math.max(2,Math.ceil(v*(.45-clamp(S.sk,0,10)*.02)/q)))}
@@ -231,7 +293,7 @@ function newVal(){const q=R();return q<.3?goodVal():q<.65?bigVal():q<.88?overVal
 function addFoe(near){if(calm)return;const[x,y]=spot(near?420:760);foes.push(new Snake(x,y,newVal(),pick(['g','b','o','y','t','r','purple','bee','candy']),{ta:R(6.28),th:0,sp:120}))}
 function addBoss(){const v=bosses[stage];const[x,y]=spot(1000);boss=new Snake(x,y,v,'boss'+stage,{boss:stage+1,name:BN[stage],ta:R(6.28),th:0});}
 function crumb(x,y){if(x===undefined){x=R(-W+40,W-40);y=R(-W+40,W-40)}crumbs.push({x,y,k:pick(FOOD),t:R(6),s:R(15,20)})}
-function start(){clearSteering();hush();queue=[];barKey='';const g=G[S.grade];mode='play';S.round++;stage=0;bosses=g.B[clamp(Math.floor(S.sk/3),0,2)];stage=0;me=new Snake(0,0,g.start+(S.grade===4?RI(0,9):0),S.use.skin,{hat:S.use.hat,safe:3,me:1});bad=0;me.a=-.6;foes=[];crumbs=[];goods=[];parts=[];texts=[];tre=null;ring=eaten=bumps=got=combo=0;best=me.val;left=Infinity;age=due=0;lastSay=-99;done=null;calm=false;power={rainbow:0,magnet:0,zoom:0};hold=0;cam={x:0,y:0,z:Math.min(VW,VH)/780,sh:0};setPlace(Math.floor((S.round-1)/2));boss=null;
+function start(){clearSteering();hush();queue=[];barKey='';const g=G[S.grade];mode='play';S.round++;stage=0;bosses=g.B[clamp(Math.floor(S.sk/3),0,2)];stage=0;me=new Snake(0,0,g.start+(S.grade===4?RI(0,9):0),S.use.skin,{hat:S.use.hat,safe:3,me:1});bad=0;me.a=-.6;me.seg=me.seg.map((g,i)=>[-Math.cos(me.a)*i*me.r*.55,-Math.sin(me.a)*i*me.r*.55]);foes=[];crumbs=[];goods=[];parts=[];texts=[];tre=null;ring=eaten=bumps=got=combo=0;best=me.val;left=Infinity;age=due=tapT=0;lastSay=-99;done=null;calm=false;power={rainbow:0,magnet:0,zoom:0};hold=0;cam={x:0,y:0,z:Math.min(VW,VH)/780,sh:0};setPlace(Math.floor((S.round-1)/2));boss=null;
  for(let i=0;i<110;i++)crumb();S.help??=3;addBoss();step=0;full=0;nextGoal();for(let i=0;i<5;i++)addFoe(i<2);foes.forEach((f,i)=>f.val=f.show=i<1?goodVal():newVal());for(let i=0;i<9;i++)good('coin');balT=0;
  for(const q of['home','over','shop'])$(q).hidden=true;$('hud').hidden=false;$('treat').hidden=true;guide=S.seen<2?4:0;S.seen++;save();guideSay(S.help>=3);bar()}
 function good(k,x,y,o){if(x===undefined)[x,y]=spot(260);const c=k==='cake'?Math.max(1,Math.round(me.val*R(.06,.2))):0;goods.push({k,x,y,t:R(6),c:pick(['#ff8ec6','#b583f0','#7ed0ff','#ffb870']),n:c,...o})}
@@ -257,7 +319,7 @@ function bite(s){ /* a smaller snake */
  if(!need()){solved(s.val);return}
  bar()}
 function wrong(s){ /* a soft bounce. Her number and the sum stay the same, and the number to find is shown */
- bad++;missed++;S.run=0;if(missed===1)S.help=Math.min(3,S.help+1);S.cmp[0]++;combo=0;me.safe=1.7;me.wob=.6;me.a=Math.atan2(me.y-s.y,me.x-s.x);fdir=me.a;me.sp=420;me.stun=.5;s.ta=me.a+Math.PI;s.th=1.5;burst(me.x,me.y,8,'stars');if(missed>1&&!hinted){hinted=1;due=now+1}}
+ bad++;missed++;S.run=0;if(missed===1)S.help=Math.min(3,S.help+1);S.cmp[0]++;combo=0;me.safe=1.7;me.wob=.6;me.a=Math.atan2(me.y-s.y,me.x-s.x);fdir=me.a;me.sp=420;me.stun=.5;s.ta=me.a+Math.PI;s.th=1.5;s.no=now+3;goTo=null;burst(me.x,me.y,8,'stars');if(missed>1&&!hinted){hinted=1;due=now+1}}
 function tooMany(s){if(me.safe>0)return;if(power.rainbow){same(s);return}wrong(s);sfx.burp();bar()}
 function bump(s){if(me.safe>0||full)return;if(power.rainbow){same(s);return}wrong(s);sfx.bump();bar()}
 function nextBoss(){addBoss();full=0;step=0;calm=false;nextGoal();for(let i=foes.length;i<5;i++)addFoe();due=now+.4}
@@ -301,9 +363,11 @@ function update(dt){now+=dt;for(const q of queue.filter(q=>q[0]<=now)){queue.spl
  if(mode==='home'||mode==='shop'){const t=now*.8,sh=mode==='shop';me.skin=try_.skin||S.use.skin;me.hat=try_.hat||S.use.hat;const ax=Math.min(VW*.27,330),x=Math.sin(t)*ax,y=Math.sin(t*2)*(sh?50:Math.min(75,VH*.09));me.a=Math.atan2(y-me.y,x-me.x);me.x=x;me.y=y;me.val=G[S.grade||1].start*2;me.trail(dt);me.mouth=Math.max(0,Math.sin(now*1.3)*1.6-.8);puff(dt);tick(dt);return}
  if(mode!=='play'){tick(dt);me.trail(dt);return}
  left-=dt;if(left<=0){finish();return}age+=dt;if(due&&now>=due&&!calm&&!full&&!done)guideSay(S.help>=3||missed>0||idle>30);guide=Math.max(0,guide-dt*(finger?2:0));comboT-=dt;for(const k in power)power[k]=Math.max(0,power[k]-dt);me.rain=power.rainbow>0;me.stun=Math.max(0,(me.stun||0)-dt);idle+=dt;balance(dt);if(idle>30&&!hinted&&!calm&&!full){hinted=1;due=now}bar();const grow=1+prog()*.75;
- /* steering: slide a thumb anywhere and the snake goes that way. Lift it and she waits, so there is time to think */
- let sp=0;if(finger){const dx=finger.x-finger.jx,dy=finger.y-finger.jy,d=Math.hypot(dx,dy);if(d>12)fdir=Math.atan2(dy,dx);sp=210+clamp((d-25)/35,0,1)*90;if(d>60){finger.jx=finger.x-dx/d*60;finger.jy=finger.y-dy/d*60}}
- if(keys.x||keys.y){fdir=Math.atan2(keys.y,keys.x);sp=280}const going=sp>0;sp*=grow;if(me.stun){fdir=me.a;sp=300}
+ /* steering: the snake swims to the finger and waits there, or where it was when the finger lifts. A quick tap sends her to that spot, or after that snake */
+ let sp=0;const aim_=finger?chase(finger):goTo&&(goTo.o?near2(goTo.o)||(goTo=null):goTo);
+ if(aim_&&!me.stun){const dx=aim_.x-me.x,dy=aim_.y-me.y,d=Math.hypot(dx,dy),stop=aim_.hit?0:me.r*(finger?.9:.5);
+  if(d>stop){if(d>stop+6||aim_.hit)fdir=Math.atan2(dy,dx);const off=Math.cos(fdir-me.a);sp=Math.min(300,90+(d-stop)*2.2)*(.3+.7*Math.max(0,off))}else if(!finger)goTo=null}
+ if(keys.x||keys.y){fdir=Math.atan2(keys.y,keys.x);sp=280}const going=sp>0;if(!going&&!me.stun)fdir=me.a;sp*=grow;if(me.stun){fdir=me.a;sp=300}
  me.move(dt,fdir,sp,me.safe>2?9:8.5);if(me.bulge!==undefined){me.bulge+=dt*26;if(me.bulge>me.n)me.bulge=undefined}
  const reach=me.r*1.35,mag=me.r+46;let near=0;
  for(let i=crumbs.length;i--;){const c=crumbs[i],dx=me.x-c.x,dy=me.y-c.y,d=Math.hypot(dx,dy);if(d<mag){const q=Math.min(1,dt*520/Math.max(d,1));c.x+=dx*q;c.y+=dy*q}if(d<reach){crumbs.splice(i,1);eatCrumb(c)}else if(d<reach+50)near=1}
@@ -323,13 +387,18 @@ function update(dt){now+=dt;for(const q of queue.filter(q=>q[0]<=now)){queue.spl
    if(px||py)f.ta=Math.atan2(py*1.6+Math.sin(f.ta)*.5,px*1.6+Math.cos(f.ta)*.5)}
   f.move(dt,f.ta,sp*grow,2.2);f.mouth=Math.max(0,f.mouth-dt*4);
   if(d<me.r+f.r+60&&smaller)near=1;
-  if(d<1100&&(going||full)){let hit=false;for(let i=0;i<f.seg.length;i+=2){const g=f.seg[i];if(Math.hypot(me.x-g[0],me.y-g[1])<me.r*.95+f.r*(i?.6:.9)){hit=true;break}}
+  if(d<1100&&(going||full)){let hit=false;for(let i=0;i<f.seg.length;i+=2){const g=f.seg[i];if(Math.hypot(me.x-g[0],me.y-g[1])<(me.r*.95+f.r*(i?.6:.9))*(f.val===need()||full?1.25:.85)){hit=true;break}}
    if(hit){if(f.boss){if(full){eatBoss();return}bump(f)}else if(smaller)bite(f);else if(f.val===me.val)same(f);else bump(f);continue}
   }}
  if(foes.length<5)addFoe();
  me.mouth+=((near?1:0)-me.mouth)*Math.min(1,dt*14);puff(dt);tick(dt);
  const z=clamp(Math.min(VW,VH)/(780+prog()*1020),.3,1.25);cam.z+=(z-cam.z)*dt*1.5;const lead=(sp>0?50:0)*grow;cam.x+=(me.x+Math.cos(me.a)*lead-cam.x)*Math.min(1,dt*5);cam.y+=(me.y-VH*.05/cam.z+Math.sin(me.a)*lead-cam.y)*Math.min(1,dt*5);{const ex=Math.max(0,W+110/cam.z-VW/2/cam.z),ey=Math.max(0,W+130/cam.z-VH/2/cam.z);cam.x=clamp(cam.x,-ex,ex);cam.y=clamp(cam.y,-ey-topH/cam.z,ey+60/cam.z)}}
 function same(f,q){if(me.safe>0)return;me.safe=.8;const a=Math.atan2(me.y-f.y,me.x-f.x);me.a=fdir=a;me.sp=420;tone(300,.2,'sine',.2,600);if(!q)chat('Same size!',2)}
+/* what the finger is on: close to a snake or a golden choice means that one, so she needn't be exact */
+let goTo=null,tapT=0;function aimAt(px,py){const x=(px-VW/2)/cam.z+cam.x,y=(py-VH/2)/cam.z+cam.y;let b={x,y},bd=70/cam.z;for(const f of[...foes,...(boss&&full?[boss]:[])])if(!(f.no>now))for(let i=0;i<f.seg.length;i+=2){const g=f.seg[i],d=Math.hypot(g[0]-x,g[1]-y)-f.r;if(d<bd){bd=d;b={x:g[0],y:g[1],hit:1,o:f}}}for(const g of goods)if(g.k==='pick'){const d=Math.hypot(g.x-x,g.y-y)-40;if(d<bd){bd=d;b={x:g.x,y:g.y,hit:1,o:g}}}return b}
+/* once she has picked something, a still finger keeps her after it, even as the picture slides along underneath */
+function near2(o){if(o.no>now)return null;if(goods.includes(o))return{x:o.x,y:o.y,hit:1};if(!foes.includes(o)&&!(full&&o===boss))return null;let b=null,bd=1e9;for(const g of o.seg){const d=Math.hypot(g[0]-me.x,g[1]-me.y);if(d<bd){bd=d;b=g}}return{x:b[0],y:b[1],hit:1}}
+function chase(p){if(p.lx===undefined||Math.hypot(p.x-p.lx,p.y-p.ly)>(p.o?30:3)){p.lx=p.x;p.ly=p.y;p.o=aimAt(p.x,p.y).o}const t=p.o&&near2(p.o);if(t)return t;p.o=null;return{x:(p.x-VW/2)/cam.z+cam.x,y:(p.y-VH/2)/cam.z+cam.y}}
 function eatCrumb(c){sfx.crumb(++ring);if(ring>=NEED()){ring=0;pay(1)}}
 let pf=0;function puff(dt){const t=try_.trail||S.use.trail;if(t==='none'||(pf-=dt)>0)return;pf=.07;const g=me.seg[me.seg.length-1];parts.push({x:g[0]+R(-9,9),y:g[1]+R(-9,9),vx:R(-20,20),vy:R(-20,20),l:1.1,k:t,i:Math.floor(now*9)%6,s:R(13,22)})}
 function tick(dt){for(let i=parts.length;i--;){const p=parts[i];p.l-=dt;if(p.l<=0){parts.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-dt*2.5;p.vy*=1-dt*2.5}for(let i=texts.length;i--;){texts[i].l-=dt;texts[i].y-=70*dt;if(texts[i].l<=0)texts.splice(i,1)}cam.sh=Math.max(0,cam.sh-dt*2);if(mode!=='play')me.mouth=me.mouth||0}
@@ -349,8 +418,8 @@ function draw(){const x=ctx;x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle=P.out;x.
  if(mode!=='play')return;x.setTransform(DPR,0,0,DPR,0,0);
  {const t=full?boss:pointing()?foes.filter(f=>f.val===need()).sort((a,b)=>Math.hypot(a.x-me.x,a.y-me.y)-Math.hypot(b.x-me.x,b.y-me.y))[0]:null;if(t){const d=Math.hypot(t.x-me.x,t.y-me.y)*cam.z,a=Math.atan2(t.y-me.y,t.x-me.x),hx=(me.x-cam.x)*cam.z+VW/2,hy=(me.y-cam.y)*cam.z+VH/2,o=me.r*cam.z*2.1+10+Math.max(0,-Math.sin(a))*44+Math.sin(now*3)*4;const tx=(t.x-cam.x)*cam.z+VW/2,ty=(t.y-cam.y)*cam.z+VH/2;if(tx<30||tx>VW-30||ty<90||ty>VH-30){x.save();x.translate(hx+Math.cos(a)*o,hy+Math.sin(a)*o);x.rotate(a);x.lineJoin='round';x.lineWidth=10;x.strokeStyle='#fff';x.fillStyle='#ffb400';x.beginPath();x.moveTo(44,0);x.lineTo(12,-26);x.lineTo(12,-10);x.lineTo(-10,-10);x.lineTo(-10,10);x.lineTo(12,10);x.lineTo(12,26);x.closePath();x.stroke();x.fill();x.restore()}}}
  if(tre)for(const g of goods)if(g.k==='pick'&&(tre.k!=='word'||g.v===tre.w[tre.i].toUpperCase()))arrow(x,g,'#ffe98a',c=>pickPic(c,g.v,18));
- if(guide>0&&!finger){const a=now*1.6,px=VW/2+Math.cos(a)*120,py=VH*.78+Math.sin(a*2)*40;circ(x,px,py,34,'#ffffffb0');x.strokeStyle='#e8368f';x.lineWidth=6;x.beginPath();x.arc(px,py,34,0,7);x.stroke();circ(x,px,py,16,'#e8368f')}
- if(finger){x.globalAlpha=.35;x.lineWidth=4;x.strokeStyle='#3d1b5e';x.beginPath();x.arc(finger.jx,finger.jy,60,0,7);x.stroke();x.globalAlpha=1}}
+ if(guide>0&&!finger){const f=foes.find(f=>f.val===need()&&onScreen(f)),px=f?(f.x-cam.x)*cam.z+VW/2:VW/2+Math.cos(now)*150,py=f?(f.y-cam.y)*cam.z+VH/2:VH*.72;circ(x,px,py,34,'#ffffffb0');x.strokeStyle='#e8368f';x.lineWidth=6;x.beginPath();x.arc(px,py,34,0,7);x.stroke();circ(x,px,py,16,'#e8368f')}
+}
 let last=0,wasPaused=false;function frame(t){requestAnimationFrame(frame);const dt=clamp((t-last)/1000,0,.05);last=t;const stop=!$('adult').hidden||!$('bye').hidden||!$('grade').hidden;
  // Keep the paused canvas until a resize, setting or loaded image needs a fresh picture.
  if(stop&&wasPaused&&!viewDirty)return;wasPaused=stop;viewDirty=false;if(!stop)update(dt);draw()}
@@ -359,20 +428,20 @@ let last=0,wasPaused=false;function frame(t){requestAnimationFrame(frame);const 
 const touches=new Map(),canSteer=()=>mode==='play'&&!timeUp&&$('adult').hidden&&$('grade').hidden&&!document.hidden;
 const resetTouchDistance=()=>{for(const p of touches.values()){p.ax=p.x;p.ay=p.y}};
 function releaseTouch(id){try{if(cv.hasPointerCapture(id))cv.releasePointerCapture(id)}catch{}}
-function clearSteering(){const ids=[...touches.keys()];finger=null;touches.clear();for(const id of ids)releaseTouch(id)}
+function clearSteering(){goTo=null;const ids=[...touches.keys()];finger=null;touches.clear();for(const id of ids)releaseTouch(id)}
 // A moving finger can take over from a resting thumb. A new primary pointer also repairs a missed lift.
 cv.addEventListener('pointerdown',e=>{
- if(!canSteer())return;if(e.isPrimary)clearSteering();
- const id=e.pointerId,p={id,x:e.clientX,y:e.clientY,ax:e.clientX,ay:e.clientY,jx:e.clientX,jy:e.clientY,t:performance.now(),far:0};touches.set(id,p);
+ if(!canSteer())return;if(e.isPrimary)clearSteering();goTo=null;
+ const id=e.pointerId,p={id,x:e.clientX,y:e.clientY,ax:e.clientX,ay:e.clientY,ox:e.clientX,oy:e.clientY,t:performance.now(),far:0};touches.set(id,p);
  if(!finger||finger.id===id){finger=p;resetTouchDistance()}try{cv.setPointerCapture(id)}catch{}
 });
 cv.addEventListener('pointermove',e=>{
  const id=e.pointerId,p=touches.get(id);if(!p||!canSteer())return;
- const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(!dx&&!dy)return;if(Math.hypot(p.x-p.jx,p.y-p.jy)>14)p.far=1;
- if(finger?.id!==id){if(Math.hypot(p.x-p.ax,p.y-p.ay)<16)return;finger=p;p.jx=p.ax;p.jy=p.ay;resetTouchDistance()}
+ const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(!dx&&!dy)return;if(Math.hypot(p.x-p.ox,p.y-p.oy)>14)p.far=1;
+ if(finger?.id!==id){if(Math.hypot(p.x-p.ax,p.y-p.ay)<16)return;finger=p;resetTouchDistance()}
  if(Math.hypot(p.x-p.ax,p.y-p.ay)>=6)resetTouchDistance(); // a wobbling thumb is not a steering movement
 });
-const endSteering=e=>{const id=e.pointerId,q=touches.get(id);if(q&&e.type==='pointerup'&&!q.far&&performance.now()-q.t<400&&!calm&&!full){const b=$('top').getBoundingClientRect();if(q.x>b.left&&q.x<b.right&&q.y>b.top&&q.y<b.bottom)guideSay(shown(),1)}if(!touches.delete(id))return;if(finger?.id===id){finger=null;resetTouchDistance()}releaseTouch(id)};
+const endSteering=e=>{const id=e.pointerId,q=touches.get(id);if(q&&finger===q&&e.type==='pointerup'&&!q.far&&performance.now()-q.t<350&&mode==='play'){const b=$('top').getBoundingClientRect();if(b.width&&q.x>b.left&&q.x<b.right&&q.y>b.top&&q.y<b.bottom){if(!calm&&!full){tapT=now+4;guideSay(shown(),1)}}else{const g=aimAt(q.x,q.y);goTo=g.o?{o:g.o}:g}}if(!touches.delete(id))return;if(finger?.id===id){finger=null;resetTouchDistance()}releaseTouch(id)};
 for(const n of['pointerup','pointercancel'])addEventListener(n,endSteering,true); // also catch releases outside the canvas if capture fails
 cv.addEventListener('lostpointercapture',endSteering);
 addEventListener('blur',clearSteering);
