@@ -364,12 +364,27 @@ function win(){clearSteering();mode='win';const tot=coins.length,n=got>=tot*.85?
  clue(null);say('Level '+L+' done!'+(got>150?'':' You got '+got+' coins.'));$('wt').textContent='Level '+L+' done!';$('wc').textContent='You got '+got+' coins!';$('hs').textContent=hstar?hstar.hit?'You found the horse star!':'The horse star is still hiding.':'';$('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24"><path fill="${i<n?'#ffc928':'#dbe6ef'}" stroke="${i<n?'#e09a00':'#c3d3e0'}" d="M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/></svg>`).join('');
  const cs=['#ff5a5f','#ffc928','#2aa9e0','#3cc46b','#fff'];const g=new THREE.PlaneGeometry(.45,.3);for(let i=0;i<110;i++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:cs[i%5],side:THREE.DoubleSide}));m.position.set(B.x+(Math.random()-.5)*6,B.y+2,-B.s-6);world.add(m);conf.push({m,v:[(Math.random()-.5)*12,9+Math.random()*9,(Math.random()-.5)*8]})}
  setTimeout(()=>{if(mode==='win')$('win').hidden=false},1100)}
-let steerId=null,px=null,py=0;const c=$('c');
+let steerId=null;const c=$('c'),touches=new Map();
 const canSteer=()=>mode==='play'&&!timeUp&&$('adult').hidden&&!document.hidden;
-function clearSteering(){if(steerId===null)return;const id=steerId;steerId=null;px=null;try{if(c.hasPointerCapture(id))c.releasePointerCapture(id)}catch{}}
-c.addEventListener('pointerdown',e=>{if(steerId!==null||!canSteer())return;steerId=e.pointerId;px=e.clientX;py=e.clientY;try{c.setPointerCapture(e.pointerId)}catch{}});
-c.addEventListener('pointermove',e=>{if(steerId!==e.pointerId||!canSteer())return;if(B.loop)B.loop.push=Math.min(1,B.loop.push+(Math.abs(e.clientX-px)+Math.abs(e.clientY-py))/(Math.min(innerWidth,innerHeight)*.45));B.want+=(e.clientX-px)*(19/Math.min(innerWidth,900));px=e.clientX;B.zip=Math.max(0,Math.min(1,B.zip+(py-e.clientY)/(innerHeight*.22)));py=e.clientY});
-const endSteering=e=>{if(steerId===e.pointerId)clearSteering()};
+const resetTouchDistance=()=>{for(const p of touches.values()){p.ax=p.x;p.ay=p.y}};
+function releaseTouch(id){try{if(c.hasPointerCapture(id))c.releasePointerCapture(id)}catch{}}
+function clearSteering(){const ids=[...touches.keys()];steerId=null;touches.clear();for(const id of ids)releaseTouch(id)}
+// A moving finger can take over from a resting thumb. A new primary pointer also repairs a missed lift.
+c.addEventListener('pointerdown',e=>{
+ if(!canSteer())return;if(e.isPrimary)clearSteering();
+ const id=e.pointerId,p={x:e.clientX,y:e.clientY,ax:e.clientX,ay:e.clientY};touches.set(id,p);
+ if(steerId===null||steerId===id){steerId=id;resetTouchDistance()}try{c.setPointerCapture(id)}catch{}
+});
+c.addEventListener('pointermove',e=>{
+ const id=e.pointerId,p=touches.get(id);if(!p||!canSteer())return;
+ const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(!dx&&!dy)return;
+ if(steerId!==id){if(Math.hypot(p.x-p.ax,p.y-p.ay)<16)return;steerId=id}
+ resetTouchDistance(); // distance is measured since the last steering movement or handoff
+ // Use only this pointer's latest movement, never the distance between two fingers.
+ if(B.loop)B.loop.push=Math.min(1,B.loop.push+(Math.abs(dx)+Math.abs(dy))/(Math.min(innerWidth,innerHeight)*.45));
+ B.want+=dx*(19/Math.min(innerWidth,900));B.zip=Math.max(0,Math.min(1,B.zip-dy/(innerHeight*.22)));
+});
+const endSteering=e=>{const id=e.pointerId;if(!touches.delete(id))return;if(steerId===id){steerId=null;resetTouchDistance()}releaseTouch(id)};
 for(const k of['pointerup','pointercancel'])addEventListener(k,endSteering,true); // also catch releases outside the canvas if capture fails
 c.addEventListener('lostpointercapture',endSteering);
 addEventListener('blur',clearSteering);addEventListener('pagehide',clearSteering);

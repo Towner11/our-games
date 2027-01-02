@@ -364,11 +364,23 @@ function draw(){const x=ctx;x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle=P.out;x.
 let last=0;function frame(t){requestAnimationFrame(frame);const dt=clamp((t-last)/1000,0,.05);last=t;const stop=!$('adult').hidden||!$('bye').hidden||!$('grade').hidden;if(!stop)update(dt);draw()}
 
 /* ---------- touch and keys ---------- */
-const canSteer=()=>mode==='play'&&!timeUp&&$('adult').hidden&&$('grade').hidden&&!document.hidden;
-function clearSteering(){if(!finger)return;const id=finger.id;finger=null;try{if(cv.hasPointerCapture(id))cv.releasePointerCapture(id)}catch{}}
-cv.addEventListener('pointerdown',e=>{if(finger||!canSteer())return;finger={x:e.clientX,y:e.clientY,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch{}});
-cv.addEventListener('pointermove',e=>{if(finger?.id===e.pointerId&&canSteer()){finger.x=e.clientX;finger.y=e.clientY}});
-const endSteering=e=>{if(finger?.id===e.pointerId)clearSteering()};
+const touches=new Map(),canSteer=()=>mode==='play'&&!timeUp&&$('adult').hidden&&$('grade').hidden&&!document.hidden;
+const resetTouchDistance=()=>{for(const p of touches.values()){p.ax=p.x;p.ay=p.y}};
+function releaseTouch(id){try{if(cv.hasPointerCapture(id))cv.releasePointerCapture(id)}catch{}}
+function clearSteering(){const ids=[...touches.keys()];finger=null;touches.clear();for(const id of ids)releaseTouch(id)}
+// A moving finger can take over from a resting thumb. A new primary pointer also repairs a missed lift.
+cv.addEventListener('pointerdown',e=>{
+ if(!canSteer())return;if(e.isPrimary)clearSteering();
+ const id=e.pointerId,p={id,x:e.clientX,y:e.clientY,ax:e.clientX,ay:e.clientY};touches.set(id,p);
+ if(!finger||finger.id===id){finger=p;resetTouchDistance()}try{cv.setPointerCapture(id)}catch{}
+});
+cv.addEventListener('pointermove',e=>{
+ const id=e.pointerId,p=touches.get(id);if(!p||!canSteer())return;
+ const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(!dx&&!dy)return;
+ if(finger?.id!==id){if(Math.hypot(p.x-p.ax,p.y-p.ay)<16)return;finger=p}
+ resetTouchDistance(); // distance is measured since the last steering movement or handoff
+});
+const endSteering=e=>{const id=e.pointerId;if(!touches.delete(id))return;if(finger?.id===id){finger=null;resetTouchDistance()}releaseTouch(id)};
 for(const n of['pointerup','pointercancel'])addEventListener(n,endSteering,true); // also catch releases outside the canvas if capture fails
 cv.addEventListener('lostpointercapture',endSteering);
 addEventListener('blur',clearSteering);
