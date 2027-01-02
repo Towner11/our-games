@@ -196,6 +196,7 @@ const mat=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 let world,trk,obs,coins,checks,boosts,finish,L,gates=[],cur=null,loops=[],splits=[],pows=[],pw=null,gsc=1,hstar=null,sparks=[];
 const starShape=(R,r)=>{const s=new THREE.Shape();for(let k=0;k<10;k++){const q=k%2?r:R,a=k*Math.PI/5+Math.PI/2;s[k?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}return s};
+const sparkleGeo=new THREE.ShapeGeometry(starShape(.3,.13));
 const LR=4,PK=['giant','rainbow','magnet'],PN={rainbow:'Rainbow power!',magnet:'Coin magnet!',giant:'Giant ball!'};
 const smooth=t=>t*t*(3-2*t);
 /* bumpers (tall side walls) are always built but shown only when a grown-up keeps them on, or as a rescue after three falls in one stretch */
@@ -243,10 +244,10 @@ function make(lv){const level=HL=Math.max(1,lv+3+Math.round(S.td||0));
  {const f=1-Math.min(.25,level*.013);for(const p of T)if(p.w<10.5&&!p.keep)p.w=Math.max(3.4,p.w*f)}
  trk=T;build(lv)}
 function build(level){
- if(world){scene.remove(world);world.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();if(o.material&&!o.material.keep)o.material.dispose()})}
+ if(world){scene.remove(world);world.traverse(o=>{if(o.geometry!==sparkleGeo)o.geometry?.dispose();o.material?.map?.dispose();if(o.material&&!o.material.keep)o.material.dispose()})}
  world=new THREE.Group();scene.add(world);L=level;const W=WORLDS[U('world')|0],th=W?W.th:THEMES[Math.floor((level-1)/2)%THEMES.length];
  const g=document.createElement('canvas');g.width=4;g.height=256;const q=g.getContext('2d'),gr=q.createLinearGradient(0,0,0,256);gr.addColorStop(0,th.sky[0]);gr.addColorStop(.62,th.sky[1]);q.fillStyle=gr;q.fillRect(0,0,4,256);
- scene.background=new THREE.CanvasTexture(g);scene.fog=new THREE.Fog(th.sky[1],55,190);sea.material.color.set(th.sea);
+ scene.background?.dispose();scene.background=new THREE.CanvasTexture(g);scene.fog=new THREE.Fog(th.sky[1],55,190);sea.material.color.set(th.sea);
  const pos=[],col=[],C=[th.a,th.b,th.e,'#dfe8f2'].map(c=>new THREE.Color(c)),RC=th.rain?.map(c=>new THREE.Color(c));
  const quad=(a,b,c,d,k)=>{for(const p of[a,b,c,a,c,d]){pos.push(...p);col.push(k.r,k.g,k.b)}};const quad0=quad,pos2=[],col2=[],quad2=(a,b,c,d,k)=>{for(const p of[a,b,c,a,c,d]){pos2.push(...p);col2.push(k.r,k.g,k.b)}};
  for(let i=0;i<trk.length-1;i++){const a=trk[i],b=trk[i+1];if(a.gap||b.gap)continue;
@@ -334,7 +335,7 @@ function powTex(k){const c=document.createElement('canvas');c.width=256;c.height
  if(k==='rainbow')['#ff4f9a','#ff8a3d','#ffc928','#3cc46b','#2aa9e0','#8a4fd0'].forEach((f,i)=>{q.fillStyle=f;q.fillRect(0,i*22,256,22)});
  else{P(q,k==='magnet'?'#e8322f':'#3cc46b');q.strokeStyle=q.fillStyle='#fff';q.lineWidth=12;q.lineCap='round';for(let i=0;i<4;i++){const x=32+i*64;q.beginPath();if(k==='magnet'){q.moveTo(x-14,40);q.lineTo(x-14,70);q.arc(x,70,14,Math.PI,0,true);q.lineTo(x+14,40);q.stroke()}else{q.moveTo(x,34);q.lineTo(x+20,66);q.lineTo(x+8,66);q.lineTo(x+8,94);q.lineTo(x-8,94);q.lineTo(x-8,66);q.lineTo(x-20,66);q.fill()}}}
  const t=new THREE.CanvasTexture(c);return t}
-function sparkle(q){const g=new THREE.ShapeGeometry(starShape(.3,.13));for(let i=0;i<28;i++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:['#ff4f9a','#ff8a3d','#ffc928','#3cc46b','#2aa9e0','#8a4fd0'][i%6],side:THREE.DoubleSide}));m.position.set(q.x,q.y,-q.s);world.add(m);sparks.push({m,v:[(Math.random()-.5)*9,3+Math.random()*8,-B.v*.8+(Math.random()-.5)*7],life:1.3})}}
+function sparkle(q){const g=sparkleGeo;for(let i=0;i<28;i++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:['#ff4f9a','#ff8a3d','#ffc928','#3cc46b','#2aa9e0','#8a4fd0'][i%6],side:THREE.DoubleSide}));m.position.set(q.x,q.y,-q.s);world.add(m);sparks.push({m,v:[(Math.random()-.5)*9,3+Math.random()*8,-B.v*.8+(Math.random()-.5)*7],life:1.3})}}
 function showCnt(){const e=$('cnt');e.textContent='';if(!cnt)return;for(let i=0;i<cnt.need;i++){const s=document.createElement('i');if(i<cnt.n)s.className='on';e.append(s)}}
 function power(k,secs=7,label){pw=k?{t:k,left:secs}:null;$('pow').hidden=!k;if(k)$('pow').textContent=label||PN[k]}
 let hearts=3;
