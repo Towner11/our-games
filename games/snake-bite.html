@@ -235,20 +235,21 @@ let topH=230;function size(){topH=(parseFloat(getComputedStyle($("home")).paddin
 
 /* ---------- snakes ---------- */
 const KINGS=5,prog=()=>!me?0:mode==='play'||mode==='over'?clamp((stage+clamp(me.val/(boss?boss.val:me.val),0,1))/KINGS,0,1):.4;
-/* size follows the number, measured against hers */
-const sizeOf=v=>{const q=v/Math.max(1,me.val);return q<=1?.5+.42*q:1.05+Math.min(.18,.3*(q-1))+stage*.03};
-const WMAX=170;
+/* how thick everyone is. base() grows with the round and goes with the zoom. Her own body gets thicker on top of that with every bite, so she fills more of the screen as she goes. Smaller numbers are measured against base(), so they look smaller and smaller beside her; bigger numbers always stay a little bigger than her */
+const base=()=>26+58*prog(),girth=()=>1+.42*clamp((me.len-13)/130,0,1);
+const sizeOf=v=>{const q=v/Math.max(1,me.val);return q<=1?base()*(.5+.42*q):me.r*(1.02+Math.min(.1,.2*(q-1)))};
+const WMAX=190;
 class Snake{constructor(x,y,val,skin,o={}){Object.assign(this,{x,y,val,skin,a:R(6.28),seg:[],r:20,n:8,t:R(9),blink:R(4),pop:0,safe:0,mouth:0,name:'',hat:'none',sp:200,show:val,wob:0,st:'roam',len:13},o);this.fit(1);for(let i=0;i<this.n;i++)this.seg.push([x-Math.cos(this.a)*i*this.r*.55,y-Math.sin(this.a)*i*this.r*.55])}
- fit(k=.06){const p=prog(),r=this.boss?me.r*(.95+stage*.055):this.me||!me?(26+58*p)*(this.me&&power.giant>0?1.55:1):me.r*sizeOf(this.val),n=this.boss?24+this.boss*6:this.me||!me?Math.min(WMAX,Math.round(this.len)):clamp(Math.round((15+12*p)*sizeOf(this.val)),11,38);this.r+=(r-this.r)*k;this.n=n}
+ fit(k=.06){const p=prog(),r=this.boss?(this.val>me.val?me.r:base())*(.95+stage*.03):!me?26:this.me?base()*(mode==='play'||mode==='over'?girth():1)*(power.giant>0?1.5:1):sizeOf(this.val),n=this.boss?24+this.boss*6:this.me||!me?Math.min(WMAX,Math.round(this.len)):clamp(Math.round((15+12*p)*sizeOf(this.val)/base()),11,38);this.r+=(r-this.r)*k;this.n=n}
  move(dt,ta,sp,turn=5){let d=Math.atan2(Math.sin(ta-this.a),Math.cos(ta-this.a));this.a+=clamp(d,-turn*dt,turn*dt);this.sp+=(sp-this.sp)*Math.min(1,dt*(sp>this.sp*2?14:6));this.x+=Math.cos(this.a)*this.sp*dt;this.y+=Math.sin(this.a)*this.sp*dt;const L=W-this.r;this.x=clamp(this.x,-L,L);this.y=clamp(this.y,-L,L);this.trail(dt)}
- trail(dt){this.fit();const s=this.seg,g=this.r*.55;s[0]=[this.x,this.y];while(s.length<this.n)s.push([...s[s.length-1]]);if(s.length>this.n)s.pop();for(let i=1;i<s.length;i++){const p=s[i-1],q=s[i],dx=q[0]-p[0],dy=q[1]-p[1],d=Math.hypot(dx,dy)||1;if(d>g){q[0]=p[0]+dx/d*g;q[1]=p[1]+dy/d*g}}
+ trail(dt){this.fit();const s=this.seg,g=this.r*.55;s[0]=[this.x,this.y];/* grow out of the tail tip, one joint a frame: joints piled on one spot draw a chopped-off tail */if(s.length<this.n){const e=s[s.length-1],b=s[s.length-2]||e,dx=e[0]-b[0],dy=e[1]-b[1],d=Math.hypot(dx,dy),ok=d>.01;s.push([clamp(e[0]+(ok?dx/d:-Math.cos(this.a))*g,-W,W),clamp(e[1]+(ok?dy/d:-Math.sin(this.a))*g,-W,W)])}if(s.length>this.n)s.pop();for(let i=1;i<s.length;i++){const p=s[i-1],q=s[i],dx=q[0]-p[0],dy=q[1]-p[1],d=Math.hypot(dx,dy)||1;if(d>g){q[0]=p[0]+dx/d*g;q[1]=p[1]+dy/d*g}}
   this.t+=dt;this.pop=Math.max(0,this.pop-dt*2.5);this.safe=Math.max(0,this.safe-dt);this.wob=Math.max(0,this.wob-dt)}
  add(n){this.val+=n;this.show=this.val;this.pop=.8}}
 /* one smooth body: a narrow neck, a thick middle and a long thin tail. A king has a wide hood */
 const HOOD=[1.15,1.6,1.95,2.05,1.9,1.55,1.25,1.08];
 const INK='#22112e';
 function drawSnake(x,s,mood){const g=s.seg,N=g.length,r=s.r,look=dress(s),K=SKIN[look],col=K.c,sh=s.rain?Math.floor(s.t*14):0,L=[],Q=[],A=[],Wd=[];let a=s.a;
- for(let i=0;i<N;i++){const p=g[Math.max(0,i-1)],q=g[Math.min(N-1,i+1)],dx=p[0]-q[0],dy=p[1]-q[1];if(Math.abs(dx)+Math.abs(dy)>.5)a=Math.atan2(dy,dx);const k=i/(N-1);let w=(i<4?[.7,.72,.82,.92][i]:1)*(k>.45?1-Math.pow((k-.45)/.55,1.4)*.95:1);if(s.boss&&i<8&&!ART['head-king'])w*=HOOD[i];if(s.bulge!==undefined)w*=1+Math.max(0,1-Math.abs(i-s.bulge)/2.5)*.45;if(s.st==='coil')w*=1+Math.sin(s.t*40+i)*.07;w*=r*.95;
+ for(let i=0;i<N;i++){const p=g[Math.max(0,i-1)],q=g[Math.min(N-1,i+1)],dx=p[0]-q[0],dy=p[1]-q[1];if(Math.abs(dx)+Math.abs(dy)>.5)a=Math.atan2(dy,dx);const k=i/(N-1);let w=(i<4?[.7,.72,.82,.92][i]:1)*(k>.45?1-Math.pow((k-.45)/.55,1.4)*.95:1);if(s.boss&&i<8&&!ART['head-king'])w*=HOOD[i];if(s.bulge!==undefined)w*=1+Math.max(0,1-Math.abs(i-s.bulge)/2.5)*.45;if(s.st==='coil')w*=1+Math.sin(s.t*40+i)*.07;w*=r*.95*(1+s.pop*.13);
   const sway=s.sp>20&&i>1?Math.sin(s.t*7-i*.55)*r*.13*Math.min(1,i/6):0,c=Math.cos(a),n=Math.sin(a),X=g[i][0]-n*sway,Y=g[i][1]+c*sway;A.push([X,Y,c,n]);Wd.push(w);L.push([X-n*w,Y+c*w]);Q.push([X+n*w,Y-c*w])}
  const vx=VW/2/cam.z+r*2,vy=VH/2/cam.z+r*2,out=i=>mode==='play'&&(Math.abs(A[i][0]-cam.x)>vx||Math.abs(A[i][1]-cam.y)>vy);
  const body=(ox,oy)=>{x.beginPath();x.moveTo(L[0][0]+ox,L[0][1]+oy);for(let i=1;i<N-1;i++)x.quadraticCurveTo(L[i][0]+ox,L[i][1]+oy,(L[i][0]+L[i+1][0])/2+ox,(L[i][1]+L[i+1][1])/2+oy);x.lineTo(A[N-1][0]+ox,A[N-1][1]+oy);for(let i=N-2;i>0;i--)x.quadraticCurveTo(Q[i][0]+ox,Q[i][1]+oy,(Q[i][0]+Q[i-1][0])/2+ox,(Q[i][1]+Q[i-1][1])/2+oy);x.closePath()};
@@ -298,7 +299,7 @@ function head(x,s,mood){const bad=!s.me&&mood!=='scared',hunting=mood==='angry',
 let tags=[];function tag(x,s,mine){let y=s.y-s.r*(s.boss?3.3:mine&&s.hat!=='none'&&s.hat!=='shades'?2.35:1.75);const t=fmt(s.show),f=(mine?44:s.boss?48:38)*(1+s.pop*.4)/cam.z*(VW<700?.72:.9);x.font='800 '+f+'px "Baloo 2",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';const w=x.measureText(t).width+f*.66,dots=S.grade===1&&s.val<=10,h=f*1.1+(dots?f*.36:0);
  const bw=dots?Math.max(w,f*(.5+.27*s.val)):w,gap=f*.12;for(let k=0;k<14;k++){const o=tags.find(o=>Math.abs(o.x-s.x)<(o.w+bw)/2+gap&&y>o.y-o.h-gap&&y-h<o.y+gap);if(!o)break;y=o.y-o.h-gap*2}tags.push({x:s.x,y,w:bw,h});
  const red=!mine&&HUNT[s.st],lit=!mine&&partner(s);x.beginPath();if(lit){const g=x.createLinearGradient(s.x-bw/2,0,s.x+bw/2,0);RB.forEach((c,i)=>g.addColorStop(i/5,c));x.fillStyle=g;const e=f*.17;rr(x,s.x-bw/2-e,y-h-e,bw+e*2,h+e*2,f*.5);x.fill();x.beginPath()}
- x.fillStyle=mine?'#e8368f':red?'#d3202f':s.boss?'#ffc928':'#fff';rr(x,s.x-bw/2,y-h,bw,h,f*.42);x.fill();x.fillStyle=mine||red?'#fff':'#3d1b5e';x.fillText(t,s.x,y-h+f*.6);
+ x.fillStyle=mine?'#e8368f':red?'#d3202f':s.boss?(full?'#1f9d55':'#ffc928'):'#fff';rr(x,s.x-bw/2,y-h,bw,h,f*.42);x.fill();x.fillStyle=mine||red||s.boss&&full?'#fff':'#3d1b5e';x.fillText(t,s.x,y-h+f*.6);
  if(dots)for(let i=0;i<s.val;i++){x.beginPath();x.arc(s.x+(i-(s.val-1)/2)*f*.27+(s.val>5?(i>4?f*.05:-f*.05):0),y-h+f*1.22,f*.1,0,7);x.fill()}}
 function rr(x,a,b,w,h,r){x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 
@@ -312,11 +313,11 @@ const spot=(min=500,far=9999)=>{for(let i=0;i<40;i++){const x=R(-W+140,W-140),y=
 const qq=()=>G[S.grade].q,rq=n=>Math.max(qq(),Math.round(n/qq())*qq());
 /* how big the numbers get (S.sk) and how fierce the snakes are (S.dn) both move by themselves and can be set by a grown-up */
 const scale=()=>S.sk<3?.7:S.sk<6?1:1.4,cap=()=>Math.max(3*qq(),rq(G[S.grade].cap*scale()));
-const grow=()=>(26+58*prog())/26;
+const grow=()=>base()/26;
 /* pairs: two bites in a row that add up to this give a rainbow burst */
 function pairSum(n){const L=G[S.grade].pair.filter(t=>t>n&&t-n<me.val+n&&t-n<=cap());return L.length?L[L.length-1]:0}
 const partner=f=>pair&&!f.boss&&f.val===pair.t-pair.n&&f.val<me.val&&now>pair.at+[9,4,1.5,0][S.ph??3];
-const snack=()=>{const q=qq(),top=Math.min(me.val-q,rq(cap()*(full||!boss?.45:1))),lo=Math.min(top,Math.max(q,rq(me.val*.07)));let v=q*clamp(Math.round(lo/q+(top-lo)/q*Math.pow(R(),2.3)),lo/q,top/q);if(q===1&&top>30&&R()<.45)v=clamp(Math.round(v/5)*5,5,top);return Math.max(q,v)};
+const snack=()=>{const q=qq();if(winAt)return q*RI(1,3);const top=Math.min(me.val-q,rq(cap()*(full||!boss?.4:S.grade<4?.5:.7))),lo=Math.min(top,Math.max(q,rq(me.val*.07)));let v=q*clamp(Math.round(lo/q+(top-lo)/q*Math.pow(R(),3)),lo/q,top/q);if(q===1&&top>30&&R()<.45)v=clamp(Math.round(v/5)*5,5,top);return Math.max(q,v)};
 /* bigger ones: a little bigger than her while she is small, and bigger than the king after that, so one bite never skips half the round */
 const beast=()=>{const q=qq(),a=boss&&me.val>cap()*.8?Math.max(me.val,boss.val):me.val;return a+q*RI(1,Math.max(3,Math.ceil(Math.min(a*.5,cap())/q)))};
 const inView=f=>[0,f.seg.length>>1,f.seg.length-1].some(i=>Math.abs(f.seg[i][0]-cam.x)<VW/2/cam.z+f.r*1.1&&Math.abs(f.seg[i][1]-cam.y)<VH/2/cam.z+f.r*1.1);
@@ -328,16 +329,16 @@ function hop(f){ /* slip in from just past the edge of the screen, mostly ahead 
 const SKINS=['viper','cobalt','blood','copper','toxic','night'];
 function addFoe(v,min=700){const[x,y]=spot(min),f=new Snake(x,y,v,pick(SKINS),{th:0});lay(f,x,y,R(6.28));foes.push(f);return f}
 let balT=0;function balance(dt){ /* numbers only ever change out of sight, so what she reads is what she gets */
- if((balT-=dt)>0||dead||winAt)return;balT=.25;if(foes.length<8+(S.dn??3)/4)addFoe(snack());
+ if((balT-=dt)>0||dead)return;balT=.25;if(foes.length<8+(S.dn??3)/4)addFoe(snack());
  const near=foes.filter(f=>inView(f)||f.coming>now);if(near.length>=6+((S.dn??3)>5)*2)return;const f=foes.filter(f=>!inView(f)&&!(f.coming>now)).sort((a,b)=>Math.hypot(b.x-me.x,b.y-me.y)-Math.hypot(a.x-me.x,a.y-me.y))[0];if(!f)return;
  const small=near.filter(f=>f.val<me.val).length,big=near.length-small,p=pair&&pair.t-pair.n,w=weak-me.val;let v;
- if(p&&p<me.val&&!near.some(f=>f.val===p))v=p;else if(small<3+(stage>1))v=snack();else if(!full&&boss&&age>6&&big<1+(stage>1)+((S.dn??3)>5&&stage>2))v=beast();else if(w>0&&w<me.val&&R()<.5&&!near.some(f=>f.val===w))v=w;else if(near.length<5)v=snack();else return;
+ if(p&&p<me.val&&!near.some(f=>f.val===p))v=p;else if(small<3+(stage>1))v=snack();else if(!winAt&&!full&&boss&&age>6&&ease()<2&&big<1+(stage>1&&(S.dn??3)>3)+(stage>2&&(S.dn??3)>6))v=beast();else if(w>0&&w<me.val&&R()<.5&&!near.some(f=>f.val===w))v=w;else if(near.length<5)v=snack();else return;
  f.val=f.show=v;hop(f)}
-let age=0;
+let age=0,knocks=0;const ease=()=>Math.min(4,knocks/2);
 function setWeak(){weak=0;if(S.grade<4||!boss)return;const q=qq(),top=Math.min(boss.val-q,me.val*2-q);if(top>me.val+q)weak=me.val+q*RI(Math.ceil((top-me.val)/q*.4),Math.floor((top-me.val)/q))}
-function addKing(){const q=qq();let v=Math.round(G[S.grade].K[stage]*scale());if(v>25)v=Math.round(v/5)*5;v=rq(Math.max(v,me.val+Math.max(cap(),me.val*.12)));const[x,y]=spot(Math.min(2100,Math.max(1100,Math.hypot(VW,VH)/2/cam.z+350)));boss=new Snake(x,y,v,'boss',{boss:stage+1,th:0});lay(boss,x,y,Math.atan2(me.y-y,me.x-x));full=0;checkVal=me.val;checkLen=me.len;kingAt=now+(stage?4:9);setWeak();show={k:'king-front',t:2.1,n:v};sfx.roar()}
+function addKing(){const q=qq();let v=Math.round(G[S.grade].K[stage]*scale());if(v>25)v=Math.round(v/5)*5;v=rq(Math.max(v,me.val+Math.max(cap(),me.val*.12)));const[x,y]=spot(Math.min(2100,Math.max(800,Math.hypot(VW,VH)/2/cam.z+250)));boss=new Snake(x,y,v,'boss',{boss:stage+1,th:0});lay(boss,x,y,Math.atan2(me.y-y,me.x-x));full=0;checkVal=me.val;checkLen=me.len;kingAt=now+(stage?1.5:5);setWeak();show={k:'king-front',t:2.1,n:v};sfx.roar()}
 function crumb(x,y,big){if(x===undefined)[x,y]=spot(0);crumbs.push({x,y,k:pick(FOOD),big,s:R(15,20)*(big?1.5:1)*(.65+.35*grow())})}
-function start(){clearSteering();hush();queue=[];const g=G[S.grade];mode='play';S.round++;stage=0;boss=null;me=null;me=new Snake(0,0,g.start,S.use.skin,{hat:S.use.hat,safe:3,me:1,len:13});me.r=26+58*.1;lay(me,0,0,-.6);foes=[];crumbs=[];goods=[];parts=[];texts=[];loose=turnT=bites=hurt=deaths=got=combos=age=dead=winAt=told=full=weak=0;eq=pair=show=null;best=me.val;lastSay=-99;huntAt=now+5;powAt=now+4;power={rainbow:0,magnet:0,zoom:0,shield:0,ice:0,giant:0};hold=0;cam={x:0,y:0,z:Math.min(VW,VH)/920,sh:0};setPlace(Math.floor((S.round-1)/2));
+function start(){clearSteering();hush();queue=[];const g=G[S.grade];mode='play';S.round++;stage=0;boss=null;me=null;me=new Snake(0,0,g.start,S.use.skin,{hat:S.use.hat,safe:3,me:1,len:13});me.r=26+58*.1;lay(me,0,0,-.6);foes=[];crumbs=[];goods=[];parts=[];texts=[];loose=turnT=bites=hurt=deaths=got=combos=age=dead=winAt=told=full=weak=knocks=0;eq=pair=show=null;best=me.val;lastSay=-99;huntAt=now+5;powAt=now+4;power={rainbow:0,magnet:0,zoom:0,shield:0,ice:0,giant:0};hold=0;cam={x:0,y:0,z:Math.min(VW,VH)/920,sh:0};setPlace(Math.floor((S.round-1)/2));
  for(let i=0;i<170;i++)crumb();S.ph??=3;addKing();for(let i=0;i<7;i++)addFoe(snack(),i<2?380:760);for(let i=0;i<7;i++)good('coin');
  for(const q of['home','over','shop'])$(q).hidden=true;$('hud').hidden=false;guide=S.seen<3?5:0;S.seen++;save();crowns();bank()}
 function good(k){const[x,y]=spot(k==='coin'?260:420,k==='coin'?9999:1500);goods.push({k,x,y,t:R(6)})}
@@ -347,25 +348,25 @@ function burst(x,y,n,k='x',sp=260){n=Math.ceil(n/2);if(parts.length>70)return;fo
 function pay(n){S.coins+=n;got+=n;bank()}
 function shout(a,op,b,c,kind){eq={a,op,b,c,kind,t:kind==='pair'?2.4:1.9,side:Math.cos(me.a)>0?-1:1}}
 /* a smaller snake: gulp it and add it on. A pair gives the rainbow burst */
-function eat(s){const was=me.val,n=s.val;me.bulge=0;me.mouth=1;hold=.04;sfx.gulp();burst(s.x,s.y,14,'x',240);foes.splice(foes.indexOf(s),1);me.add(n);me.len+=2.4;bites++;if(bites%3===0)pay(1);if(me.val>best)best=me.val;
- if(pair&&pair.t-pair.n===n){const early=now<pair.at+[9,4,1.5,0][S.ph];combos++;S.pairs=(S.pairs||0)+1;if(early||S.ph===3){S.pr=(S.pr||0)+1;if(S.pr>=3){S.pr=0;S.ph=Math.max(1,S.ph-1)}}shout(pair.n,'+',n,pair.t,'pair');power.rainbow=5;me.len+=4;pay(2);sfx.grow();sfx.zoom();burst(me.x,me.y,26,'stars',420);pair=null}
+function eat(s){const was=me.val,n=s.val;me.bulge=0;me.mouth=1;hold=.04;sfx.gulp();burst(s.x,s.y,14,'x',240);foes.splice(foes.indexOf(s),1);me.add(n);me.len+=3.6;bites++;if(bites%3===0)pay(1);if(me.val>best)best=me.val;
+ if(pair&&pair.t-pair.n===n){const early=now<pair.at+[9,4,1.5,0][S.ph];combos++;S.pairs=(S.pairs||0)+1;if(early||S.ph===3){S.pr=(S.pr||0)+1;if(S.pr>=3){S.pr=0;S.ph=Math.max(1,S.ph-1)}}shout(pair.n,'+',n,pair.t,'pair');power.rainbow=5;me.len+=5;pay(2);sfx.grow();sfx.zoom();burst(me.x,me.y,26,'stars',420);pair=null}
  else{if(pair&&now>pair.at+12){S.pr=0;S.ph=Math.min(3,S.ph+1)}shout(was,'+',n,me.val);const t=pairSum(n);pair=t?{n,t,at:now}:null}
  scatter();rate()}
 /* anything she has outgrown that is too big a mouthful for her grade bursts into snacks, so one bite never skips half the round */
 function scatter(){for(const f of foes.filter(f=>f.val<me.val&&f.val>cap()*1.3)){burst(f.x,f.y,10,'stars');f.seg.forEach((g,i)=>{if(i%4===0)crumb(g[0],g[1],1)});foes.splice(foes.indexOf(f),1)}}
-function rate(){if(!boss||dead)return;const was=full;full=me.val>boss.val||weak&&me.val===weak?1:0;if(full&&!was){sfx.good();if(told<1){told=1;lastSay=-99;chat('Now you can eat the boss!')}}if(weak&&me.val>weak&&!full&&!inView(boss))setWeak()}
+function rate(){if(!boss||dead)return;const was=full;full=me.val>boss.val||weak&&me.val===weak?1:0;if(full&&!was){sfx.good();sfx.grow();boss.st='roam';boss.lock=false;boss.pop=1;boss.run=0;me.pop=1;burst(me.x,me.y,20,'stars',380);burst(boss.x,boss.y,16,'x',300);if(told<1){told=1;lastSay=-99;chat('Now you can eat the boss!')}}if(weak&&me.val>weak&&!full&&!inView(boss))setWeak()}
 /* she swims faster as she grows; the first factor only makes up for the picture zooming out */
 const quick=()=>{const p=prog();return(1+1.1*p)*(1+.35*p)};
 function bounce(f){if(me.safe>0)return;me.safe=.6;const a=Math.atan2(me.y-f.y,me.x-f.x);me.a=fdir=a;me.sp=460*grow();me.stun=.25;tone(300,.2,'sine',.2,600)}
 /* bitten: a third of her number and a third of her body are gone. The pieces lie there to be eaten again */
 function bitten(s){if(me.safe>0||dead||full&&s.boss)return;if(power.rainbow||power.ice)return;const a=Math.atan2(me.y-s.y,me.x-s.x);s.st='tired';s.till=now+2;s.mouth=1;
  if(power.shield||power.giant){if(!power.giant)power.shield=0;me.safe=1.2;me.stun=.3;me.a=fdir=a;me.sp=500*grow();cam.sh=.4;burst(me.x,me.y,20,'bubbles',340);tone(900,.25,'sine',.2,300);return}
- hurt++;pair=null;cam.sh=.8;sfx.chomp();const q=qq(),lose=Math.max(q,rq(me.val*.3)),left=me.val-lose;if(s.boss||left<Math.min(3*q,G[S.grade].start)){die(s);return}
- shout(me.val,'−',lose,left,'bad');me.val=me.show=left;me.pop=1;me.safe=2.4;me.wob=.7;me.stun=.35;me.a=fdir=a;me.sp=560*grow();goTo=null;s.bulge=0;const k=Math.max(9,Math.ceil(me.seg.length*.66)),cut=me.seg.splice(k);me.len=Math.min(me.len,k);cut.forEach((g,i)=>{if(i%2===0)crumb(g[0]+R(-20,20),g[1]+R(-20,20),1)});huntAt=now+R(3,5);if(!told){told=.5;chat('Oops! Too big.')}rate()}
+ hurt++;knocks++;pair=null;cam.sh=.8;sfx.chomp();const q=qq(),lose=Math.max(q,rq(me.val*(ease()>1?.12:.22))),left=me.val-lose;if(s.boss||left<Math.min(3*q,G[S.grade].start)){die(s);return}
+ shout(me.val,'−',lose,left,'bad');me.val=me.show=left;me.pop=1;me.safe=2.4;me.wob=.7;me.stun=.35;me.a=fdir=a;me.sp=560*grow();goTo=null;s.bulge=0;const k=Math.max(11,Math.ceil(me.seg.length*.76)),cut=me.seg.splice(k);me.len=Math.min(me.len,k);cut.forEach((g,i)=>{if(i%2===0)crumb(g[0]+R(-20,20),g[1]+R(-20,20),1)});huntAt=now+R(3,5);if(!told){told=.5;chat('Oops! Too big.')}rate()}
 function die(b){dead=1;deaths++;if(b.boss)show={k:'king-bite',t:1.25};hurt++;goTo=null;me.sp=0;b.mouth=1;b.bulge=0;cam.sh=1;sfx.gulp();me.seg.forEach((g,i)=>{if(i%4===0)burst(g[0],g[1],3,'x',300)});later(()=>mode==='play'&&sfx.burp(),600);eq=null;
- later(()=>{if(mode!=='play')return;dead=0;me.val=me.show=checkVal;me.len=Math.max(13,checkLen*.75);const[x,y]=spot(1200);lay(me,x,y,Math.atan2(-y,-x));fdir=me.a;cam.x=x;cam.y=y;me.safe=3;me.pop=1;me.stun=loose=0;power.rainbow=power.zoom=0;foes=foes.filter(f=>Math.hypot(f.x-x,f.y-y)>800*grow());for(const f of foes){f.st='roam';if(f.val>me.val*1.8)f.val=f.show=snack()}if(boss){boss.st='roam';full=0}huntAt=now+5;kingAt=now+8},1300)}
-function eatKing(){const b=boss;hold=.16;me.mouth=1;me.bulge=0;sfx.gulp();later(()=>sfx.boss(),200);cam.sh=.6;b.seg.forEach((g,i)=>{if(i%3===0)burst(g[0],g[1],4,'stars',300);if(i%2===0)crumb(g[0]+R(-25,25),g[1]+R(-25,25),1)});for(const f of foes.filter(f=>f.val>=b.val)){burst(f.x,f.y,10,'stars');foes.splice(foes.indexOf(f),1)}stage++;boss=null;full=0;weak=0;me.len+=12;me.pop=1;me.safe=3;pay(4*stage);crowns();
- if(stage===KINGS){winAt=now+5;power.rainbow=6;foes.forEach(f=>burst(f.x,f.y,8));foes=[];return}later(()=>mode==='play'&&addKing(),2000)}
+ later(()=>{if(mode!=='play')return;dead=0;me.val=me.show=checkVal;me.len=Math.max(13,checkLen*.75);const[x,y]=spot(1200);lay(me,x,y,Math.atan2(-y,-x));fdir=me.a;cam.x=x;cam.y=y;me.safe=3;me.pop=1;me.stun=loose=0;power.rainbow=power.zoom=0;foes=foes.filter(f=>Math.hypot(f.x-x,f.y-y)>800*grow());for(const f of foes){f.st='roam';if(f.val>me.val*1.8)f.val=f.show=snack()}if(boss){boss.st='roam';full=0}huntAt=now+5;kingAt=now+8+ease()*3},1300)}
+function eatKing(){const b=boss;hold=.16;me.mouth=1;me.bulge=0;sfx.gulp();later(()=>sfx.boss(),200);cam.sh=.6;b.seg.forEach((g,i)=>{if(i%3===0)burst(g[0],g[1],4,'stars',300);if(i%2===0)crumb(g[0]+R(-25,25),g[1]+R(-25,25),1)});for(const f of foes.filter(f=>f.val>=b.val)){burst(f.x,f.y,10,'stars');foes.splice(foes.indexOf(f),1)}stage++;knocks=0;boss=null;full=0;weak=0;me.len+=12;me.pop=1;me.safe=3;pay(4*stage);crowns();
+ if(stage===KINGS){winAt=now+12;power.rainbow=12;power.magnet=12;power.giant=12;for(const f of foes.filter(f=>f.val>=me.val)){burst(f.x,f.y,8);foes.splice(foes.indexOf(f),1)}for(let i=0;i<40;i++)crumb(...spot(200,1500),1);return}later(()=>mode==='play'&&addKing(),2000)}
 function finish(){clearSteering();mode='over';S.sk=clamp(S.sk+(hurt<8?.5:hurt>14?-.5:0),0,8);S.dn=clamp((S.dn??3)+(hurt<4?1:hurt>10?-1:0),0,9);pay(10);if(best>(S.best2||0))S.best2=best;save();$('ostars').innerHTML=row5();$('ot').textContent='You grew to '+fmt(best)+'!';$('ov').innerHTML='<span class="coin"></span>+'+got;$('over').hidden=false;chat('Look how big you grew!')}
 function home(){viewDirty=true;clearSteering();hush();queue=[];mode='home';for(const q of['over','shop','hud'])$(q).hidden=true;$('home').hidden=false;save();bank();foes=[];boss=null;me=null;me=new Snake(0,0,20,S.use.skin,{hat:S.use.hat,me:1,len:26});me.r=40;goods=[];parts=[];eq=null;setPlace(Math.floor(S.round/2));crumbs=[];for(let i=0;i<46;i++)crumb(R(-900,900),R(-700,700));for(let i=0;i<120;i++)update(.025)}
 
@@ -379,7 +380,7 @@ let loose=0,turnA=0,turnT=0;function along(a,held){if(now<turnT)return turnA;con
 function update(dt){now+=dt;for(const q of queue.filter(q=>q[0]<=now)){queue.splice(queue.indexOf(q),1);q[1]()}if(hold>0){hold-=dt;return}
  if(mode==='home'||mode==='shop'){const t=now*.8,sh=mode==='shop';me.skin=try_.skin||S.use.skin;me.hat=try_.hat||S.use.hat;const ax=Math.min(VW*.27,330),x=Math.sin(t)*ax,y=Math.sin(t*2)*(sh?50:Math.min(75,VH*.09));me.a=Math.atan2(y-me.y,x-me.x);me.x=x;me.y=y;me.trail(dt);me.mouth=Math.max(0,Math.sin(now*1.3)*1.6-.8);puff(dt);tick(dt);return}
  if(mode!=='play'){tick(dt);me.trail(dt);return}
- age+=dt;if(winAt&&now>winAt){finish();return}guide=Math.max(0,guide-dt*(finger?3:0));for(const k in power)power[k]=Math.max(0,power[k]-dt);me.rain=power.rainbow>0;me.stun=Math.max(0,(me.stun||0)-dt);if(eq&&(eq.t-=dt)<=0)eq=null;if(show&&(show.t-=dt)<=0)show=null;balance(dt);const gw=grow(),V=340*quick();
+ age+=dt;if(winAt&&now>winAt){finish();return}guide=Math.max(0,guide-dt*(finger?3:0));for(const k in power)power[k]=Math.max(0,power[k]-dt);me.rain=power.rainbow>0;me.stun=Math.max(0,(me.stun||0)-dt);if(eq&&(eq.t-=dt)<=0)eq=null;if(show&&(show.t-=dt)<=0)show=null;balance(dt);const gw=grow(),V=395*quick();
  /* steering: she never stops. The finger only says which way; letting go keeps her swimming the way she was. Her speed depends on her size, never on how far away the finger is. A quick tap turns her towards that spot, or after that snake */
  const aim_=finger?chase(finger):goTo&&(goTo.o?near2(goTo.o)||(goTo=null):goTo),held=!!(aim_||keys.x||keys.y);
  if(aim_&&!me.stun){const dx=aim_.x-me.x,dy=aim_.y-me.y,d=Math.hypot(dx,dy);if(aim_.hit||d>me.r*1.3)fdir=Math.atan2(dy,dx);else if(!finger)goTo=null}
@@ -389,7 +390,7 @@ function update(dt){now+=dt;for(const q of queue.filter(q=>q[0]<=now)){queue.spl
  loose=held?0:loose+dt;going=loose<.05||loose>4;const sp=dead?0:V*(me.stun?1:me.rain?1.5:power.zoom?1.4:1);
  if(!dead)me.move(dt,fdir,sp,9);if(me.bulge!==undefined){me.bulge+=dt*34;if(me.bulge>me.n)me.bulge=undefined}
  const reach=me.r*1.35,mag=power.magnet?360*gw:me.r+46*gw;let near=0;
- if(!dead)for(let i=crumbs.length;i--;){const c=crumbs[i],dx=me.x-c.x,dy=me.y-c.y,d=Math.hypot(dx,dy);if(d<mag){const q=Math.min(1,dt*(power.magnet?V*1.7:520*gw)/Math.max(d,1));c.x+=dx*q;c.y+=dy*q}if(d<reach){crumbs.splice(i,1);sfx.crumb(++nib%12);me.len+=c.big?.8:.3}else if(d<reach+40*gw)near=.6}
+ if(!dead)for(let i=crumbs.length;i--;){const c=crumbs[i],dx=me.x-c.x,dy=me.y-c.y,d=Math.hypot(dx,dy);if(d<mag){const q=Math.min(1,dt*(power.magnet?V*1.7:520*gw)/Math.max(d,1));c.x+=dx*q;c.y+=dy*q}if(d<reach){crumbs.splice(i,1);sfx.crumb(++nib%12);me.len+=c.big?.9:.35}else if(d<reach+40*gw)near=.6}
  if(crumbs.length<170)crumb(...spot(700*gw>1700?1500:700*gw));
  if(now>powAt&&!winAt){powAt=now+7;if(goods.filter(g=>g.k!=='coin').length<2)good(pick(['zoom','magnet','shield','ice','giant','star']))}
  if(!dead)for(let i=goods.length;i--;){const g=goods[i];g.t+=dt;const d=Math.hypot(me.x-g.x,me.y-g.y),rad=(g.k==='coin'?24:50)*gs();if(d<me.r+rad+50)near=1;if(d<me.r*1.1+rad){goods.splice(i,1);if(g.k==='coin'){pay(1);sfx.coin();burst(g.x,g.y,4,'sparkle',150);later(()=>mode==='play'&&goods.length<9&&good('coin'),4000)}else{if(g.k==='star'){power.rainbow=6;sfx.zoom()}else power[g.k]=g.k==='shield'?15:g.k==='magnet'?8:g.k==='ice'?4:g.k==='giant'?8:6;me.pop=.7;sfx.good();if(g.k==='zoom')sfx.zoom();burst(g.x,g.y,18,'stars')}}}
@@ -399,19 +400,21 @@ function update(dt){now+=dt;for(const q of queue.filter(q=>q[0]<=now)){queue.spl
 let nib=0;const gs=()=>.6+.4*grow();
 /* the other snakes. A bigger one hunts: it chases, coils up with red eyes and a hiss, then strikes in a straight line, and is tired after a miss. That pause is her chance to dodge.
    Nobody starts a hunt while her finger is up. Smaller ones flee when she comes close */
-function hunters(dt,gw,V){let near=0;const dn=S.dn??3,max=dn<3?1:dn<6?2:3,all_=[...foes,...(boss?[boss]:[])],act=all_.filter(f=>HUNT[f.st]);
+function hunters(dt,gw,V){let near=0;const dn=S.dn??3,all_=[...foes,...(boss?[boss]:[])],act=all_.filter(f=>HUNT[f.st]);
  if(going&&!dead&&!winAt&&me.safe<=0&&!me.rain&&!power.ice){const dist=f=>Math.hypot(f.x-me.x,f.y-me.y);
-  if(boss&&!full&&boss.st==='roam'&&now>kingAt&&dist(boss)<1500*gw){boss.st='hunt';boss.till=now+9;kingAt=now+R(9,12)-dn*.6;sfx.roar()}
-  else if(act.length<max&&now>huntAt){const f=foes.filter(f=>f.val>me.val&&f.st==='roam'&&dist(f)<1000*gw&&!(f.no>now)&&dist(f)>f.r*3).sort((a,b)=>dist(a)-dist(b))[0];if(f){f.st='hunt';f.till=now+7;huntAt=now+R(1.2,3)*(1.5-dn*.14)}}}
- for(const f of all_){if(f!==boss&&!foes.includes(f))continue;const dx=me.x-f.x,dy=me.y-f.y,d=Math.hypot(dx,dy),prey=f.boss?full:f.val<me.val,to=Math.atan2(dy,dx);f.th=(f.th||0)-dt;f.seed??=R(40);f.mood='';let sp=(f.boss?.34:.26+f.seed*.002)*V,turn=2.6,open=0;
+  if(boss&&!full&&boss.st==='roam'&&now>kingAt&&dist(boss)<2200*gw){boss.st='hunt';boss.till=now+8;kingAt=now+R(6.5,8.5)-dn*.3+ease()*3;sfx.roar()}
+  else if(!act.length&&dn+stage>3&&ease()<1&&now>huntAt){const f=foes.filter(f=>f.val>me.val&&f.st==='roam'&&dist(f)<1000*gw&&!(f.no>now)&&dist(f)>f.r*3).sort((a,b)=>dist(a)-dist(b))[0];if(f){f.st='hunt';f.till=now+7;huntAt=now+R(5,9)*(1.5-dn*.1)}}}
+ for(const f of all_){if(f!==boss&&!foes.includes(f))continue;const dx=me.x-f.x,dy=me.y-f.y,d=Math.hypot(dx,dy),prey=f.boss?full:f.val<me.val,to=Math.atan2(dy,dx);f.th=(f.th||0)-dt;f.seed??=R(40);f.mood='';let sp=(f.boss?.5:.26+f.seed*.002)*V,turn=2.6,open=0;
   if(HUNT[f.st]&&(prey||dead||me.rain||f.st==='hunt'&&now>f.till)){f.st='roam';f.no=now+4-dn*.4}
   if(f.th<=0){f.th=R(.8,2.4);f.ta=f.a+R(-.9,.9)}
   if(Math.abs(f.x)>W-170||Math.abs(f.y)>W-170)f.ta=Math.atan2(-f.y+Math.sin(f.seed)*700,-f.x+Math.cos(f.seed)*700);
-  if(f.st==='hunt'){f.mood='angry';f.ta=Math.atan2(dy+Math.sin(me.a)*me.sp*.25,dx+Math.cos(me.a)*me.sp*.25);sp=(f.boss?.93:.9)*V*(.94+dn*.02);turn=3.8;open=.25;if(d<(f.boss?330:270)*gw&&Math.abs(Math.atan2(Math.sin(to-f.a),Math.cos(to-f.a)))<.9){f.st='coil';f.till=now+(f.boss?.6:.55)-dn*.025;sfx.hiss()}}
+  if(f.st==='hunt'){f.mood='angry';f.ta=Math.atan2(dy+Math.sin(me.a)*me.sp*.25,dx+Math.cos(me.a)*me.sp*.25);sp=(f.boss?d>650*gw?1.9:1.22:.9)*V*(.94+dn*.02);turn=3.8;open=.25;if(d<(f.boss?330:270)*gw&&Math.abs(Math.atan2(Math.sin(to-f.a),Math.cos(to-f.a)))<.9){f.st='coil';f.till=now+(f.boss?.95:.55)-dn*.025;sfx.hiss()}}
+  else if(f.st==='coil'&&f.boss){ /* it aims a little ahead of her, then holds still on that line: turning away in time dodges it */
+   f.mood='angry';sp=V*.05;turn=6;open=.9;const t=d/(1.95*V)+.3,w=.3+dn*.03;f.lock=f.till-now<.34;f.ta=f.lock?f.a:Math.atan2(dy+Math.sin(me.a)*me.sp*t*w,dx+Math.cos(me.a)*me.sp*t*w);if(now>f.till){f.st='dash';f.ta=f.a;f.till=now+.55;f.lock=false;sfx.zoom()}}
   else if(f.st==='coil'){f.mood='angry';f.ta=to;sp=V*.06;turn=5;open=.9;if(now>f.till){f.st='dash';f.ta=f.a=Math.atan2(dy+Math.sin(me.a)*me.sp*.05*dn,dx+Math.cos(me.a)*me.sp*.05*dn);f.till=now+.5+dn*.02}}
-  else if(f.st==='dash'){f.mood='angry';sp=V*(1.7+dn*.04);turn=1;open=1;if(now>f.till){f.st='tired';f.till=now+1.8-dn*.1}}
+  else if(f.st==='dash'){f.mood='angry';sp=V*(f.boss?1.95:1.7+dn*.04);turn=f.boss?0:1;open=1;if(now>f.till){f.st='tired';f.till=now+(f.boss?2.2:1.8)-dn*.1}}
   else if(f.st==='tired'){sp=V*.16;if(now>f.till){f.st='roam';f.no=now+3-dn*.3}}
-  else if(prey&&!dead&&d<(f.boss?520:290)*gw&&going){f.mood='scared';f.run=(f.run||0)+dt;f.ta=to+Math.PI+Math.sin(f.t*3+f.seed)*.6;sp=V*(f.boss?.66:f.run<2.5?.6:.38);if(Math.abs(f.x)>W-170||Math.abs(f.y)>W-170)f.ta=Math.atan2(-f.y,-f.x);turn=4}
+  else if(prey&&!dead&&d<(f.boss?800:290)*gw&&going){f.mood='scared';f.run=(f.run||0)+dt;f.ta=to+Math.PI+Math.sin(f.t*3+f.seed)*.6;if(f.boss)f.wob=.1;sp=V*(f.boss?f.run<3?.8:.5:f.run<2.5?.6:.38);if(Math.abs(f.x)>W-170||Math.abs(f.y)>W-170)f.ta=Math.atan2(-f.y,-f.x);turn=4}
   else{f.run=Math.max(0,(f.run||0)-dt*.5);if(!f.boss){let px=0,py=0;for(const o of foes)if(o!==f){const ax=f.x-o.x,ay=f.y-o.y,q=Math.hypot(ax,ay)||1,g=320*gw;if(q<g){px+=ax/q*(1-q/g);py+=ay/q*(1-q/g)}}
     if(!going&&!prey&&d<320*gw){px-=dx/d*2;py-=dy/d*2}if(px||py)f.ta=Math.atan2(py*1.6+Math.sin(f.ta)*.5,px*1.6+Math.cos(f.ta)*.5)}
    else if(!full&&d>900*gw&&going)f.ta=to;
@@ -420,9 +423,9 @@ function hunters(dt,gw,V){let near=0;const dn=S.dn??3,max=dn<3?1:dn<6?2:3,all_=[
   if(dead||d>2600*gw)continue;if(prey&&d<me.r+f.r+70*gw)near=1;
   /* her head on another snake */
   let hit=-1;for(let i=0;i<f.seg.length;i+=2){const g=f.seg[i];if(Math.hypot(me.x-g[0],me.y-g[1])<(me.r*1.05+f.r*(i?.6:.9))*(prey?1.2:.8)){hit=i;break}}
-  if(hit>=0){if(prey){if(f.boss){eatKing();return 1}eat(f);continue}if(f.val===me.val){bounce(f);continue}if(me.safe<=0&&!me.rain&&(going||HUNT[f.st])){if(hit<3||HUNT[f.st]){bitten(f);if(dead)return 0}else{bounce(f);if(f.st==='roam'&&going){f.st='hunt';f.till=now+5}}continue}}
-  /* a hunter's jaws on her: on easy settings the long tail just slides past, on fierce ones most of it counts */
-  if(!power.ice&&(f.st==='dash'||f.st==='hunt'))for(let i=0;i<Math.min(20+dn*9,me.seg.length);i+=2)if(Math.hypot(f.x+Math.cos(f.a)*f.r*.6-me.seg[i][0],f.y+Math.sin(f.a)*f.r*.6-me.seg[i][1])<f.r*.7+me.r*.6){bitten(f);if(dead)return 0;break}}
+  if(hit>=0){if(prey){if(f.boss){eatKing();return 1}eat(f);continue}if(f.val===me.val){bounce(f);continue}if(me.safe<=0&&!me.rain&&(going||HUNT[f.st])){if(f.boss&&(!HUNT[f.st]||f.st!=='dash'&&hit>2)){bounce(f);if(f.st==='roam'&&going){f.st='hunt';f.till=now+6}}else if(hit<3||HUNT[f.st]){bitten(f);if(dead)return 0}else{bounce(f);if(f.st==='roam'&&going){f.st='hunt';f.till=now+5}}continue}}
+  /* a hunter's jaws on her: on easy settings the long tail just slides past, on fierce ones most of it counts. The king swallows her whole, so only its lunge at her front end counts */
+  if(!power.ice&&(f.st==='dash'||f.st==='hunt'&&!f.boss))for(let i=0;i<Math.min(f.boss?4+dn*.5:20+dn*9,me.seg.length);i+=2)if(Math.hypot(f.x+Math.cos(f.a)*f.r*.6-me.seg[i][0],f.y+Math.sin(f.a)*f.r*.6-me.seg[i][1])<f.r*.7+me.r*.6){bitten(f);if(dead)return 0;break}}
  return near}
 /* what the finger is on: close to a snake she can eat means that one, so she needn't be exact */
 let goTo=null;const food_=f=>f===boss?full:f.val<me.val;
@@ -441,14 +444,17 @@ function draw(){const x=ctx;x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle=P.out;x.
  for(const c of crumbs)if(see(c)){x.globalAlpha=flat?1:.7;x.drawImage(food(c.k),c.x-c.s*1.1,c.y-c.s*1.1,c.s*2.2,c.s*2.2)}x.globalAlpha=1;
  for(const g of goods)if(see(g)){const b=Math.sin(g.t*3)*5;if(g.k==='coin'){const q=24*gs();x.drawImage(coinS(),g.x-q,g.y-q,q*2,q*2)}else{const q=62*gs();x.drawImage(ART['pow-'+g.k]||bubble(g.k),g.x-q,g.y-q+b,q*2,q*2)}}
  for(const p of parts)if(see(p)){x.globalAlpha=clamp(p.l*1.8,0,1);const s=p.s;x.drawImage(bit(p.k,p.i),p.x-s,p.y-s,s*2,s*2)}x.globalAlpha=1;
+ /* the king's lunge: the line it will take shows on the ground first */
+ if(boss&&boss.st==='coil'&&!power.ice){const b=boss,l=395*quick()*1.95*.55+b.r*2,w=b.r*1.5;x.save();x.translate(b.x,b.y);x.rotate(b.a);x.globalAlpha=b.lock?.5:.2+.08*Math.sin(now*20);x.fillStyle='#ff2038';x.beginPath();x.moveTo(b.r,-w*.7);x.lineTo(l-w,-w);x.lineTo(l+w*.3,0);x.lineTo(l-w,w);x.lineTo(b.r,w*.7);x.closePath();x.fill();x.restore()}
  const list=[...foes,...(boss?[boss]:[])].filter(f=>see(f,f.r*f.n*.6));for(const f of list)drawSnake(x,f,f.mood);if(power.ice){x.fillStyle=power.ice<1?'#bdefff55':'#bdefff99';for(const f of list){x.beginPath();for(let i=0;i<f.seg.length;i+=2){const g=f.seg[i],q=f.r*(1.25-i/f.seg.length*.9);x.moveTo(g[0]+q,g[1]);x.arc(g[0],g[1],q,0,7)}x.fill()}}
  x.globalAlpha=me.safe>0&&!flat?.8+.2*Math.sin(now*22):1;if(!dead)drawSnake(x,me);x.globalAlpha=1;
  if(power.shield&&!dead){const r=me.r*2.1;x.globalAlpha=power.shield<3?.5+.5*Math.sin(now*14):1;x.fillStyle='#8fe3ff3d';x.strokeStyle='#38b6f2';x.lineWidth=me.r*.16;x.beginPath();x.arc(me.x,me.y,r,0,7);x.fill();x.stroke();x.globalAlpha=1}
+ if(boss&&full&&!dead)for(let i=0;i<6;i++){const k=(now*1.5+i*.37)%1,a=boss.a+(i%2?1:-1)*(.55+(i>>1)*.5),q=boss.r*(2.5+k*1.5);x.globalAlpha=1-k;x.fillStyle='#4cc3ff';x.strokeStyle='#fff';x.lineWidth=boss.r*.07;x.beginPath();x.ellipse(boss.x+Math.cos(a)*q,boss.y+Math.sin(a)*q,boss.r*.42,boss.r*.25,a,0,7);x.fill();x.stroke();x.globalAlpha=1}
  if(mode==='play'){tags=[];if(!dead)tag(x,me,1);for(const f of list)tag(x,f)}
  x.setTransform(DPR,0,0,DPR,0,0);if(mode==='home')cast(x);if(mode!=='play')return;
  /* red edges while something is after her */
  {let h=0;for(const f of[...foes,...(boss?[boss]:[])])if(HUNT[f.st])h=Math.max(h,(f.boss?1:.65)*clamp(1.35-Math.hypot(f.x-me.x,f.y-me.y)/(900*grow()),.25,1));if(h&&!dead){const g=x.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.42,VW/2,VH/2,Math.hypot(VW,VH)*.56);g.addColorStop(0,'#d3001b00');g.addColorStop(1,'#d3001b');x.globalAlpha=h*(.42+.12*Math.sin(now*9));x.fillStyle=g;x.fillRect(0,0,VW,VH);x.globalAlpha=1}}
- if(boss&&!dead&&!inView(boss))arrow(x,boss,full?RB[Math.floor(now*8)%6]:'#ffc928',c=>{c.drawImage(hat('crown'),-19,-44,38,38);pickPic(c,boss.val,19)});
+ if(boss&&!dead&&!inView(boss))arrow(x,boss,full?'#1f9d55':HUNT[boss.st]?(Math.sin(now*16)>0?'#ff2038':'#ffc928'):'#ffc928',c=>{c.drawImage(hat('crown'),-19,-44,38,38);pickPic(c,boss.val,19)});
  const hx=(me.x-cam.x)*cam.z+VW/2,hy=(me.y-cam.y)*cam.z+VH/2;if(eq&&!dead)sum(x,hx,hy);
  if(guide>0&&!finger){const f=foes.filter(f=>f.val<me.val&&onScreen(f)).sort((a,b)=>Math.hypot(a.x-me.x,a.y-me.y)-Math.hypot(b.x-me.x,b.y-me.y))[0],k=(now*.7)%1,tx=f?(f.x-cam.x)*cam.z+VW/2:VW/2,ty=f?(f.y-cam.y)*cam.z+VH/2:VH*.72,px=hx+(tx-hx)*k,py=hy+(ty-hy)*k;circ(x,px,py,34,'#ffffffb0');x.strokeStyle='#e8368f';x.lineWidth=6;x.beginPath();x.arc(px,py,34,0,7);x.stroke();circ(x,px,py,16,'#e8368f')}
  entrance(x)}
