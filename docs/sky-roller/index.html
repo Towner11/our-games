@@ -273,16 +273,18 @@ const smooth=t=>t*t*(3-2*t);
 /* bumpers (tall side walls) are always built but shown only when a grown-up keeps them on, or as a rescue after three falls in one stretch */
 let rescue=false,resCp=0,fallCp=-1,fallN=0,bwall=null;const bumpOn=()=>S.bumpers||rescue;
 let GV=32,GS=1,PADV=1,SLIDE=0;
+let movers=[];
 let pads=[],cnt=null,falls=0,HL=1,boostV={},megas=[];const MG=[[14,40],[24,46],[32,58]];let pcs=[];
 /* lv is the level she is on; level here is how hard the track is (lv plus S.td, which goes up after clean runs and down after many falls) */
 function make(lv){const level=HL=Math.max(1,lv+3+Math.round(S.td||0));
  const r=rng(lv*977+13+(level-lv)*101),T=[];tune();{const Wd=WORLDS[U('world')|0]||{};GV=Wd.g||32;GS=Math.sqrt(GV/32);PADV=Wd.padV||1;SLIDE=Wd.slide||0}rescue=false;fallCp=-1;fallN=0;pads=[];cnt=null;boostV={};megas=[];pcs=[];obs=[];coins=[];checks=[4];boosts=[];gates=[];cur=null;loops=[];splits=[];pows=[];hstar=null;
  let x=0,y=0,w=8;
- const add=(n,f=()=>{},gap=false)=>{for(let i=0;i<n;i++){const p={x,y,w,gap};f(p,(i+1)/n);T.push(p)}const e=T[T.length-1];x=e.x;y=e.y};
+ let SL=0,NB=0;movers=[];
+ const add=(n,f=()=>{},gap=false)=>{for(let i=0;i<n;i++){const p={x,y,w,gap,slow:SL,nb:NB};f(p,(i+1)/n);T.push(p)}const e=T[T.length-1];x=e.x;y=e.y};
  const line=(n,off=()=>0)=>{const s0=T.length;for(let i=0;i<n;i++)coins.push({s:s0+3+i*3,o:off(i/(n-1||1)),h:0})};
  const pc={
   curve(){const x0=x,d=(r()<.5?-1:1)*(4+r()*4);line(9);add(32,(p,t)=>p.x=x0+d*smooth(t))},
-  wave(){const x0=x,a=3+r()*2;line(11);add(40,(p,t)=>{p.x=x0+Math.sin(t*Math.PI*2)*a});x=x0},
+  wave(){const x0=x,a=1.8+r();line(11);add(40,(p,t)=>{p.x=x0+Math.sin(t*Math.PI*2)*a});x=x0},
   slope(){const y0=y;line(8);add(30,(p,t)=>p.y=y0-7*smooth(t))},
   humps(){const y0=y;line(8);add(36,(p,t)=>p.y=y0+1.1*(1-Math.cos(t*Math.PI*4)));y=y0},
   jump(){const y0=y;add(8);add(9,(p,t)=>p.y=y0+2.8*t);y=y0;for(let i=0;i<3;i++)coins.push({s:T.length+1+i*2.4,o:0,h:3.4-i*.5});add(6,()=>{},true);add(16,p=>p.w=9.5)},
@@ -296,24 +298,40 @@ function make(lv){const level=HL=Math.max(1,lv+3+Math.round(S.td||0));
   steps(){const n=level<6?2:3;add(6);for(let i=0;i<n;i++){line(3);add(12,p=>p.w=9);y-=3.4;add(3,()=>{},true)}add(14,p=>p.w=9)},
   climb(){const y0=y,up=level<8?5:7;line(9);add(32,(p,t)=>p.y=y0+up*smooth(t))},
   hills(){const y0=y,a=level<9?1.5:1.9;line(12);add(56,(p,t)=>p.y=y0+a*(1-Math.cos(t*Math.PI*4)));y=y0},
-  helter(){const x0=x,y0=y;line(14);add(56,(p,t)=>{p.x=x0+Math.sin(t*Math.PI*2)*3.8;p.y=y0-9*smooth(t)});x=x0},
+  helter(){const x0=x,y0=y;line(14);add(56,(p,t)=>{p.x=x0+Math.sin(t*Math.PI*2)*3.1;p.y=y0-9*smooth(t)});x=x0},
   pads(){for(let k=0;k<2;k++){add(10);const s=T.length;pads.push({s,o:0});[2.6,3.9,3.9,2.6].forEach((hh,i)=>coins.push({s:s+2.5+i*3.4,o:0,h:hh}));add(20)}},
   hammer(){add(4,(p,t)=>p.w=8+2*smooth(t));for(let i=0;i<(level<10?1:2);i++){obs.push({t:'hammer',s:T.length+10,o:0,hw:1.1,ph:r()*6,sp:1.5+Math.min(.9,level*.04)});add(18,p=>p.w=10)}line(3);add(4,(p,t)=>p.w=10-2*smooth(t))},
   mega(){const z=level<5?0:level<9?1:2,R=[4.5,6,7.5][z],n=[10,11,12][z],v=[26,30,33][z],drop=[2,3,4][z],gap=MG[z][0],land=MG[z][1];add(8);boosts.push(T.length);boostV[T.length]=v;const y0=y;add(5,p=>p.w=9);add(n,(p,t)=>{p.y=y0+R*t;p.w=9});y=y0-drop;const s0=T.length,vy=R/n*v,tt=(vy+Math.sqrt(vy*vy+64*(R+drop)))/32;for(let i=1;i<=6;i++){const t=i/7.4*tt;coins.push({s:s0+v*.9*t,o:0,h:(R+drop+vy*t-16*t*t)/.9})}megas.push({s:s0,z});add(gap,p=>p.w=13,true);add(land,(p,t)=>p.w=13-3*smooth(Math.max(0,t*3-2)))},
   loop2(){pc.loop();add(5);pc.loop()},
-  stones(){const x0=x,n=level<9?4:6,len=level<9?11:9;let d=r()<.5?-1:1;add(6);for(let i=0;i<n;i++){coins.push({s:T.length+len/2,o:0,h:0});add(len,p=>{p.x=x0+d*(level<9?2.7:3);p.w=4.6;p.keep=1});add(2,p=>{p.x=x0;p.w=10.4;p.keep=1});d=-d}x=x0;add(6,p=>p.x=x0)},
-  zig(){const x0=x;line(15);add(60,(p,t)=>{p.w=8-2.6*smooth(Math.min(1,t*6,(1-t)*6));p.x=x0+Math.sin(t*Math.PI*3)*2.7})},
+  stones(){const x0=x,n=level<9?4:6,len=level<9?11:9;let d=r()<.5?-1:1;SL=1;add(6);for(let i=0;i<n;i++){coins.push({s:T.length+len/2,o:0,h:0});add(len,p=>{p.x=x0+d*(level<9?2.5:2.7);p.w=4.6;p.keep=1});add(5,p=>{p.x=x0;p.w=10.4;p.keep=1});d=-d}x=x0;SL=0;add(6,p=>p.x=x0)},
+  zig(){const x0=x;line(15);add(60,(p,t)=>{p.w=8-2.6*smooth(Math.min(1,t*6,(1-t)*6));p.x=x0+Math.sin(t*Math.PI*3)*2.2})},
+  beam(){const x0=x,bw=level<8?3.6:level<12?3.1:2.7,n=level<8?26:34,c=level<7?0:(r()<.5?-1:1)*(level<11?1.3:2);SL=1;add(8,(p,t)=>{p.w=8-(8-bw)*smooth(t);p.keep=1});for(let i=0;i<5;i++)coins.push({s:T.length+3+i*5,o:0,h:0});add(n,(p,t)=>{p.w=bw;p.keep=1;p.x=x0+c*Math.sin(t*Math.PI*2)});x=x0;add(6,(p,t)=>{p.w=bw+(8-bw)*smooth(t);p.keep=1});SL=0;add(4)},
+  seesaw(){const n=level<9?1:2,hh=level<9?2:2.6,pw=level<10?4.2:3.6;SL=1;add(8);for(let k=0;k<n;k++){const a=T.length;add(17,p=>{p.w=pw;p.keep=1;p.dyn=1});movers.push({t:'saw',a,b:T.length-1,h:hh,w:pw,y0:y,tau:-1});coins.push({s:T.length+2,o:0,h:0});add(k<n-1?7:4)}SL=0;add(4)},
+  tilt(){const len=level<10?26:34,pw=level<10?7.4:6.4;SL=1;add(8);const a=T.length;add(len,p=>{p.w=pw;p.keep=1;p.dyn=1});movers.push({t:'tilt',a,b:T.length-1,w:pw,A:Math.min(.3,.15+level*.01),sp:1.5+Math.min(.8,level*.04),ph:r()*6,phi:0});coins.push({s:T.length+2,o:0,h:0});add(4);SL=0;add(4)},
+  bridge(){const pw=level<10?4.6:4;SL=1;add(10,(p,t)=>{p.w=8+2.4*smooth(t);p.keep=1});const a=T.length;add(18,p=>{p.w=pw;p.keep=1;p.dyn=1});movers.push({t:'bridge',a,b:T.length-1,w:pw,A:2.4,sp:.9+Math.min(.7,level*.035),ph:r()*6,xo:0});coins.push({s:T.length+3,o:0,h:0});add(8,p=>{p.w=10.4;p.keep=1});SL=0;add(6,(p,t)=>{p.w=10.4-2.4*smooth(t);p.keep=1})},
   count(){const need=cnt.need,n=need+3,gap=Math.min(5,40/n);add(6,(p,t)=>p.w=8+2*smooth(t));cnt.a=T.length;for(let i=0;i<n;i++)cnt.stars.push({s:cnt.a+6+i*gap,o:[-2.6,0,2.6][Math.floor(r()*3)]});add(Math.ceil(12+n*gap),p=>p.w=10);cnt.b=T.length;add(6,(p,t)=>p.w=10-2*smooth(t))}};
  const pool=['curve','slope','blocks'];if(level>1)pool.push('humps','jump');if(level>2)pool.push('wave','slider');if(level>3)pool.push('narrow','boost');if(level>4)pool.push('spin');if(level>2)pool.push('loop','split');if(level>2)pool.push('steps','pads');if(level>4)pool.push('climb','hills','stones');if(level>8){pool.splice(pool.indexOf('curve'),1);pool.splice(pool.indexOf('slope'),1);pool.push('stones')}if(level>6)pool.push('hammer','helter','steps');if(level>8)pool.push('loop2','zig','hammer');if(level>11)pool.push('zig','helter','hills');
  {const Wd=WORLDS[U('world')|0];if(Wd&&Wd.pool&&level>2)pool.push(...Wd.pool)}
  const INTRO=['','','jump','steps','boost','pads','spin','hammer','hills','climb','loop2','zig','helter'];
  add(16);line(3);add(12);
+ const CARE=['beam'];if(level>4)CARE.push('seesaw');if(level>6)CARE.push('tilt');if(level>8)CARE.push('bridge');
+ const STRAIGHT=new Set(['slope','humps','climb','hills']);let careN=0;
  const N=Math.min(5+lv,14)+(lv%5?0:3),CI=N<12?2:5,G=!S.math?[]:N<8?[N>>1]:[1,N-3];let last='';
- const gatePiece=()=>{add(6,(p,t)=>p.w=8+3*smooth(t));add(52,p=>p.w=11);gates.push({s:T.length,x,y});add(4,p=>p.w=11);line(5);add(16,p=>p.w=11);add(6,(p,t)=>p.w=11-3*smooth(t));checks.push(T.length+2);add(8)};
- for(let i=0;i<N;i++){let k=i===1?'loop':i===3?'split':i===0?INTRO[level]||'':i===N-2&&lv>1?'mega':'';if(i===CI&&S.math&&lv>1){cnt={need:3+Math.floor(r()*(S.math>1||S.sub>0?5:3)),stars:[],n:0,done:false};pc.count();checks.push(T.length+2);add(8)}while(!k||k===last&&i)k=pool[Math.floor(r()*pool.length)];pcs.push([T.length,k]);pc[k]();last=k;if(i<N-1){checks.push(T.length+2);add(8);if(i===0||i===N-3&&N>8)pows.push({s:T.length-4,t:PK[(level+pows.length)%3]});if(G.includes(i))gatePiece()}}
- add(10);finish=T.length;add(26,(p,t)=>p.w=8+4*Math.min(1,t*3));
+ const gatePiece=()=>{NB=1;add(6,(p,t)=>p.w=8+3*smooth(t));add(52,p=>p.w=11);gates.push({s:T.length,x,y});add(4,p=>p.w=11);line(5);add(16,p=>p.w=11);add(6,(p,t)=>p.w=11-3*smooth(t));checks.push(T.length+2);NB=0;add(8)};
+ for(let i=0;i<N;i++){let k=i===1?'loop':i===3?'split':i===0?INTRO[level]||'':i===N-2&&lv>1?'mega':lv>1&&(i===2||lv>4&&i===N-4||lv>9&&i===5)?CARE[(CARE.length-1+careN++*(1+lv))%CARE.length]:'';if(i===CI&&S.math&&lv>1){cnt={need:3+Math.floor(r()*(S.math>1||S.sub>0?5:3)),stars:[],n:0,done:false};NB=1;pc.count();NB=0;checks.push(T.length+2);add(8)}while(!k||k===last&&i)k=pool[Math.floor(r()*pool.length)];pcs.push([T.length,k]);NB=STRAIGHT.has(k)?0:1;pc[k]();NB=0;last=k;if(i<N-1){checks.push(T.length+2);{const x0=x,d=(r()<.5?-1:1)*Math.min(2.5,.8+level*.17);add(4);add(20,(p,t)=>p.x=x0+d*smooth(t));add(4)}if(i===0||i===N-3&&N>8)pows.push({s:T.length-4,t:PK[(level+pows.length)%3]});if(G.includes(i))gatePiece()}}
+ NB=1;add(10);finish=T.length;add(26,(p,t)=>p.w=8+4*Math.min(1,t*3));
  {const f=1-Math.min(.25,level*.013);for(const p of T)if(p.w<10.5&&!p.keep)p.w=Math.max(3.4,p.w*f)}
- trk=T;build(lv)}
+ {const A=Math.max(0,Math.min(4.5,(level-2)*.5)),lam=18,ph=r()*6,n=T.length,d=new Array(n).fill(99);let c=99;for(let i=0;i<n;i++){c=T[i].nb||T[i].gap||i<30?0:c+1;d[i]=c}c=99;for(let i=n-1;i>=0;i--){c=T[i].nb||T[i].gap?0:c+1;d[i]=Math.min(d[i],c)}
+  const off=[0];for(let i=0;i<n;i++)off.push(off[i]+smooth(Math.min(1,d[i]/9))*A/lam*Math.cos(i/lam+ph));for(let i=0;i<n;i++)T[i].x+=off[i];for(const q of loops)q.x+=off[q.s];for(const q of splits)q.x+=off[q.a];for(const q of gates)q.x+=off[q.s]}
+ trk=T;for(const m of movers){m.x0=T[m.a].x;m.y0=T[m.a].y}build(lv)}
+const SLOWC=[new THREE.Color('#ffd84a'),new THREE.Color('#fff7dc')];
+/* moving parts: the see-saw tips once the ball is past its middle, the deck rocks from side to side and slides the ball downhill, the bridge swings and carries the ball */
+function moveStep(dt){let onTilt=false;for(const m of movers){const on=!B.air&&!B.fell&&B.s>=m.a-.5&&B.s<=m.b+.5&&(mode==='play'||mode==='win');
+  if(m.t==='saw'){const want=B.s>m.mid&&B.s<m.b+40?1:B.s<m.a?-1:m.tau<0?-1:1;m.tau+=Math.max(-dt*2.4,Math.min(dt*2.4,want-m.tau));const half=(m.b-m.a)/2;for(let i=m.a;i<=m.b;i++)trk[i].y=m.y0+m.h/2-(i-m.mid)/half*(m.h/2)*m.tau;if(m.g)m.g.rotation.x=Math.atan2(-m.h*m.tau,m.b-m.a)}
+  else if(m.t==='tilt'){m.phi=m.A*Math.sin(clock*m.sp+m.ph);if(m.g)m.g.rotation.z=m.phi;if(on){B.x-=Math.sin(m.phi)*13*dt;B.oy=(B.x-m.x0)*Math.sin(m.phi);onTilt=true}}
+  else{const xo=m.A*Math.sin(clock*m.sp+m.ph),dx=xo-m.xo;m.xo=xo;for(let i=m.a;i<=m.b;i++)trk[i].x=m.x0+xo;if(m.g)m.g.position.x=m.x0+xo;if(on)B.x+=dx}}
+ if(onTilt)tilted=true;else if(tilted){tilted=false;if(!B.loop)B.oy=0}}
+let tilted=false;
 function build(level){viewDirty=true;
  if(world){scene.remove(world);world.traverse(o=>{if(!o.geometry?.keep)o.geometry?.dispose();o.material?.map?.dispose();if(o.material&&!o.material.keep)o.material.dispose()})}scene.background?.dispose?.();conf=[];
  world=new THREE.Group();scene.add(world);L=level;const W=WORLDS[U('world')|0],th=W?W.th:THEMES[Math.floor((level-1)/2)%THEMES.length];
@@ -321,8 +339,8 @@ function build(level){viewDirty=true;
  scene.background=new THREE.CanvasTexture(g);scene.fog=new THREE.Fog(th.sky[1],55,190);sea.material.color.set(th.sea);
  const pos=[],col=[],C=[th.a,th.b,th.e,'#dfe8f2'].map(c=>new THREE.Color(c)),RC=th.rain?.map(c=>new THREE.Color(c));
  const quad=(a,b,c,d,k)=>{for(const p of[a,b,c,a,c,d]){pos.push(...p);col.push(k.r,k.g,k.b)}};const quad0=quad,pos2=[],col2=[],quad2=(a,b,c,d,k)=>{for(const p of[a,b,c,a,c,d]){pos2.push(...p);col2.push(k.r,k.g,k.b)}};
- for(let i=0;i<trk.length-1;i++){const a=trk[i],b=trk[i+1];if(a.gap||b.gap)continue;
-  const fin=i>=finish&&i<finish+4,z0=-i,z1=-i-1,al=a.x-a.w/2,ar=a.x+a.w/2,bl=b.x-b.w/2,br=b.x+b.w/2,e=.45,top=RC?RC[(i>>2)%RC.length]:C[(i>>2)&1];
+ for(let i=0;i<trk.length-1;i++){const a=trk[i],b=trk[i+1];if(a.gap||b.gap||a.dyn||b.dyn)continue;
+  const fin=i>=finish&&i<finish+4,z0=-i,z1=-i-1,al=a.x-a.w/2,ar=a.x+a.w/2,bl=b.x-b.w/2,br=b.x+b.w/2,e=.45,top=a.slow?SLOWC[(i>>1)&1]:RC?RC[(i>>2)%RC.length]:C[(i>>2)&1];
   if(fin){for(let k=0;k<8;k++){const f=(l,r,t)=>l+(r-l)*t;quad([f(al,ar,k/8),a.y,z0],[f(al,ar,(k+1)/8),a.y,z0],[f(bl,br,(k+1)/8),b.y,z1],[f(bl,br,k/8),b.y,z1],new THREE.Color((k+i)%2?'#ffffff':'#22304f'))}}
   else quad([al+e,a.y,z0],[ar-e,a.y,z0],[br-e,b.y,z1],[bl+e,b.y,z1],top);
   for(const[h,quad]of[[.12,quad0],[.9,quad2]])for(const[p0,p1,o0,o1]of[[al,bl,al+e,bl+e],[ar-e,br-e,ar,br]]){quad([p0,a.y+h,z0],[o0,a.y+h,z0],[o1,b.y+h,z1],[p1,b.y+h,z1],C[2]);quad([o0,a.y+h,z0],[o0,a.y-.05,z0],[o1,b.y-.05,z1],[o1,b.y+h,z1],C[2]);quad([p0,a.y-.05,z0],[p0,a.y+h,z0],[p1,b.y+h,z1],[p1,b.y-.05,z1],C[2])}
@@ -344,6 +362,11 @@ function build(level){viewDirty=true;
  for(const c of coins){const t=at(c.s);c.x=t.x+c.o;c.y=(c.h?trk[Math.floor(c.s)]?.y??t.y:t.y)+1.05+c.h*.9;c.m=put(cg,cm,c.x,c.y,-c.s);c.m.rotation.x=Math.PI/2;c.hit=false;for(const s of[1,-1]){const f=put(csg,csm,0,s*.096,0,c.m);f.rotation.x=-s*Math.PI/2;f.castShadow=false}}
  liveCoins=coins.slice();coinSpin=0;
  const om=mat(th.ob),wm=mat('#ffffff');
+ {const ym=mat('#ffd84a'),dm=mat('#ff8a3d');for(let i=1;i<trk.length;i++)if(trk[i].slow&&!trk[i-1].slow){const t=trk[i];for(const s of[-1,1]){put(new THREE.CylinderGeometry(.16,.16,3.2,8),wm,t.x+s*(t.w/2+.5),t.y+1.6,-i);const d=put(new THREE.BoxGeometry(1.25,1.25,.14),ym,t.x+s*(t.w/2+.5),t.y+3.5,-i);d.rotation.z=Math.PI/4;const e=put(new THREE.BoxGeometry(.2,.62,.18),dm,0,.1,0,d);e.rotation.z=-Math.PI/4;e.castShadow=false}}
+  for(const m of movers){const len=m.b-m.a+2,g=m.g=new THREE.Group(),mid=(m.a+m.b)/2;m.mid=mid;world.add(g);const pl=put(new THREE.BoxGeometry(m.w,.4,len),ym,0,-.2,0,g);pl.receiveShadow=true;for(const z of[-len/2+.5,0,len/2-.5])put(new THREE.BoxGeometry(m.w+.04,.42,.8),wm,0,-.2,z,g).castShadow=false;for(const s of[-1,1])put(new THREE.BoxGeometry(.3,.5,len),dm,s*(m.w/2-.15),-.15,0,g).castShadow=false;
+   if(m.t==='saw'){g.position.set(m.x0,m.y0+m.h/2,-mid);const st=put(new THREE.CylinderGeometry(.7,.7,m.w+1.2,14),wm,m.x0,m.y0+m.h/2-1,-mid);st.rotation.z=Math.PI/2;for(const s of[-1,1])put(new THREE.CylinderGeometry(.5,.8,30,10),wm,m.x0+s*(m.w/2+.3),m.y0+m.h/2-16,-mid).castShadow=false;m.tau=-1}
+   else{g.position.set(m.x0,m.y0,-mid);const un=put(new THREE.CylinderGeometry(.5,.5,len-2,10),wm,m.t==='tilt'?m.x0:0,m.t==='tilt'?m.y0-.75:-.75,m.t==='tilt'?-mid:0,m.t==='tilt'?world:g);un.rotation.x=Math.PI/2;un.castShadow=false}}}
+ moveStep(0);
  for(const o of obs){const t=at(o.s);o.cx=t.x;o.y=t.y;o.g=new THREE.Group();o.g.position.set(t.x+o.o,t.y,-o.s);world.add(o.g);
   if(o.t==='hammer'){for(const s of[-1,1])put(new THREE.CylinderGeometry(.28,.28,7.4,10),wm,s*5.3,3.7,0,o.g);const bm=put(new THREE.CylinderGeometry(.28,.28,11,10),wm,0,7.3,0,o.g);bm.rotation.z=Math.PI/2;o.arm=new THREE.Group();o.arm.position.y=7.3;o.g.add(o.arm);put(new THREE.CylinderGeometry(.16,.16,5.2,8),wm,0,-2.6,0,o.arm);put(new THREE.SphereGeometry(1.15,18,14),om,0,-6.1,0,o.arm)}
   else if(o.t==='spin'){put(new THREE.CylinderGeometry(.7,.9,1.5,20),wm,0,.75,0,o.g);o.arm=new THREE.Group();o.g.add(o.arm);const a=put(new THREE.CylinderGeometry(.38,.38,4.4,14),om,0,.85,0,o.arm);a.rotation.z=Math.PI/2;for(const s of[-1,1])put(new THREE.SphereGeometry(.6,16,12),wm,s*2.2,.85,0,o.arm)}
@@ -466,7 +489,7 @@ const camP=new THREE.Vector3(),camL=new THREE.Vector3();
 function camGoal(){const wide=cam.aspect>1;if(mode==='home')return[[B.x+1.2,B.y+2.300,-B.s+(wide?7:8.5)],[B.x,B.y-(wide?1.1:.6),-B.s-4]];const y=Math.max(B.y,refY-2),A=[B.x*.75+at(B.s+4).x*.25,y+5.6,-B.s+9.5],Q=[B.x*.5+at(B.s+12).x*.5,y-.2,-B.s-9];{const hi=B.loop?0:Math.max(0,Math.min(1,(B.y-at(B.s).y-2.5)/7));A[1]+=2.2*hi;A[2]+=6*hi;Q[1]-=3*hi}if(lz>.01&&lastLp){const l=lastLp,la=[l.x-2.6,l.y+6.2,-l.s+14.5],lb=[l.x,l.y+LR*.8,-l.s-2];for(let i=0;i<3;i++){A[i]+=(la[i]-A[i])*lz;Q[i]+=(lb[i]-Q[i])*lz}}return[A,Q]}
 function snapCam(){const[a,b]=camGoal();camP.set(...a);camL.set(...b)}
 const ax=new THREE.Vector3(),qt=new THREE.Quaternion();
-function step(dt){clock+=dt;
+function step(dt){clock+=dt;moveStep(dt);
  for(const o of obs){if(o.t==='slider')o.o=Math.sin(clock*o.sp+o.ph)*2.4,o.g.position.x=o.cx+o.o;if(o.t==='spin')o.an=clock*o.sp+o.ph,o.arm.rotation.y=o.an;if(o.t==='hammer'){const a=Math.sin(clock*o.sp+o.ph)*.62;o.arm.rotation.z=a;o.o=Math.sin(a)*6.1}}
  if(cnt)for(const q of cnt.stars)if(!q.hit)q.m.rotation.y=clock*2.4;
  if(mode!=='play'&&mode!=='win')return;
@@ -476,8 +499,8 @@ function step(dt){clock+=dt;
   qt.setFromAxisAngle(ax.set(-1,0,0),dt*30*(1+lo.push)/.95);ball.quaternion.premultiply(qt);
   if(lo.t>=1){B.loop=null;B.oy=B.oz=0;B.vy=0;B.air=false;B.v=24+8*lo.best;B.zip=1;B.s=lp.s+.02;if(lo.best>.4){sparkle({x:B.x,y:B.y+1,s:B.s});tone(500,.35,'sawtooth',.07,1800)}}return}
  B.zip+=((keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0))*dt*2;B.zip=Math.max(0,Math.min(1,B.zip-dt*.22));
- const ask=mode==='play'&&cur&&!cur.done,fastV=(16+Math.min(8,HL*.3))*(1+.45*B.zip),slowV=ask?cur.wait>0||cur.think>0?0:cur.tries?5:PACE[S.math]||7:0,top=mode==='win'?0:ask?slowV+(fastV-slowV)*Math.min(1,B.zip*2.5):fastV,ox=B.x,os=B.s;
- if(!B.air||mode==='play')B.v+=(top-B.v)*Math.min(1,dt*(B.v>top?ask?4:.7:B.zip>0?2.6:B.v<6?3:1.6));
+ const ask=mode==='play'&&cur&&!cur.done,fastV=(16+Math.min(8,HL*.3))*(1+.45*B.zip),slowV=ask?cur.wait>0||cur.think>0?0:cur.tries?5:PACE[S.math]||7:0,top=mode==='win'?0:ask?slowV+(fastV-slowV)*Math.min(1,B.zip*2.5):fastV,ox=B.x,os=B.s,careful=mode==='play'&&!!(trk[Math.floor(B.s)]?.slow||trk[Math.min(trk.length-1,Math.floor(B.s)+6)]?.slow),topV=careful?Math.min(top,7.5*(1+.25*B.zip)):top;
+ if(!B.air||mode==='play')B.v+=(topV-B.v)*Math.min(1,dt*(B.v>topV?ask||careful?4:.7:B.zip>0?2.6:B.v<6?3:1.6));
  B.want+=((keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0))*dt*9;
  const d=B.want*Math.min(1,dt*34);B.x+=d+B.kx*dt;B.want-=d;B.kx*=Math.max(0,1-dt*5);B.s+=B.v*dt;
  for(const lp of loops)if(mode==='play'&&B.s>lp.s-9&&B.s<lp.s){B.x+=(lp.x-2.2-B.x)*Math.min(1,dt*6);B.want=0}
@@ -613,6 +636,6 @@ function decoCandy(put,r,x,low,z,R0){const gm=mat(GUM[Math.floor(r()*5)]),g=put(
  if(!swirl){const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,128,128);q.strokeStyle='#ff5a9d';q.lineWidth=11;q.beginPath();for(let a=0;a<25;a+=.1){const d=a*2.5;q.lineTo(64+Math.cos(a)*d,64+Math.sin(a)*d)}q.stroke();swirl=c}
  const h=9+r()*8,lx=x+(r()-.5)*R0*2.4,lz=z+R0+2+r()*4,st=put(new THREE.CylinderGeometry(.32,.32,h,8),mat('#ffffff'),lx,low+h/2,lz),d=put(new THREE.CylinderGeometry(3,3,.7,26),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(swirl),emissive:0x332233}),lx,low+h+2,lz);d.rotation.x=Math.PI/2;st.castShadow=d.castShadow=false}
 checkTime();home();if(!S.grade)$('grade').hidden=false;requestAnimationFrame(frame);
-window.__g={B,S,start,home,win,sparkle,get got(){return got},set got(v){got=v},get mem(){return R.info.memory},get obs(){return obs},get coins(){return coins},get mode(){return mode},get fin(){return finish},step,get trk(){return trk},get gates(){return gates},get splits(){return splits},get loops(){return loops},get pows(){return pows},get pw(){return pw},get hstar(){return hstar},get pcs(){return pcs},get megas(){return megas},get falls(){return falls},get rescue(){return rescue},get bwall(){return bwall},levelMath,get lv(){return[lvQ,lvOK]},set lv(v){[lvQ,lvOK]=v},get hatG(){return hatG},setHat,shopDraw,get sparks(){return sparks},get tryOn(){return tryOn},get hearts(){return hearts},get cnt(){return cnt},get pads(){return pads},get HL(){return HL},learned,askLevel,power,question,clue,at};
+window.__g={B,S,start,home,win,sparkle,get got(){return got},set got(v){got=v},get mem(){return R.info.memory},get obs(){return obs},get coins(){return coins},get mode(){return mode},get fin(){return finish},step,get trk(){return trk},get gates(){return gates},get splits(){return splits},get loops(){return loops},get pows(){return pows},get pw(){return pw},get hstar(){return hstar},get pcs(){return pcs},get movers(){return movers},get megas(){return megas},get falls(){return falls},get rescue(){return rescue},get bwall(){return bwall},levelMath,get lv(){return[lvQ,lvOK]},set lv(v){[lvQ,lvOK]=v},get hatG(){return hatG},setHat,shopDraw,get sparks(){return sparks},get tryOn(){return tryOn},get hearts(){return hearts},get cnt(){return cnt},get pads(){return pads},get HL(){return HL},learned,askLevel,power,question,clue,at};
 }
 </script></body></html>
