@@ -55,7 +55,7 @@ input{font:inherit;font-size:24px;width:130px;min-height:52px;border:3px solid #
 <div id="adult" class="sheet top" style="z-index:10" hidden><div class="card">
 <div id="ask"><h2>Grown-ups only</h2><form id="askform"><label for="ans" id="sum"></label><input id="ans" inputmode="numeric" autocomplete="off"><p id="wrong" role="status"></p><button>Open</button> <button type="button" id="ca2" class="quiet">Cancel</button></form></div>
 <div id="opts" hidden><h2>Play time each day</h2><p id="left"></p><div class="row"><button data-m="0">No limit</button><button data-m="10">10 min</button><button data-m="20">20 min</button><button data-m="30">30 min</button><button data-m="45">45 min</button></div><p>Picking a time starts today's count again. The limit is shared with the other games.</p>
-<h2>Learning</h2><div id="how"></div><p>Her snake is a number. She eats smaller snakes and their numbers are added to hers; bigger ones hunt her. A bite takes about a third of her number, which is shown as a take-away, and a king swallows her back to where that king appeared. Once her number is bigger than the king's, she can eat it. From Grade 3 the king also has a gold number on its tail: making that number exactly lets her win early. Two bites in a row that make a friendly number, such as 10, give a rainbow burst; a rainbow edge shows the match, later and later as she gets good at it. A hunter stops, coils and hisses before it strikes, so it can be dodged. Her snake never stops: the finger only steers, and she swims faster as she grows. For about four seconds after she lets go, nobody starts a hunt. Nothing leaves this iPad.</p>
+<h2>Learning</h2><div id="how"></div><p>Her snake is a number. She eats smaller snakes and their numbers are added to hers; bigger ones hunt her. A bite takes about a third of her number, which is shown as a take-away, and a king swallows her back to where that king appeared. Once her number is bigger than the king's, she can eat it. From Grade 3 the king also has a gold number on its tail: making that number exactly lets her win early. Two bites in a row that make a friendly number, such as 10, give a rainbow burst; a rainbow edge shows the match, later and later as she gets good at it. A hunter stops, coils and hisses before it strikes, so it can be dodged. Her snake never stops: a short slide anywhere on the screen steers her, so there is no need to reach the edges. If an iPad menu opens while she steers, the game waits for the next touch. The other snakes eat small ones too. The finger only steers, and she swims faster as she grows. For about four seconds after she lets go, nobody starts a hunt. Nothing leaves this iPad.</p>
 <h2>Grade</h2><div class="row" id="ag"></div>
 <h2>Music</h2><div class="row"><button data-u="1">On</button><button data-u="0">Off</button></div>
 <h2>How fierce the snakes are</h2><div class="row"><button data-f="1">Gentle</button><button data-f="4">Just right</button><button data-f="8">Fierce</button></div>
@@ -338,7 +338,7 @@ let age=0,knocks=0;const ease=()=>Math.min(4,knocks/2);
 function setWeak(){weak=0;if(S.grade<4||!boss)return;const q=qq(),top=Math.min(boss.val-q,me.val*2-q);if(top>me.val+q)weak=me.val+q*RI(Math.ceil((top-me.val)/q*.4),Math.floor((top-me.val)/q))}
 function addKing(){const q=qq();let v=Math.round(G[S.grade].K[stage]*scale());if(v>25)v=Math.round(v/5)*5;v=rq(Math.max(v,me.val+Math.max(cap(),me.val*.12)));const[x,y]=spot(Math.min(2100,Math.max(800,Math.hypot(VW,VH)/2/cam.z+250)));boss=new Snake(x,y,v,'boss',{boss:stage+1,th:0});lay(boss,x,y,Math.atan2(me.y-y,me.x-x));full=0;checkVal=me.val;checkLen=me.len;kingAt=now+(stage?1.5:5);setWeak();show={k:'king-front',t:2.1,n:v};sfx.roar()}
 function crumb(x,y,big){if(x===undefined)[x,y]=spot(0);crumbs.push({x,y,k:pick(FOOD),big,s:R(15,20)*(big?1.5:1)*(.65+.35*grow())})}
-function start(){clearSteering();hush();queue=[];const g=G[S.grade];mode='play';S.round++;stage=0;boss=null;me=null;me=new Snake(0,0,g.start,S.use.skin,{hat:S.use.hat,safe:3,me:1,len:13});me.r=26+58*.1;lay(me,0,0,-.6);foes=[];crumbs=[];goods=[];parts=[];texts=[];loose=turnT=bites=hurt=deaths=got=combos=age=dead=winAt=told=full=weak=knocks=0;eq=pair=show=null;best=me.val;lastSay=-99;huntAt=now+5;powAt=now+4;power={rainbow:0,magnet:0,zoom:0,shield:0,ice:0,giant:0};hold=0;cam={x:0,y:0,z:Math.min(VW,VH)/920,sh:0};setPlace(Math.floor((S.round-1)/2));
+function start(){resting=false;clearSteering();hush();queue=[];const g=G[S.grade];mode='play';S.round++;stage=0;boss=null;me=null;me=new Snake(0,0,g.start,S.use.skin,{hat:S.use.hat,safe:3,me:1,len:13});me.r=26+58*.1;lay(me,0,0,-.6);foes=[];crumbs=[];goods=[];parts=[];texts=[];loose=turnT=bites=hurt=deaths=got=combos=age=dead=winAt=told=full=weak=knocks=0;eq=pair=show=null;best=me.val;lastSay=-99;huntAt=now+5;powAt=now+4;power={rainbow:0,magnet:0,zoom:0,shield:0,ice:0,giant:0};hold=0;cam={x:0,y:0,z:Math.min(VW,VH)/920,sh:0};setPlace(Math.floor((S.round-1)/2));
  for(let i=0;i<170;i++)crumb();S.ph??=3;addKing();for(let i=0;i<7;i++)addFoe(snack(),i<2?380:760);for(let i=0;i<7;i++)good('coin');
  for(const q of['home','over','shop'])$(q).hidden=true;$('hud').hidden=false;guide=S.seen<3?5:0;S.seen++;save();crowns();bank()}
 function good(k){const[x,y]=spot(k==='coin'?260:420,k==='coin'?9999:1500);goods.push({k,x,y,t:R(6)})}
@@ -368,21 +368,22 @@ function die(b){dead=1;deaths++;if(b.boss)show={k:'king-bite',t:1.25};hurt++;goT
 function eatKing(){const b=boss;hold=.16;me.mouth=1;me.bulge=0;sfx.gulp();later(()=>sfx.boss(),200);cam.sh=.6;b.seg.forEach((g,i)=>{if(i%3===0)burst(g[0],g[1],4,'stars',300);if(i%2===0)crumb(g[0]+R(-25,25),g[1]+R(-25,25),1)});for(const f of foes.filter(f=>f.val>=b.val)){burst(f.x,f.y,10,'stars');foes.splice(foes.indexOf(f),1)}stage++;knocks=0;boss=null;full=0;weak=0;me.len+=12;me.pop=1;me.safe=3;pay(4*stage);crowns();
  if(stage===KINGS){winAt=now+12;power.rainbow=12;power.magnet=12;power.giant=12;for(const f of foes.filter(f=>f.val>=me.val)){burst(f.x,f.y,8);foes.splice(foes.indexOf(f),1)}for(let i=0;i<40;i++)crumb(...spot(200,1500),1);return}later(()=>mode==='play'&&addKing(),2000)}
 function finish(){clearSteering();mode='over';S.sk=clamp(S.sk+(hurt<8?.5:hurt>14?-.5:0),0,8);S.dn=clamp((S.dn??3)+(hurt<4?1:hurt>10?-1:0),0,9);pay(10);if(best>(S.best2||0))S.best2=best;save();$('ostars').innerHTML=row5();$('ot').textContent='You grew to '+fmt(best)+'!';$('ov').innerHTML='<span class="coin"></span>+'+got;$('over').hidden=false;chat('Look how big you grew!')}
-function home(){viewDirty=true;clearSteering();hush();queue=[];mode='home';for(const q of['over','shop','hud'])$(q).hidden=true;$('home').hidden=false;save();bank();foes=[];boss=null;me=null;me=new Snake(0,0,20,S.use.skin,{hat:S.use.hat,me:1,len:26});me.r=40;goods=[];parts=[];eq=null;setPlace(Math.floor(S.round/2));crumbs=[];for(let i=0;i<46;i++)crumb(R(-900,900),R(-700,700));for(let i=0;i<120;i++)update(.025)}
+function home(){resting=false;viewDirty=true;clearSteering();hush();queue=[];mode='home';for(const q of['over','shop','hud'])$(q).hidden=true;$('home').hidden=false;save();bank();foes=[];boss=null;me=null;me=new Snake(0,0,20,S.use.skin,{hat:S.use.hat,me:1,len:26});me.r=40;goods=[];parts=[];eq=null;setPlace(Math.floor(S.round/2));crumbs=[];for(let i=0;i<46;i++)crumb(R(-900,900),R(-700,700));for(let i=0;i<120;i++)update(.025)}
 
 /* ---------- each frame ---------- */
 /* at the edge of the blanket she turns before she touches it and swims along it. To turn back, or out of a corner, she loops inwards first and sticks to that for a moment, so she never stalls against the edge */
 let loose=0,turnA=0,turnT=0;function along(a,held){if(now<turnT)return turnA;const L=W-me.r,m=me.r*(held?1.1:3),c=Math.cos(a),n=Math.sin(a),X=me.x>L-m&&c>0?1:me.x<-L+m&&c<0?-1:0,Y=me.y>L-m&&n>0?1:me.y<-L+m&&n<0?-1:0;if(!X&&!Y)return a;
  const ha=Math.cos(me.a),hn=Math.sin(me.a),side=v=>v<0?-1:1,stick=(u,v,t)=>{turnT=now+t;return turnA=Math.atan2(v,u)};
  if(X&&Y)return Math.abs(ha)>Math.abs(hn)?stick(-X*.5,-Y,.7):stick(-X,-Y*.5,.7);
- if(X){const w=side(Math.abs(n)>.3?n:hn);return w!==side(hn)&&Math.abs(hn)>.5?stick(-X,w*.4,.3):Math.atan2(w,held?0:-X*.35)}
- const w=side(Math.abs(c)>.3?c:ha);return w!==side(ha)&&Math.abs(ha)>.5?stick(w*.4,-Y,.3):Math.atan2(held?0:-Y*.35,w)}
+ /* swimming along one edge straight into the next one: loop back inwards */
+ if(X){const w=side(Math.abs(n)>.3?n:hn);if(w*me.y>L-me.r*1.5)return stick(-X,-w*.6,.7);return w!==side(hn)&&Math.abs(hn)>.5?stick(-X,w*.4,.3):Math.atan2(w,held?0:-X*.35)}
+ const w=side(Math.abs(c)>.3?c:ha);if(w*me.x>L-me.r*1.5)return stick(-w*.6,-Y,.7);return w!==side(ha)&&Math.abs(ha)>.5?stick(w*.4,-Y,.3):Math.atan2(held?0:-Y*.35,w)}
 function update(dt){now+=dt;for(const q of queue.filter(q=>q[0]<=now)){queue.splice(queue.indexOf(q),1);q[1]()}if(hold>0){hold-=dt;return}
  if(mode==='home'||mode==='shop'){const t=now*.8,sh=mode==='shop';me.skin=try_.skin||S.use.skin;me.hat=try_.hat||S.use.hat;const ax=Math.min(VW*.27,330),x=Math.sin(t)*ax,y=Math.sin(t*2)*(sh?50:Math.min(75,VH*.09));me.a=Math.atan2(y-me.y,x-me.x);me.x=x;me.y=y;me.trail(dt);me.mouth=Math.max(0,Math.sin(now*1.3)*1.6-.8);puff(dt);tick(dt);return}
  if(mode!=='play'){tick(dt);me.trail(dt);return}
  age+=dt;if(winAt&&now>winAt){finish();return}guide=Math.max(0,guide-dt*(finger?3:0));for(const k in power)power[k]=Math.max(0,power[k]-dt);me.rain=power.rainbow>0;me.stun=Math.max(0,(me.stun||0)-dt);if(eq&&(eq.t-=dt)<=0)eq=null;if(show&&(show.t-=dt)<=0)show=null;balance(dt);const gw=grow(),V=395*quick();
  /* steering: she never stops. The finger only says which way; letting go keeps her swimming the way she was. Her speed depends on her size, never on how far away the finger is. A quick tap turns her towards that spot, or after that snake */
- const aim_=finger?chase(finger):goTo&&(goTo.o?near2(goTo.o)||(goTo=null):goTo),held=!!(aim_||keys.x||keys.y);
+ const aim_=finger?chase(finger):goTo&&(goTo.o?near2(goTo.o)||(goTo=null):goTo),held=!!(aim_||finger||keys.x||keys.y);
  if(aim_&&!me.stun){const dx=aim_.x-me.x,dy=aim_.y-me.y,d=Math.hypot(dx,dy);if(aim_.hit||d>me.r*1.3)fdir=Math.atan2(dy,dx);else if(!finger)goTo=null}
  if(keys.x||keys.y)fdir=Math.atan2(keys.y,keys.x);
  if(me.stun)fdir=me.a;else fdir=along(fdir,held);
@@ -396,10 +397,17 @@ function update(dt){now+=dt;for(const q of queue.filter(q=>q[0]<=now)){queue.spl
  if(!dead)for(let i=goods.length;i--;){const g=goods[i];g.t+=dt;const d=Math.hypot(me.x-g.x,me.y-g.y),rad=(g.k==='coin'?24:50)*gs();if(d<me.r+rad+50)near=1;if(d<me.r*1.1+rad){goods.splice(i,1);if(g.k==='coin'){pay(1);sfx.coin();burst(g.x,g.y,4,'sparkle',150);later(()=>mode==='play'&&goods.length<9&&good('coin'),4000)}else{if(g.k==='star'){power.rainbow=6;sfx.zoom()}else power[g.k]=g.k==='shield'?15:g.k==='magnet'?8:g.k==='ice'?4:g.k==='giant'?8:6;me.pop=.7;sfx.good();if(g.k==='zoom')sfx.zoom();burst(g.x,g.y,18,'stars')}}}
  near=Math.max(near,hunters(dt,gw,V));if(mode!=='play')return;
  me.mouth+=((near||0)-me.mouth)*Math.min(1,dt*14);puff(dt);tick(dt);
- const z=clamp(Math.min(VW,VH)/(890+prog()*960),.24,1.25);cam.z+=(z-cam.z)*dt*1.5;const lead=(sp>0?60:0)*gw;cam.x+=(me.x+Math.cos(me.a)*lead-cam.x)*Math.min(1,dt*5);cam.y+=(me.y+Math.sin(me.a)*lead-cam.y)*Math.min(1,dt*5);{const ex=Math.max(0,W+110/cam.z-VW/2/cam.z),ey=Math.max(0,W+120/cam.z-VH/2/cam.z);cam.x=clamp(cam.x,-ex,ex);cam.y=clamp(cam.y,-ey,ey)}}
+ const z=clamp(Math.min(VW,VH)/(890+prog()*960),.24,1.25);cam.z+=(z-cam.z)*dt*1.5;const lead=(sp>0?60:0)*gw;cam.x+=(me.x+Math.cos(me.a)*lead-cam.x)*Math.min(1,dt*5);cam.y+=(me.y+Math.sin(me.a)*lead-cam.y)*Math.min(1,dt*5);{const ex=Math.max(0,W-VW*.2/cam.z),ey=Math.max(0,W-VH*.2/cam.z);cam.x=clamp(cam.x,-ex,ex);cam.y=clamp(cam.y,-ey,ey)}}
 let nib=0;const gs=()=>.6+.4*grow();
 /* the other snakes. A bigger one hunts: it chases, coils up with red eyes and a hiss, then strikes in a straight line, and is tired after a miss. That pause is her chance to dodge.
    Nobody starts a hunt while her finger is up. Smaller ones flee when she comes close */
+/* the king and the other bigger snakes eat small ones too, and so does a small one when it is twice as big as its catch, by her rules: what they eat is added to their number. Only where she can see it, never the one she is after or needs for a pair, only while plenty of small ones are about, and each has a limit, so nobody turns into another giant and the king stays within reach */
+let gulps=0;const room=f=>f.boss?(ease()?0:Math.max(3*qq(),rq(f.val*.18)))-(f.fed||0):f.val<me.val?Math.min(f.val/2,cap()-f.val,me.val-qq()-f.val):Math.min(3*cap()-(f.fed||0),me.val+Math.max(cap(),me.val*.5)-f.val);
+function meal(f,gw){const ok=g=>foes.includes(g)&&g.val<me.val&&g.val<=room(f)&&onScreen(g)&&!partner(g)&&!(pair&&g.val===pair.t-pair.n)&&finger?.o!==g&&goTo?.o!==g&&Math.hypot(g.x-me.x,g.y-me.y)>240*gw;
+ if(f.prey){if(ok(f.prey)&&now<f.preyT)return f.prey;f.prey=null;f.eatAt=now+R(2,4)}
+ if(now<(f.eatAt??=now+R(1,3)))return null;f.eatAt=now+.5;if(foes.filter(g=>g.val<me.val&&inView(g)).length<2)return null;
+ let b=null,bd=1000*gw;for(const g of foes){const q=Math.hypot(g.x-f.x,g.y-f.y);if(g!==f&&q<bd&&ok(g)){bd=q;b=g}}f.prey=b;f.preyT=now+6;return b}
+function gobble(f,g){gulps++;foes.splice(foes.indexOf(g),1);burst(g.x,g.y,10,'x',220);f.add(g.val);f.fed=(f.fed||0)+g.val;f.ate={n:g.val,t:1.6};f.bulge=0;f.prey=null;f.mouth=1;f.eatAt=now+(f.boss?R(3,6):R(4,8));sfx.gulp();rate()}
 function hunters(dt,gw,V){let near=0;const dn=S.dn??3,all_=[...foes,...(boss?[boss]:[])],act=all_.filter(f=>HUNT[f.st]);
  if(going&&!dead&&!winAt&&me.safe<=0&&!me.rain&&!power.ice){const dist=f=>Math.hypot(f.x-me.x,f.y-me.y);
   if(boss&&!full&&boss.st==='roam'&&now>kingAt&&dist(boss)<2200*gw){boss.st='hunt';boss.till=now+8;kingAt=now+R(6.5,8.5)-dn*.3+ease()*3;sfx.roar()}
@@ -419,6 +427,8 @@ function hunters(dt,gw,V){let near=0;const dn=S.dn??3,all_=[...foes,...(boss?[bo
     if(!going&&!prey&&d<320*gw){px-=dx/d*2;py-=dy/d*2}if(px||py)f.ta=Math.atan2(py*1.6+Math.sin(f.ta)*.5,px*1.6+Math.cos(f.ta)*.5)}
    else if(!full&&d>900*gw&&going)f.ta=to;
    if(!going&&!prey&&d<(f.boss?900:480)*gw)f.ta=to+Math.PI}
+  if(f.ate&&(f.ate.t-=dt)<=0)f.ate=null;
+  if(f.st==='roam'&&f.mood!=='scared'&&!(f.boss&&full)&&!dead&&!winAt&&!power.ice){const g=meal(f,gw);if(g){const q=Math.hypot(g.x-f.x,g.y-f.y);f.ta=Math.atan2(g.y-f.y,g.x-f.x);sp=(prey?.8:1.1)*V;turn=7;open=q<f.r*5?.9:.15;if(q<f.r*1.5+g.r)gobble(f,g)}}else f.prey=null;
   if(power.ice){f.mood='';sp=0;turn=0;open=0;if(HUNT[f.st]){f.st='roam';f.no=now+5}f.sp=0}else f.move(dt,f.ta,sp,turn);if(f.bulge!==undefined&&(f.bulge+=dt*20)>f.n)f.bulge=undefined;f.mouth+=(open-f.mouth)*Math.min(1,dt*(open>f.mouth?16:5));
   if(dead||d>2600*gw)continue;if(prey&&d<me.r+f.r+70*gw)near=1;
   /* her head on another snake */
@@ -432,7 +442,16 @@ let goTo=null;const food_=f=>f===boss?full:f.val<me.val;
 function aimAt(px,py){const x=(px-VW/2)/cam.z+cam.x,y=(py-VH/2)/cam.z+cam.y;let b={x,y},bd=60/cam.z;for(const f of[...foes,...(boss?[boss]:[])])if(food_(f))for(let i=0;i<f.seg.length;i+=2){const g=f.seg[i],d=Math.hypot(g[0]-x,g[1]-y)-f.r;if(d<bd){bd=d;b={x:g[0],y:g[1],hit:1,o:f}}}return b}
 /* once she has picked something, a still finger keeps her after it, even as the picture slides along underneath */
 function near2(o){if(!(foes.includes(o)||o===boss)||!food_(o))return null;let b=null,bd=1e9;for(const g of o.seg){const d=Math.hypot(g[0]-me.x,g[1]-me.y);if(d<bd){bd=d;b=g}}return{x:b[0],y:b[1],hit:1}}
-function chase(p){if(p.lx===undefined||Math.hypot(p.x-p.lx,p.y-p.ly)>(p.o?30:3)){p.lx=p.x;p.ly=p.y;p.o=aimAt(p.x,p.y).o}const t=p.o&&near2(p.o);if(t)return t;p.o=null;return{x:(p.x-VW/2)/cam.z+cam.x,y:(p.y-VH/2)/cam.z+cam.y}}
+/* steering by small slides: a point trails close behind the finger and she heads the way from that point to the finger. So a short slide anywhere turns her fully, and sliding back from an edge works straight away. A new touch starts by pointing from her to the finger */
+const PULL=()=>48;
+function chase(p){const sx=(me.x-cam.x)*cam.z+VW/2,sy=(me.y-cam.y)*cam.z+VH/2,pull=PULL();if(p.cx===undefined){p.cx=sx;p.cy=sy;p.lx=undefined}
+ let dx=p.x-p.cx,dy=p.y-p.cy,d=Math.hypot(dx,dy);if(d>pull){p.cx=p.x-dx/d*pull;p.cy=p.y-dy/d*pull;dx=p.x-p.cx;dy=p.y-p.cy;d=pull}
+ /* a finger on a snake she can eat means that one, unless the slide is going the other way */
+ if(p.lx===undefined||Math.hypot(p.x-p.lx,p.y-p.ly)>(p.o?30:3)){p.lx=p.x;p.ly=p.y;const o=aimAt(p.x,p.y).o,t=o&&near2(o);p.o=t&&(t.x-me.x)*dx+(t.y-me.y)*dy>0?o:null}
+ const t=p.o&&near2(p.o);if(t)return t;p.o=null;if(d<12)return null;return{x:me.x+dx/d*me.r*9,y:me.y+dy/d*me.r*9}}
+/* an iPad menu slid over the game, or the page lost the finger: everything holds still until the next touch. A normal lift never does this */
+let resting=false;function rest(){if(mode!=='play'||resting)return;clearSteering();keys.x=keys.y=0;resting=viewDirty=true}
+function wake(){if(!resting)return;resting=false;me.safe=Math.max(me.safe,2.5);huntAt=Math.max(huntAt,now+4);kingAt=Math.max(kingAt,now+4);for(const f of[...foes,...(boss?[boss]:[])])if(HUNT[f.st]){f.st='roam';f.lock=false;f.no=now+4}}
 let pf=0;function puff(dt){const t=try_.trail||S.use.trail;if(t==='none'||(pf-=dt)>0)return;pf=.07;const g=me.seg[me.seg.length-1];parts.push({x:g[0]+R(-9,9),y:g[1]+R(-9,9),vx:R(-20,20),vy:R(-20,20),l:1.1,k:t,i:Math.floor(now*9)%6,s:R(13,22)*grow()})}
 function tick(dt){for(let i=parts.length;i--;){const p=parts[i];p.l-=dt;if(p.l<=0){parts.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-dt*2.5;p.vy*=1-dt*2.5}for(let i=texts.length;i--;){texts[i].l-=dt;texts[i].y-=70*dt;if(texts[i].l<=0)texts.splice(i,1)}cam.sh=Math.max(0,cam.sh-dt*2);if(mode!=='play')me.mouth=me.mouth||0}
 function arrow(x,g,col,lab){const sx=(g.x-cam.x)*cam.z+VW/2,sy=(g.y-cam.y)*cam.z+VH/2,m=54,top=topH-60;if(sx>m&&sx<VW-m&&sy>top&&sy<VH-m)return;const px=clamp(sx,m,VW-m),py=clamp(sy,top,VH-m),a=Math.atan2(sy-py||sy-VH/2,sx-px||sx-VW/2);x.save();x.translate(px,py);circ(x,0,0,30,'#fff');circ(x,0,0,25,col);if(lab)lab(x);x.rotate(a);x.fillStyle='#fff';x.beginPath();x.moveTo(42,0);x.lineTo(27,-13);x.lineTo(27,13);x.fill();x.restore()}
@@ -450,14 +469,17 @@ function draw(){const x=ctx;x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle=P.out;x.
  x.globalAlpha=me.safe>0&&!flat?.8+.2*Math.sin(now*22):1;if(!dead)drawSnake(x,me);x.globalAlpha=1;
  if(power.shield&&!dead){const r=me.r*2.1;x.globalAlpha=power.shield<3?.5+.5*Math.sin(now*14):1;x.fillStyle='#8fe3ff3d';x.strokeStyle='#38b6f2';x.lineWidth=me.r*.16;x.beginPath();x.arc(me.x,me.y,r,0,7);x.fill();x.stroke();x.globalAlpha=1}
  if(boss&&full&&!dead)for(let i=0;i<6;i++){const k=(now*1.5+i*.37)%1,a=boss.a+(i%2?1:-1)*(.55+(i>>1)*.5),q=boss.r*(2.5+k*1.5);x.globalAlpha=1-k;x.fillStyle='#4cc3ff';x.strokeStyle='#fff';x.lineWidth=boss.r*.07;x.beginPath();x.ellipse(boss.x+Math.cos(a)*q,boss.y+Math.sin(a)*q,boss.r*.42,boss.r*.25,a,0,7);x.fill();x.stroke();x.globalAlpha=1}
- if(mode==='play'){tags=[];if(!dead)tag(x,me,1);for(const f of list)tag(x,f)}
+ if(mode==='play'){tags=[];if(!dead)tag(x,me,1);for(const f of list)tag(x,f);for(const f of list)if(f.ate){const k=1.6-f.ate.t,z=40/cam.z;x.globalAlpha=Math.min(1,f.ate.t*2);x.font='800 '+z+'px "Baloo 2",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=z*.22;x.strokeStyle='#fff';x.fillStyle='#d3202f';const X=f.x+f.r*3.2,Y=f.y-k*z*.5;x.strokeText('+'+fmt(f.ate.n),X,Y);x.fillText('+'+fmt(f.ate.n),X,Y);x.globalAlpha=1}}
  x.setTransform(DPR,0,0,DPR,0,0);if(mode==='home')cast(x);if(mode!=='play')return;
  /* red edges while something is after her */
  {let h=0;for(const f of[...foes,...(boss?[boss]:[])])if(HUNT[f.st])h=Math.max(h,(f.boss?1:.65)*clamp(1.35-Math.hypot(f.x-me.x,f.y-me.y)/(900*grow()),.25,1));if(h&&!dead){const g=x.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.42,VW/2,VH/2,Math.hypot(VW,VH)*.56);g.addColorStop(0,'#d3001b00');g.addColorStop(1,'#d3001b');x.globalAlpha=h*(.42+.12*Math.sin(now*9));x.fillStyle=g;x.fillRect(0,0,VW,VH);x.globalAlpha=1}}
  if(boss&&!dead&&!inView(boss))arrow(x,boss,full?'#1f9d55':HUNT[boss.st]?(Math.sin(now*16)>0?'#ff2038':'#ffc928'):'#ffc928',c=>{c.drawImage(hat('crown'),-19,-44,38,38);pickPic(c,boss.val,19)});
  const hx=(me.x-cam.x)*cam.z+VW/2,hy=(me.y-cam.y)*cam.z+VH/2;if(eq&&!dead)sum(x,hx,hy);
  if(guide>0&&!finger){const f=foes.filter(f=>f.val<me.val&&onScreen(f)).sort((a,b)=>Math.hypot(a.x-me.x,a.y-me.y)-Math.hypot(b.x-me.x,b.y-me.y))[0],k=(now*.7)%1,tx=f?(f.x-cam.x)*cam.z+VW/2:VW/2,ty=f?(f.y-cam.y)*cam.z+VH/2:VH*.72,px=hx+(tx-hx)*k,py=hy+(ty-hy)*k;circ(x,px,py,34,'#ffffffb0');x.strokeStyle='#e8368f';x.lineWidth=6;x.beginPath();x.arc(px,py,34,0,7);x.stroke();circ(x,px,py,16,'#e8368f')}
- entrance(x)}
+ /* where the finger is, and the way it is pulling */
+ if(finger&&finger.cx!==undefined&&!dead){const f=finger,a=Math.atan2(f.y-f.cy,f.x-f.cx),q=66;x.globalAlpha=.3;x.strokeStyle='#fff';x.lineWidth=5;x.fillStyle='#e8368f';x.beginPath();x.arc(f.x,f.y,q,0,7);x.stroke();x.beginPath();x.arc(f.x,f.y,q,a-.45,a+.45);x.strokeStyle='#e8368f';x.lineWidth=12;x.lineCap='round';x.stroke();x.globalAlpha=1}
+ entrance(x);
+ if(resting){x.fillStyle='#22112e99';x.fillRect(0,0,VW,VH);const px=VW/2,py=VH*.72;circ(x,px,py,64,'#ffffff55');circ(x,px,py,46,'#fff');circ(x,px,py,30,'#e8368f')}}
 /* the king from the front: rises at the top of the screen when it arrives, and its jaws fill the screen when it swallows her */
 function entrance(x){const p=show&&ART[show.k];if(!p)return;const bite=show.k==='king-bite';if(bite){const q=1-show.t/1.25,w=Math.max(VW,VH)*(.35+1.9*q*q),h=w*p.height/p.width;x.globalAlpha=Math.min(1,show.t*5);x.fillStyle='#1a0008';x.globalAlpha*=Math.min(.75,q*2);x.fillRect(0,0,VW,VH);x.globalAlpha=Math.min(1,show.t*5,q*8);x.drawImage(p,VW/2-w/2,VH/2-h*.56,w,h);x.globalAlpha=1;return}
  const e=Math.min(1,(2.1-show.t)*4,show.t*4),w=Math.min(VW*.32,VH*.26),h=w*p.height/p.width,y=topH-106-(1-e)*40+Math.sin(now*40)*2*(show.t>1.2);x.globalAlpha=e;x.drawImage(p,VW/2-w/2,y,w,h);const f=w*.2;x.fillStyle='#ffc928';x.beginPath();x.font='800 '+f+'px "Baloo 2",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';const t=fmt(show.n),tw=x.measureText(t).width+f*.8;rr(x,VW/2-tw/2,y+h-f*.5,tw,f*1.15,f*.4);x.fill();x.fillStyle='#3d1b5e';x.fillText(t,VW/2,y+h+f*.13);x.globalAlpha=1}
@@ -468,7 +490,7 @@ function sum(x,hx,hy){const{a,op,b,c,kind,side}=eq,T=[a,b,c].map(String),f=VW<70
  const n=Math.max(T[0].length,T[1].length+1,T[2].length+(c>=1000?0:0)),w=tall?(n+.9)*d:x.measureText(a+' '+op+' '+b+' = '+c).width+f,h=tall?f*3.3:f*1.5,o=me.r*cam.z*1.6+34+w/2,top=topH-100;
  x.translate(clamp(hx+side*o,w/2+8,VW-w/2-8),clamp(hy,top+h/2,VH-h/2-10));x.scale(pop,pop);x.beginPath();if(kind==='pair'){const g=x.createLinearGradient(-w/2,0,w/2,0);RB.forEach((c,i)=>g.addColorStop(i/5,c));x.fillStyle=g}else x.fillStyle=kind==='bad'?'#d3202f':'#7a35ad';rr(x,-w/2-5,-h/2-5,w+10,h+10,22);x.fill();x.fillStyle='#fff';x.beginPath();rr(x,-w/2,-h/2,w,h,18);x.fill();const C=kind==='bad'?'#d3202f':'#3d1b5e';x.fillStyle=C;
  if(!tall)x.fillText(a+' '+op+' '+b+' = '+c,0,f*.08);else{const R_=w/2-d*.75,row=(t,y)=>[...t].forEach((q,i)=>x.fillText(q,R_-(t.length-1-i)*d,y));row(T[0],-f*1.02);row(T[1],-f*.02);x.fillText(op,-w/2+d*.7,-f*.02);x.fillRect(-w/2+d*.3,f*.5,w-d*.6,4);x.fillStyle=kind==='bad'?C:'#e8368f';row(T[2],f*1.1)}x.restore()}
-let last=0,wasPaused=false;function frame(t){requestAnimationFrame(frame);const dt=clamp((t-last)/1000,0,.05);last=t;const stop=GameVolume.shown()||!$('adult').hidden||!$('bye').hidden||!$('grade').hidden;
+let last=0,wasPaused=false;function frame(t){requestAnimationFrame(frame);const dt=clamp((t-last)/1000,0,.05);last=t;const stop=resting&&mode==='play'||GameVolume.shown()||!$('adult').hidden||!$('bye').hidden||!$('grade').hidden;
  // Keep the paused canvas until a resize, setting or loaded image needs a fresh picture.
  if(stop&&wasPaused&&!viewDirty)return;wasPaused=stop;viewDirty=false;if(!stop)update(dt);draw()}
 
@@ -479,7 +501,7 @@ function releaseTouch(id){try{if(cv.hasPointerCapture(id))cv.releasePointerCaptu
 function clearSteering(){goTo=null;const ids=[...touches.keys()];finger=null;touches.clear();for(const id of ids)releaseTouch(id)}
 // A moving finger can take over from a resting thumb. A new primary pointer also repairs a missed lift.
 cv.addEventListener('pointerdown',e=>{
- if(!canSteer())return;if(e.isPrimary)clearSteering();goTo=null;
+ if(!canSteer())return;wake();if(e.isPrimary)clearSteering();goTo=null;
  const id=e.pointerId,p={id,x:e.clientX,y:e.clientY,ax:e.clientX,ay:e.clientY,ox:e.clientX,oy:e.clientY,t:performance.now(),far:0};touches.set(id,p);
  if(!finger||finger.id===id){finger=p;resetTouchDistance()}try{cv.setPointerCapture(id)}catch{}
 });
@@ -489,11 +511,11 @@ cv.addEventListener('pointermove',e=>{
  if(finger?.id!==id){if(Math.hypot(p.x-p.ax,p.y-p.ay)<16)return;finger=p;resetTouchDistance()}
  if(Math.hypot(p.x-p.ax,p.y-p.ay)>=6)resetTouchDistance(); // a wobbling thumb is not a steering movement
 });
-const endSteering=e=>{const id=e.pointerId,q=touches.get(id);if(q&&finger===q&&e.type==='pointerup'&&!q.far&&performance.now()-q.t<350&&mode==='play'){{const g=aimAt(q.x,q.y);goTo=g.o?{o:g.o}:g}}if(!touches.delete(id))return;if(finger?.id===id){finger=null;resetTouchDistance()}releaseTouch(id)};
+const endSteering=e=>{const id=e.pointerId,q=touches.get(id);if(q&&finger===q&&e.type==='pointerup'&&!q.far&&performance.now()-q.t<350&&mode==='play'){{const g=aimAt(q.x,q.y);goTo=g.o?{o:g.o}:g}}if(!touches.delete(id))return;if(finger?.id===id){finger=null;resetTouchDistance();if(e.type==='pointercancel'&&!touches.size)rest()}releaseTouch(id)};
 for(const n of['pointerup','pointercancel'])addEventListener(n,endSteering,true); // also catch releases outside the canvas if capture fails
 cv.addEventListener('lostpointercapture',endSteering);
-addEventListener('blur',clearSteering);
-const keys={x:0,y:0},KM={ArrowLeft:['x',-1],ArrowRight:['x',1],ArrowUp:['y',-1],ArrowDown:['y',1]};addEventListener('keydown',e=>{const k=KM[e.key];if(k)keys[k[0]]=k[1]});addEventListener('keyup',e=>{const k=KM[e.key];if(k&&keys[k[0]]===k[1])keys[k[0]]=0});
+addEventListener('blur',()=>{clearSteering();rest()});
+const keys={x:0,y:0},KM={ArrowLeft:['x',-1],ArrowRight:['x',1],ArrowUp:['y',-1],ArrowDown:['y',1]};addEventListener('keydown',e=>{const k=KM[e.key];if(k){keys[k[0]]=k[1];if(canSteer())wake()}});addEventListener('keyup',e=>{const k=KM[e.key];if(k&&keys[k[0]]===k[1])keys[k[0]]=0});
 document.addEventListener('touchmove',e=>{if(!e.target.closest('.card,#items'))e.preventDefault()},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
 
 /* ---------- dress up: trying on is free ---------- */
@@ -517,8 +539,8 @@ $('askform').onsubmit=e=>{e.preventDefault();if(+$('ans').value===gate){$('ask')
 function marks(){viewDirty=true;checkTime();const on=(q,f)=>all('#opts '+q,b=>b.setAttribute('aria-pressed',f(b.dataset)));on('[data-m]',d=>+d.m===T.lim);on('[data-g]',d=>+d.g===S.grade);on('[data-u]',d=>!!+d.u===(S.music!==false));on('[data-f]',d=>+d.f===((S.dn??3)<3?1:(S.dn??3)<7?4:8));on('[data-s]',d=>+d.s===(S.sk<3?1:S.sk<6?4:7));$('sn').textContent='Now: '+(S.sk<3?'small.':S.sk<6?'about usual.':'big.');
  const h=$('how');h.textContent='';const row=(a,b)=>{const d=document.createElement('div'),s=document.createElement('b');d.textContent=a;s.textContent=b;d.append(s);h.append(d)};if(!S.grade){row('No rounds played yet','');return}row('Numbers',GN[S.grade]+', up to about '+fmt(G[S.grade].K[4]));row('Biggest she has grown',fmt(S.best2||0));row('Pairs found',S.pairs||0);row('Rounds played',S.round)}
 all('#opts [data-m]',b=>b.onclick=()=>{T.lim=+b.dataset.m;T.used=0;timePending=true;savePlayTime();marks()});all('#opts [data-u]',b=>b.onclick=()=>{S.music=!!+b.dataset.u;save();tune();marks()});all('#opts [data-f]',b=>b.onclick=()=>{S.dn=+b.dataset.f;save();marks()});all('#opts [data-s]',b=>b.onclick=()=>{S.sk=+b.dataset.s;save();marks()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearSteering();save()}});addEventListener('pagehide',()=>{clearSteering();save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearSteering();rest();save()}});addEventListener('pagehide',()=>{clearSteering();save()});
 checkTime();home();requestAnimationFrame(frame);
-window.__sb={get me(){return me},get foes(){return foes},get boss(){return boss},get goods(){return goods},get crumbs(){return crumbs},get st(){return{mode,full,got,stage,bites,hurt,deaths,combos,pair,weak,eq,dead,cam,power,val:me.val,len:me.len,now}},S,update,draw,start,home,addKing,bitten,get finger(){return finger},set finger(v){finger=v},get tags(){return tags}};
+window.__sb={get me(){return me},get foes(){return foes},get boss(){return boss},get goods(){return goods},get crumbs(){return crumbs},get st(){return{mode,full,got,stage,bites,hurt,deaths,combos,pair,weak,eq,dead,cam,power,val:me.val,len:me.len,now,gulps}},S,update,draw,start,home,addKing,bitten,get finger(){return finger},set finger(v){finger=v;if(v&&!v.slide)v.cx=undefined},get resting(){return resting},get tags(){return tags}};
 }
 </script></body></html>
