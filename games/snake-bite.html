@@ -87,7 +87,7 @@ const S=Object.assign({v:2,coins:30,grade:0,sk:3,round:0,best:0,treats:true,off:
 if(S.v<2){S.v=2;S.cmp=[0,0];S.seen=0}const save=()=>store.set('snakebite',S);
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 let T=store.get('playtime',{lim:0,day:dayKey(),used:0}),timeUp=false,gate=0;
-function checkTime(){if(T.day!==dayKey()){T.day=dayKey();T.used=0}const was=timeUp;timeUp=T.lim>0&&T.used>=T.lim*60;if(timeUp&&!was)say('All done for today. Great playing!');$('bye').hidden=!timeUp;if(was!==timeUp)tune();$('left').textContent=T.lim?Math.max(0,Math.ceil((T.lim*60-T.used)/60))+' min left today':'No time limit set'}
+function checkTime(){if(T.day!==dayKey()){T.day=dayKey();T.used=0}const was=timeUp;timeUp=T.lim>0&&T.used>=T.lim*60;if(timeUp&&!was){clearSteering();say('All done for today. Great playing!')}$('bye').hidden=!timeUp;if(was!==timeUp)tune();$('left').textContent=T.lim?Math.max(0,Math.ceil((T.lim*60-T.used)/60))+' min left today':'No time limit set'}
 setInterval(()=>{if(document.hidden||timeUp&&T.day===dayKey())return;T.used++;if(T.used%5===0)store.set('playtime',T);checkTime()},1000);
 let ac,muted=store.get('muted',false);
 function tone(f,t=.12,type='sine',v=.13,to=f,wait=0){if(muted)return;try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+wait;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+t)}catch{}}
@@ -231,7 +231,7 @@ function newVal(){const q=R();return q<.3?goodVal():q<.65?bigVal():q<.88?overVal
 function addFoe(near){const[x,y]=spot(near?420:760);foes.push(new Snake(x,y,newVal(),pick(['g','b','o','y','t','r','purple','bee','candy']),{hat:R()<.35?pick(['party','flowers','bow','chef','shades']):'none',ta:R(6.28),th:0,sp:120}))}
 function addBoss(){const v=bosses[stage];const[x,y]=spot(1000);boss=new Snake(x,y,v,'boss'+stage,{boss:stage+1,name:BN[stage],ta:R(6.28),th:0});}
 function crumb(x,y){if(x===undefined){x=R(-W+40,W-40);y=R(-W+40,W-40)}crumbs.push({x,y,k:pick(FOOD),t:R(6),s:R(15,20)})}
-function start(){hush();queue=[];barKey='';const g=G[S.grade];mode='play';S.round++;stage=0;bosses=g.B[clamp(Math.floor(S.sk/3),0,2)];stage=0;me=new Snake(0,0,g.start+(S.grade===4?RI(0,9):0),S.use.skin,{hat:S.use.hat,safe:3,me:1});bad=0;me.a=-.6;foes=[];crumbs=[];goods=[];parts=[];texts=[];tre=null;ring=eaten=bumps=got=combo=0;best=me.val;left=90;treAt=32;powAt=9;power={rainbow:0,magnet:0,zoom:0};finger=null;hold=0;cam={x:0,y:0,z:Math.min(VW,VH)/780,sh:0};setPlace(Math.floor((S.round-1)/2));boss=null;
+function start(){clearSteering();hush();queue=[];barKey='';const g=G[S.grade];mode='play';S.round++;stage=0;bosses=g.B[clamp(Math.floor(S.sk/3),0,2)];stage=0;me=new Snake(0,0,g.start+(S.grade===4?RI(0,9):0),S.use.skin,{hat:S.use.hat,safe:3,me:1});bad=0;me.a=-.6;foes=[];crumbs=[];goods=[];parts=[];texts=[];tre=null;ring=eaten=bumps=got=combo=0;best=me.val;left=90;treAt=32;powAt=9;power={rainbow:0,magnet:0,zoom:0};hold=0;cam={x:0,y:0,z:Math.min(VW,VH)/780,sh:0};setPlace(Math.floor((S.round-1)/2));boss=null;
  mush=[];strips=[];for(let i=0;i<Math.min(7,S.round);i++){const[x,y]=spot(420);mush.push({x,y,r:R(48,66),t:0})}for(let i=0;i<Math.min(5,1+S.round);i++){const[x,y]=spot(380);strips.push({x,y,a:R(6.28)})}
  for(let i=0;i<440;i++)crumb();for(let i=0;i<26;i++){const a=R(6.28),d=R(90,420);crumb(Math.cos(a)*d,Math.sin(a)*d)}S.help??=3;addBoss();step=0;full=0;nextGoal();for(let i=0;i<9;i++)addFoe(i<4);foes.forEach((f,i)=>f.val=f.show=i<3?goodVal():newVal());for(let i=0;i<20;i++)good('coin');balT=0;
  for(const q of['home','over','shop'])$(q).hidden=true;$('hud').hidden=false;$('treat').hidden=true;guide=S.seen<2?4:0;S.seen++;save();guideSay(S.help>=3);bar()}
@@ -269,8 +269,8 @@ function bump(s){if(me.safe>0||full)return;if(power.rainbow){same(s,1);return}wr
 function eatBoss(){const b=boss;cam.sh=1;hold=.18;me.mouth=1;me.bulge=0;sfx.gulp();later(()=>{sfx.boss()},250);later(()=>sfx.burp(),1100);b.seg.forEach(g=>{burst(g[0],g[1],5,'x',420);for(let i=0;i<2&&crumbs.length<560;i++)crumb(g[0]+R(-70,70),g[1]+R(-70,70))});for(let i=0;i<8;i++){const a=i/8*6.28;good('coin',clamp(b.x+Math.cos(a)*130,-W+60,W-60),clamp(b.y+Math.sin(a)*130,-W+60,W-60))}
  stage++;boss=null;if(stage<3){full=0;step=0;nextGoal()}pay(10*stage,me.x,me.y-60);if(stage===3){chat('All three bosses! Hooray!');left=Math.min(left,2.6);power.rainbow=3;bar();return}left=Math.min(left+15,125);me.safe=2.5;chat('Gulp! You ate the boss!');later(()=>{if(mode==='play'&&!boss&&stage<3){addBoss();later(()=>mode==='play'&&stage<3&&boss&&guideSay(S.help>=3),900)}},1300);bar()}
 function unspill(){S.coins+=spill;spill=0}
-function finish(){unspill();mode='over';const won=stage===3;S.sk=clamp(S.sk+(won?(bad<4?2:bad<9?1:0):stage===0?-1.500:bad>9?-.5:0),-3,12);pay(5+Math.floor(eaten/2));if(best>S.best)S.best=best;save();tre=null;$('treat').hidden=true;$('ostars').innerHTML=[0,1,2].map(i=>i<stage?'★':'<i>★</i>').join('');$('ot').textContent=won?'You ate all three!':'You grew to '+fmt(best)+'!';$('ov').innerHTML='<span class="coin"></span>+'+got;$('over').hidden=false;if(!won){sfx.good();chat(stage?'Great gobbling!':'Look how big you grew!')}}
-function home(){hush();unspill();queue=[];mode='home';for(const q of['over','shop','hud'])$(q).hidden=true;$('home').hidden=false;tre=null;save();bank();me=new Snake(0,0,20,S.use.skin,{hat:S.use.hat,me:1});me.r=40;goods=[];parts=[];setPlace(Math.floor(S.round/2));crumbs=[];for(let i=0;i<46;i++)crumb(R(-900,900),R(-700,700));foes=[];boss=null}
+function finish(){clearSteering();unspill();mode='over';const won=stage===3;S.sk=clamp(S.sk+(won?(bad<4?2:bad<9?1:0):stage===0?-1.500:bad>9?-.5:0),-3,12);pay(5+Math.floor(eaten/2));if(best>S.best)S.best=best;save();tre=null;$('treat').hidden=true;$('ostars').innerHTML=[0,1,2].map(i=>i<stage?'★':'<i>★</i>').join('');$('ot').textContent=won?'You ate all three!':'You grew to '+fmt(best)+'!';$('ov').innerHTML='<span class="coin"></span>+'+got;$('over').hidden=false;if(!won){sfx.good();chat(stage?'Great gobbling!':'Look how big you grew!')}}
+function home(){clearSteering();hush();unspill();queue=[];mode='home';for(const q of['over','shop','hud'])$(q).hidden=true;$('home').hidden=false;tre=null;save();bank();me=new Snake(0,0,20,S.use.skin,{hat:S.use.hat,me:1});me.r=40;goods=[];parts=[];setPlace(Math.floor(S.round/2));crumbs=[];for(let i=0;i<46;i++)crumb(R(-900,900),R(-700,700));foes=[];boss=null}
 
 /* ---------- golden cards: small, skippable puzzles. Right bites pay with growth and rainbow power ---------- */
 const lev=()=>clamp(S.grade+Math.trunc(S.off/3),1,6);
@@ -364,9 +364,26 @@ function draw(){const x=ctx;x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle=P.out;x.
 let last=0;function frame(t){requestAnimationFrame(frame);const dt=clamp((t-last)/1000,0,.05);last=t;const stop=!$('adult').hidden||!$('bye').hidden||!$('grade').hidden;if(!stop)update(dt);draw()}
 
 /* ---------- touch and keys ---------- */
-cv.addEventListener('pointerdown',e=>{finger={x:e.clientX,y:e.clientY,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch{}});
-cv.addEventListener('pointermove',e=>{if(finger&&e.pointerId===finger.id){finger.x=e.clientX;finger.y=e.clientY}});
-for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(finger?.id===e.pointerId)finger=null});
+const touches=new Map(),canSteer=()=>mode==='play'&&!timeUp&&$('adult').hidden&&$('grade').hidden&&!document.hidden;
+const resetTouchDistance=()=>{for(const p of touches.values()){p.ax=p.x;p.ay=p.y}};
+function releaseTouch(id){try{if(cv.hasPointerCapture(id))cv.releasePointerCapture(id)}catch{}}
+function clearSteering(){const ids=[...touches.keys()];finger=null;touches.clear();for(const id of ids)releaseTouch(id)}
+// A moving finger can take over from a resting thumb. A new primary pointer also repairs a missed lift.
+cv.addEventListener('pointerdown',e=>{
+ if(!canSteer())return;if(e.isPrimary)clearSteering();
+ const id=e.pointerId,p={id,x:e.clientX,y:e.clientY,ax:e.clientX,ay:e.clientY};touches.set(id,p);
+ if(!finger||finger.id===id){finger=p;resetTouchDistance()}try{cv.setPointerCapture(id)}catch{}
+});
+cv.addEventListener('pointermove',e=>{
+ const id=e.pointerId,p=touches.get(id);if(!p||!canSteer())return;
+ const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(!dx&&!dy)return;
+ if(finger?.id!==id){if(Math.hypot(p.x-p.ax,p.y-p.ay)<16)return;finger=p;resetTouchDistance()}
+ if(Math.hypot(p.x-p.ax,p.y-p.ay)>=6)resetTouchDistance(); // a wobbling thumb is not a steering movement
+});
+const endSteering=e=>{const id=e.pointerId;if(!touches.delete(id))return;if(finger?.id===id){finger=null;resetTouchDistance()}releaseTouch(id)};
+for(const n of['pointerup','pointercancel'])addEventListener(n,endSteering,true); // also catch releases outside the canvas if capture fails
+cv.addEventListener('lostpointercapture',endSteering);
+addEventListener('blur',clearSteering);
 const keys={x:0,y:0},KM={ArrowLeft:['x',-1],ArrowRight:['x',1],ArrowUp:['y',-1],ArrowDown:['y',1]};addEventListener('keydown',e=>{const k=KM[e.key];if(k)keys[k[0]]=k[1]});addEventListener('keyup',e=>{const k=KM[e.key];if(k&&keys[k[0]]===k[1])keys[k[0]]=0});
 document.addEventListener('touchmove',e=>{if(!e.target.closest('.card,#items'))e.preventDefault()},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
 
@@ -385,13 +402,13 @@ function askGrade(){$('grade').hidden=false;$('gr').hidden=false;$('gok').hidden
 GN.slice(1).forEach((n,i)=>{const b=document.createElement('button');b.innerHTML='<b>'+big(i+1)+'</b>'+n;b.onclick=()=>{gp=i+1;$('gr').hidden=true;$('gok').hidden=false;$('gbig').innerHTML=big(gp)+'<small>'+n+'</small>';say(n+'!')};$('gr').append(b);const a=document.createElement('button');a.textContent=n;a.dataset.g=i+1;a.onclick=()=>{setGrade(i+1);marks()};$('ag').append(a)});
 function setGrade(g){S.grade=g;S.off=0;S.help=3;S.run=0;S.hist=[];save();if(mode==='play'||mode==='over')home()}
 $('gback').onclick=()=>{$('gr').hidden=false;$('gok').hidden=true};$('ggo').onclick=()=>{setGrade(gp);$('grade').hidden=true;start()};
-function openGate(){hush();finger=null;const a=12+Math.floor(R(7)),b=6+Math.floor(R(4));gate=a*b;$('sum').textContent=a+' × '+b+' = ?';$('ans').value='';$('ask').hidden=false;$('opts').hidden=true;$('wrong').textContent='';$('adult').hidden=false}
+function openGate(){hush();clearSteering();const a=12+Math.floor(R(7)),b=6+Math.floor(R(4));gate=a*b;$('sum').textContent=a+' × '+b+' = ?';$('ans').value='';$('ask').hidden=false;$('opts').hidden=true;$('wrong').textContent='';$('adult').hidden=false}
 all('.grown',b=>b.onclick=openGate);$('ca').onclick=$('ca2').onclick=()=>$('adult').hidden=true;
 $('askform').onsubmit=e=>{e.preventDefault();if(+$('ans').value===gate){$('ask').hidden=true;$('opts').hidden=false;marks()}else $('wrong').textContent='Not quite. Try again.'};
 function marks(){checkTime();const on=(q,f)=>all('#opts '+q,b=>b.setAttribute('aria-pressed',f(b.dataset)));on('[data-m]',d=>+d.m===T.lim);on('[data-g]',d=>+d.g===S.grade);on('[data-u]',d=>!!+d.u===(S.music!==false));on('[data-t]',d=>!!+d.t===S.treats);on('[data-s]',d=>+d.s===(S.sk<1?-2:S.sk<5?2:6));$('sn').textContent='Now: '+(S.sk<1?'calm.':S.sk<5?'about usual.':S.sk<9?'quick.':'very quick.');
  const h=$('how');h.textContent='';const row=(a,b)=>{const d=document.createElement('div'),s=document.createElement('b');d.textContent=a;s.textContent=b;d.append(s);h.append(d)};if(!S.grade){row('No rounds played yet','');return}const o=lev()-S.grade;row('Numbers',GN[S.grade]+', up to '+fmt(G[S.grade].B[2][2]));row('Golden cards',GN[lev()]+(o>0?' (moved up)':o<0?' (moved down)':''));if(S.cmp[0])row('Snake bites with a number that fitted',S.cmp[1]+' of '+S.cmp[0]);for(const k in S.stat)row(KIND[k],S.stat[k][1]+' of '+S.stat[k][0]+' right first time');row('Rounds played',S.round)}
 all('#opts [data-m]',b=>b.onclick=()=>{T.lim=+b.dataset.m;T.used=0;store.set('playtime',T);marks()});all('#opts [data-u]',b=>b.onclick=()=>{S.music=!!+b.dataset.u;save();tune();marks()});all('#opts [data-t]',b=>b.onclick=()=>{S.treats=!!+b.dataset.t;save();marks()});all('#opts [data-s]',b=>b.onclick=()=>{S.sk=+b.dataset.s;save();marks()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){finger=null;S.coins+=spill;save();S.coins-=spill}});addEventListener('pagehide',()=>{const n=spill;S.coins+=n;save();S.coins-=n});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearSteering();S.coins+=spill;save();S.coins-=spill}});addEventListener('pagehide',()=>{clearSteering();const n=spill;S.coins+=n;save();S.coins-=n});
 checkTime();home();requestAnimationFrame(frame);
 window.__sb={get me(){return me},get foes(){return foes},get boss(){return boss},get goods(){return goods},get crumbs(){return crumbs},get tre(){return tre},get st(){return{mode,full,goal:aim,left,stage,bumps:bad,eaten,got,val:me.val,cam,power}},S,update,draw,start,home,openTreat,set left(v){left=v},set finger(v){finger=v}};
 }
