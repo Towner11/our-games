@@ -30,8 +30,8 @@ for src in sorted((R / 'games').glob('*.html')):
     packed[D / src.stem / 'index.html'] = h
 for f, h in packed.items():
     f.write_bytes(h.encode())
-for d in sorted(p.parent for p in packed):  # recorded voices, music and sounds sit beside each page
-    for folder, kind in (('voices', 'voice'), ('sounds', 'sounds')):
+for d in sorted(p.parent for p in packed):  # recorded voices, music, sounds and big pictures sit beside each page
+    for folder, kind in (('voices', 'voice'), ('sounds', 'sounds'), ('art', 'rider-art')):
         v, o = R / folder / f'{d.name}.{kind}.js', d / f'{kind}.js'
         if v.exists() and f'{kind}.js' in packed[d / 'index.html']:
             o.write_bytes(v.read_bytes())
