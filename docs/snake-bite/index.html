@@ -347,8 +347,8 @@ function burst(x,y,n,k='x',sp=260){n=Math.ceil(n/2);if(parts.length>70)return;fo
 function pay(n){S.coins+=n;got+=n;bank()}
 function shout(a,op,b,c,kind){eq={a,op,b,c,kind,t:kind==='pair'?2.4:1.9,side:Math.cos(me.a)>0?-1:1}}
 /* a smaller snake: gulp it and add it on. A pair gives the rainbow burst */
-function eat(s){const was=me.val,n=s.val;me.bulge=0;me.mouth=1;hold=.04;sfx.gulp();burst(s.x,s.y,14,'x',240);foes.splice(foes.indexOf(s),1);me.add(n);me.len+=2.4;bites++;pay(1);if(me.val>best)best=me.val;
- if(pair&&pair.t-pair.n===n){const early=now<pair.at+[9,4,1.5,0][S.ph];combos++;S.pairs=(S.pairs||0)+1;if(early||S.ph===3){S.pr=(S.pr||0)+1;if(S.pr>=3){S.pr=0;S.ph=Math.max(1,S.ph-1)}}shout(pair.n,'+',n,pair.t,'pair');power.rainbow=5;me.len+=4;pay(5);sfx.grow();sfx.zoom();burst(me.x,me.y,26,'stars',420);pair=null}
+function eat(s){const was=me.val,n=s.val;me.bulge=0;me.mouth=1;hold=.04;sfx.gulp();burst(s.x,s.y,14,'x',240);foes.splice(foes.indexOf(s),1);me.add(n);me.len+=2.4;bites++;if(bites%3===0)pay(1);if(me.val>best)best=me.val;
+ if(pair&&pair.t-pair.n===n){const early=now<pair.at+[9,4,1.5,0][S.ph];combos++;S.pairs=(S.pairs||0)+1;if(early||S.ph===3){S.pr=(S.pr||0)+1;if(S.pr>=3){S.pr=0;S.ph=Math.max(1,S.ph-1)}}shout(pair.n,'+',n,pair.t,'pair');power.rainbow=5;me.len+=4;pay(2);sfx.grow();sfx.zoom();burst(me.x,me.y,26,'stars',420);pair=null}
  else{if(pair&&now>pair.at+12){S.pr=0;S.ph=Math.min(3,S.ph+1)}shout(was,'+',n,me.val);const t=pairSum(n);pair=t?{n,t,at:now}:null}
  scatter();rate()}
 /* anything she has outgrown that is too big a mouthful for her grade bursts into snacks, so one bite never skips half the round */
@@ -364,7 +364,7 @@ function bitten(s){if(me.safe>0||dead||full&&s.boss)return;if(power.rainbow||pow
  shout(me.val,'−',lose,left,'bad');me.val=me.show=left;me.pop=1;me.safe=2.4;me.wob=.7;me.stun=.35;me.a=fdir=a;me.sp=560*grow();goTo=null;s.bulge=0;const k=Math.max(9,Math.ceil(me.seg.length*.66)),cut=me.seg.splice(k);me.len=Math.min(me.len,k);cut.forEach((g,i)=>{if(i%2===0)crumb(g[0]+R(-20,20),g[1]+R(-20,20),1)});huntAt=now+R(3,5);if(!told){told=.5;chat('Oops! Too big.')}rate()}
 function die(b){dead=1;deaths++;if(b.boss)show={k:'king-bite',t:1.25};hurt++;goTo=null;me.sp=0;b.mouth=1;b.bulge=0;cam.sh=1;sfx.gulp();me.seg.forEach((g,i)=>{if(i%4===0)burst(g[0],g[1],3,'x',300)});later(()=>mode==='play'&&sfx.burp(),600);eq=null;
  later(()=>{if(mode!=='play')return;dead=0;me.val=me.show=checkVal;me.len=Math.max(13,checkLen*.75);const[x,y]=spot(1200);lay(me,x,y,Math.atan2(-y,-x));fdir=me.a;cam.x=x;cam.y=y;me.safe=3;me.pop=1;me.stun=0;power.rainbow=power.zoom=0;foes=foes.filter(f=>Math.hypot(f.x-x,f.y-y)>800*grow());for(const f of foes){f.st='roam';if(f.val>me.val*1.8)f.val=f.show=snack()}if(boss){boss.st='roam';full=0}huntAt=now+5;kingAt=now+8},1300)}
-function eatKing(){const b=boss;hold=.16;me.mouth=1;me.bulge=0;sfx.gulp();later(()=>sfx.boss(),200);cam.sh=.6;b.seg.forEach((g,i)=>{if(i%3===0)burst(g[0],g[1],4,'stars',300);if(i%2===0)crumb(g[0]+R(-25,25),g[1]+R(-25,25),1)});for(const f of foes.filter(f=>f.val>=b.val)){burst(f.x,f.y,10,'stars');foes.splice(foes.indexOf(f),1)}stage++;boss=null;full=0;weak=0;me.len+=12;me.pop=1;me.safe=3;pay(10*stage);crowns();
+function eatKing(){const b=boss;hold=.16;me.mouth=1;me.bulge=0;sfx.gulp();later(()=>sfx.boss(),200);cam.sh=.6;b.seg.forEach((g,i)=>{if(i%3===0)burst(g[0],g[1],4,'stars',300);if(i%2===0)crumb(g[0]+R(-25,25),g[1]+R(-25,25),1)});for(const f of foes.filter(f=>f.val>=b.val)){burst(f.x,f.y,10,'stars');foes.splice(foes.indexOf(f),1)}stage++;boss=null;full=0;weak=0;me.len+=12;me.pop=1;me.safe=3;pay(4*stage);crowns();
  if(stage===KINGS){winAt=now+5;power.rainbow=6;foes.forEach(f=>burst(f.x,f.y,8));foes=[];return}later(()=>mode==='play'&&addKing(),2000)}
 function finish(){clearSteering();mode='over';S.sk=clamp(S.sk+(hurt<8?.5:hurt>14?-.5:0),0,8);S.dn=clamp((S.dn??3)+(hurt<4?1:hurt>10?-1:0),0,9);pay(10);if(best>(S.best2||0))S.best2=best;save();$('ostars').innerHTML=row5();$('ot').textContent='You grew to '+fmt(best)+'!';$('ov').innerHTML='<span class="coin"></span>+'+got;$('over').hidden=false;chat('Look how big you grew!')}
 function home(){viewDirty=true;clearSteering();hush();queue=[];mode='home';for(const q of['over','shop','hud'])$(q).hidden=true;$('home').hidden=false;save();bank();foes=[];boss=null;me=null;me=new Snake(0,0,20,S.use.skin,{hat:S.use.hat,me:1,len:26});me.r=40;goods=[];parts=[];eq=null;setPlace(Math.floor(S.round/2));crumbs=[];for(let i=0;i<46;i++)crumb(R(-900,900),R(-700,700));for(let i=0;i<120;i++)update(.025)}
@@ -406,12 +406,13 @@ function hunters(dt,gw,V){let near=0;const dn=S.dn??3,max=dn<3?1:dn<6?2:3,all_=[
   else if(prey&&!dead&&d<(f.boss?520:290)*gw&&going){f.mood='scared';f.run=(f.run||0)+dt;f.ta=to+Math.PI+Math.sin(f.t*3+f.seed)*.6;sp=V*(f.boss?.66:f.run<2.5?.6:.38);if(Math.abs(f.x)>W-170||Math.abs(f.y)>W-170)f.ta=Math.atan2(-f.y,-f.x);turn=4}
   else{f.run=Math.max(0,(f.run||0)-dt*.5);if(!f.boss){let px=0,py=0;for(const o of foes)if(o!==f){const ax=f.x-o.x,ay=f.y-o.y,q=Math.hypot(ax,ay)||1,g=320*gw;if(q<g){px+=ax/q*(1-q/g);py+=ay/q*(1-q/g)}}
     if(!going&&!prey&&d<320*gw){px-=dx/d*2;py-=dy/d*2}if(px||py)f.ta=Math.atan2(py*1.6+Math.sin(f.ta)*.5,px*1.6+Math.cos(f.ta)*.5)}
-   else if(!full&&d>900*gw)f.ta=to}
+   else if(!full&&d>900*gw&&going)f.ta=to;
+   if(!going&&!prey&&d<(f.boss?900:480)*gw)f.ta=to+Math.PI}
   if(power.ice){f.mood='';sp=0;turn=0;open=0;if(HUNT[f.st]){f.st='roam';f.no=now+5}f.sp=0}else f.move(dt,f.ta,sp,turn);if(f.bulge!==undefined&&(f.bulge+=dt*20)>f.n)f.bulge=undefined;f.mouth+=(open-f.mouth)*Math.min(1,dt*(open>f.mouth?16:5));
   if(dead||d>2600*gw)continue;if(prey&&d<me.r+f.r+70*gw)near=1;
   /* her head on another snake */
   let hit=-1;for(let i=0;i<f.seg.length;i+=2){const g=f.seg[i];if(Math.hypot(me.x-g[0],me.y-g[1])<(me.r*1.05+f.r*(i?.6:.9))*(prey?1.2:.8)){hit=i;break}}
-  if(hit>=0){if(prey){if(f.boss){eatKing();return 1}eat(f);continue}if(f.val===me.val){bounce(f);continue}if(me.safe<=0&&!me.rain){if(hit<3||HUNT[f.st]){bitten(f);if(dead)return 0}else{bounce(f);if(f.st==='roam'&&going){f.st='hunt';f.till=now+5}}continue}}
+  if(hit>=0){if(prey){if(f.boss){eatKing();return 1}eat(f);continue}if(f.val===me.val){bounce(f);continue}if(me.safe<=0&&!me.rain&&(going||HUNT[f.st])){if(hit<3||HUNT[f.st]){bitten(f);if(dead)return 0}else{bounce(f);if(f.st==='roam'&&going){f.st='hunt';f.till=now+5}}continue}}
   /* a hunter's jaws on her: on easy settings the long tail just slides past, on fierce ones most of it counts */
   if(!power.ice&&(f.st==='dash'||f.st==='hunt'))for(let i=0;i<Math.min(20+dn*9,me.seg.length);i+=2)if(Math.hypot(f.x+Math.cos(f.a)*f.r*.6-me.seg[i][0],f.y+Math.sin(f.a)*f.r*.6-me.seg[i][1])<f.r*.7+me.r*.6){bitten(f);if(dead)return 0;break}}
  return near}
@@ -504,6 +505,6 @@ function marks(){viewDirty=true;checkTime();const on=(q,f)=>all('#opts '+q,b=>b.
 all('#opts [data-m]',b=>b.onclick=()=>{T.lim=+b.dataset.m;T.used=0;timePending=true;savePlayTime();marks()});all('#opts [data-u]',b=>b.onclick=()=>{S.music=!!+b.dataset.u;save();tune();marks()});all('#opts [data-f]',b=>b.onclick=()=>{S.dn=+b.dataset.f;save();marks()});all('#opts [data-s]',b=>b.onclick=()=>{S.sk=+b.dataset.s;save();marks()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearSteering();save()}});addEventListener('pagehide',()=>{clearSteering();save()});
 checkTime();home();requestAnimationFrame(frame);
-window.__sb={get me(){return me},get foes(){return foes},get boss(){return boss},get goods(){return goods},get crumbs(){return crumbs},get st(){return{mode,full,stage,bites,hurt,deaths,combos,pair,weak,eq,dead,cam,power,val:me.val,len:me.len,now}},S,update,draw,start,home,addKing,bitten,get finger(){return finger},set finger(v){finger=v},get tags(){return tags}};
+window.__sb={get me(){return me},get foes(){return foes},get boss(){return boss},get goods(){return goods},get crumbs(){return crumbs},get st(){return{mode,full,got,stage,bites,hurt,deaths,combos,pair,weak,eq,dead,cam,power,val:me.val,len:me.len,now}},S,update,draw,start,home,addKing,bitten,get finger(){return finger},set finger(v){finger=v},get tags(){return tags}};
 }
 </script></body></html>
