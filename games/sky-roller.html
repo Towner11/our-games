@@ -60,15 +60,18 @@ button[aria-pressed=true]{background:#ffc928;color:#17325c;box-shadow:0 5px 0 #d
 <h2>Game name</h2><div class="row"><button data-n="Colour Roll">Colour Roll</button><button data-n="Colour Roll Parade">Colour Roll Parade</button></div><button id="closeAdult">Done</button></div>
 </div></div>
 
+<div id="webglError" class="sheet" hidden role="alert"><div class="card"><h2>Oops! This game won’t open.</h2><p>Let’s try another game instead.</p><button type="button" onclick="location.href='../'">Back to games</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(!Object.hasOwn)Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k)</script>
 <script src="voice.js" async></script>
 <script src="sounds.js" async></script>
 <script>
-{
+(()=>{
+const $=i=>document.getElementById(i);
+// If WebGL cannot start, leave the game uninitialised and offer the offline menu.
+let R;try{R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap}catch{$('home').hidden=$('c').hidden=true;$('webglError').hidden=false;return}
 /* ---------- play timer (grown-ups) ---------- */
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const $=i=>document.getElementById(i);
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 let T=store.get('playtime',{lim:0,day:dayKey(),used:0}),timeUp=false,gate=0,viewDirty=true;
 function timerText(){const m=Math.max(0,Math.ceil((T.lim*60-T.used)/60));$('left').textContent=T.lim?m+' min left today':'No time limit set'}
@@ -182,8 +185,6 @@ const RB=['#ff8fb8','#ffc48a','#fff08f','#a5ecb0','#9fd8ff','#cdb0ff'],THEMES=[
  {sky:['#ff8f6b','#ffe3a8'],sea:'#f4a25f',a:'#fff4e0',b:'#ff9fb0',e:'#8a3fb5',land:'#f3d08a',tree:'#3aa76a',ob:'#1f9fb5'},
  {sky:['#ff9ecb','#fff0f7'],sea:'#9fe3dd',rain:RB,a:'#ffffff',b:'#c9b2ff',e:'#ff5fa0',land:'#b5efb0',tree:'#ff86b8',ob:'#25b3a0'},
  {sky:['#141a52','#6b4bb8'],sea:'#232a72',a:'#4a56c8',b:'#3b45a8',e:'#ff6fd0',land:'#3a8a86',tree:'#5ad0a0',ob:'#5ff0d8'}];
-const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,400);
 const hemi=new THREE.HemisphereLight(0xffffff,0x9fc4d8,.72),sun=new THREE.DirectionalLight(0xffffff,.55);
 sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-22,right:22,top:30,bottom:-14,near:1,far:90});sun.shadow.bias=-.0008;
@@ -546,5 +547,5 @@ function decoCandy(put,r,x,low,z,R0){const gm=mat(GUM[Math.floor(r()*5)]),g=put(
  const h=9+r()*8,lx=x+(r()-.5)*R0*2.4,lz=z+R0+2+r()*4,st=put(new THREE.CylinderGeometry(.32,.32,h,8),mat('#ffffff'),lx,low+h/2,lz),d=put(new THREE.CylinderGeometry(3,3,.7,26),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(swirl),emissive:0x332233}),lx,low+h+2,lz);d.rotation.x=Math.PI/2;st.castShadow=d.castShadow=false}
 checkTime();home();if(!S.grade)$('grade').hidden=false;requestAnimationFrame(frame);
 window.__g={B,S,start,home,win,sparkle,get got(){return got},set got(v){got=v},get mem(){return R.info.memory},get obs(){return obs},get coins(){return coins},get mode(){return mode},get fin(){return finish},step,get trk(){return trk},get gates(){return gates},get splits(){return splits},get loops(){return loops},get pows(){return pows},get pw(){return pw},get hstar(){return hstar},get pcs(){return pcs},get megas(){return megas},get falls(){return falls},get rescue(){return rescue},get bwall(){return bwall},levelMath,get lv(){return[lvQ,lvOK]},set lv(v){[lvQ,lvOK]=v},get hatG(){return hatG},setHat,shopDraw,get sparks(){return sparks},get tryOn(){return tryOn},get hearts(){return hearts},get cnt(){return cnt},get pads(){return pads},get HL(){return HL},learned,askLevel,power,question,clue,at};
-}
+})();
 </script></body></html>
