@@ -86,7 +86,7 @@ const fmt=n=>n<1000?''+n:String(n).replace(/\B(?=(\d{3})+$)/g,',');
 const S=Object.assign({v:2,coins:30,grade:0,sk:3,round:0,best:0,treats:true,off:0,hist:[],stat:{},cmp:[0,0],seen:0,has:[],use:{skin:'pink',hat:'bow',trail:'none'}},store.get('snakebite',{}));
 if(S.v<2){S.v=2;S.cmp=[0,0];S.seen=0}const save=()=>store.set('snakebite',S);
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-let T=store.get('playtime',{lim:0,day:dayKey(),used:0}),timeUp=false,gate=0;
+let T=store.get('playtime',{lim:0,day:dayKey(),used:0}),timeUp=false,gate=0,viewDirty=true;
 function checkTime(){if(T.day!==dayKey()){T.day=dayKey();T.used=0}const was=timeUp;timeUp=T.lim>0&&T.used>=T.lim*60;if(timeUp&&!was){clearSteering();say('All done for today. Great playing!')}$('bye').hidden=!timeUp;if(was!==timeUp)tune();$('left').textContent=T.lim?Math.max(0,Math.ceil((T.lim*60-T.used)/60))+' min left today':'No time limit set'}
 setInterval(()=>{if(document.hidden||timeUp&&T.day===dayKey())return;T.used++;if(T.used%5===0)store.set('playtime',T);checkTime()},1000);
 let ac,muted=store.get('muted',false);
@@ -98,7 +98,7 @@ function say(t){if(muted)return;window.GameSounds?.duck(1+String(t).split(' ').l
 function tune(){const g=window.GameSounds;if(!g)return;g.mute(muted);g.setMusic(S.music!==false);g.music(timeUp?null:'main')}$('snd').addEventListener('load',tune);
 const hush=()=>{window.GameVoice?.stop();try{speechSynthesis.cancel()}catch{}};
 const showSnd=()=>all('.snd',b=>b.textContent=muted?'Sound off':'Sound on');all('.snd',b=>b.onclick=()=>{muted=!muted;store.set('muted',muted);if(muted)hush();tune();showSnd();tone(660)});showSnd();tune();
-const bank=()=>all('.bank',b=>b.textContent=S.coins);
+let bankShown;const bank=()=>{if(bankShown===S.coins)return;bankShown=S.coins;all('.bank',b=>b.textContent=S.coins)};
 
 /* ---------- grades: start number, number step, and the three goals of a round. Roughly the BC curriculum: K makes 5 to 10, Grade 1 to 20, Grade 2 to 100, Grade 3 adds two- and three-digit numbers ---------- */
 const GN=['','Kindergarten','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5'];
@@ -118,7 +118,7 @@ const SKIN={pink:{c:['#ff6db3','#ff8ec6']},purple:{c:['#9b5de5','#b583f0']},rain
 /* ---------- painted pictures. List a name in HAVE once pics/<name>.webp sits beside the page; anything missing or not loaded yet uses the drawn version.
    floor = repeating tile; head-<skin> = head seen from above, pointing up, see-through background; food-<name> = one treat ---------- */
 const HAVE=[],ART={};
-for(const n of HAVE){const i=new Image();i.onload=()=>{ART[n]=i;if(n==='floor'&&me)setPlace(placeNow);if(n.startsWith('food-')&&!FOOD.includes(n.slice(5)))FOOD.push(n.slice(5))};i.src='pics/'+n+'.webp'}
+for(const n of HAVE){const i=new Image();i.onload=()=>{ART[n]=i;viewDirty=true;if(n==='floor'&&me)setPlace(placeNow);if(n.startsWith('food-')&&!FOOD.includes(n.slice(5)))FOOD.push(n.slice(5))};i.src='pics/'+n+'.webp'}
 /* ---------- drawn-once pictures ---------- */
 const cache={};
 function sprite(key,size,draw){if(cache[key])return cache[key];const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.translate(size/2,size/2);x.lineJoin=x.lineCap='round';draw(x,size/2);return cache[key]=c}
@@ -169,7 +169,7 @@ function setPlace(i){placeNow=i;P=PLACE[i%PLACE.length];const s=240,c=document.c
  if(P.n==='check'){x.globalAlpha=.55;x.fillRect(0,0,s/2,s);x.fillRect(0,0,s,s/2)}else if(P.n==='dots'){for(const[a,b]of[[60,60],[180,180]])circ(x,a,b,26,P.b)}else if(P.n==='rays'){x.fillRect(0,0,s/2,s)}else if(P.n==='rainbow'){['#ffdbe4','#ffeacb','#fff8cf','#dcf7df','#d8f0ff','#eadfff'].forEach((q,k)=>{x.fillStyle=q;x.fillRect(0,k*40,s,40)})}else for(const[a,b,r]of[[50,60,15],[170,40,8],[120,150,11],[210,200,15],[40,205,7]]){starPath(x,a,b,r);x.fill()}
  tile=ctx.createPattern(c,'repeat');if(ART.floor&&i%PLACE.length===0){tile=ctx.createPattern(ART.floor,'repeat');tile.setTransform(new DOMMatrix().scale(FLOOR/ART.floor.width))}deco=[];for(let k=0;k<150;k++){const a=R(6.28),d=R(W*1.02,W*2.1);const X=Math.cos(a)*d*1.2,Y=Math.sin(a)*d*1.2;if(Math.abs(X)>W+50||Math.abs(Y)>W+50)deco.push([X,Y,R(10,22),pick(P.dot)])}}
 const cv=$('c'),ctx=cv.getContext('2d');let VW=1,VH=1,DPR=1;
-function size(){VW=innerWidth;VH=innerHeight;DPR=Math.min(devicePixelRatio||1,2);cv.width=VW*DPR;cv.height=VH*DPR}addEventListener('resize',size);size();
+function size(){VW=innerWidth;VH=innerHeight;DPR=Math.min(devicePixelRatio||1,2);cv.width=VW*DPR;cv.height=VH*DPR;viewDirty=true}addEventListener('resize',size);size();
 
 /* ---------- snakes ---------- */
 const prog=()=>mode==='play'||mode==='over'?clamp((stage+clamp(me.val/bosses[Math.min(stage,2)],0,1))/3,0,1):.4;
@@ -270,7 +270,7 @@ function eatBoss(){const b=boss;cam.sh=1;hold=.18;me.mouth=1;me.bulge=0;sfx.gulp
  stage++;boss=null;if(stage<3){full=0;step=0;nextGoal()}pay(10*stage,me.x,me.y-60);if(stage===3){chat('All three bosses! Hooray!');left=Math.min(left,2.6);power.rainbow=3;bar();return}left=Math.min(left+15,125);me.safe=2.5;chat('Gulp! You ate the boss!');later(()=>{if(mode==='play'&&!boss&&stage<3){addBoss();later(()=>mode==='play'&&stage<3&&boss&&guideSay(S.help>=3),900)}},1300);bar()}
 function unspill(){S.coins+=spill;spill=0}
 function finish(){clearSteering();unspill();mode='over';const won=stage===3;S.sk=clamp(S.sk+(won?(bad<4?2:bad<9?1:0):stage===0?-1.500:bad>9?-.5:0),-3,12);pay(5+Math.floor(eaten/2));if(best>S.best)S.best=best;save();tre=null;$('treat').hidden=true;$('ostars').innerHTML=[0,1,2].map(i=>i<stage?'★':'<i>★</i>').join('');$('ot').textContent=won?'You ate all three!':'You grew to '+fmt(best)+'!';$('ov').innerHTML='<span class="coin"></span>+'+got;$('over').hidden=false;if(!won){sfx.good();chat(stage?'Great gobbling!':'Look how big you grew!')}}
-function home(){clearSteering();hush();unspill();queue=[];mode='home';for(const q of['over','shop','hud'])$(q).hidden=true;$('home').hidden=false;tre=null;save();bank();me=new Snake(0,0,20,S.use.skin,{hat:S.use.hat,me:1});me.r=40;goods=[];parts=[];setPlace(Math.floor(S.round/2));crumbs=[];for(let i=0;i<46;i++)crumb(R(-900,900),R(-700,700));foes=[];boss=null}
+function home(){viewDirty=true;clearSteering();hush();unspill();queue=[];mode='home';for(const q of['over','shop','hud'])$(q).hidden=true;$('home').hidden=false;tre=null;save();bank();me=new Snake(0,0,20,S.use.skin,{hat:S.use.hat,me:1});me.r=40;goods=[];parts=[];setPlace(Math.floor(S.round/2));crumbs=[];for(let i=0;i<46;i++)crumb(R(-900,900),R(-700,700));foes=[];boss=null}
 
 /* ---------- golden cards: small, skippable puzzles. Right bites pay with growth and rainbow power ---------- */
 const lev=()=>clamp(S.grade+Math.trunc(S.off/3),1,6);
@@ -361,7 +361,9 @@ function draw(){const x=ctx;x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle=P.out;x.
  if(guide>0&&!finger){const a=now*1.6,px=VW/2+Math.cos(a)*120,py=VH/2+110+Math.sin(a*2)*40;circ(x,px,py,34,'#ffffffb0');x.strokeStyle='#e8368f';x.lineWidth=6;x.beginPath();x.arc(px,py,34,0,7);x.stroke();circ(x,px,py,16,'#e8368f')}
  {const hx=(me.x-cam.x)*cam.z+VW/2,hy=(me.y-cam.y)*cam.z+VH/2,to=side?hx<VW*.45&&hy<460:hx<VW*.32&&hy<400;if(to!==side){side=to;$('stack').classList.toggle('rt',side)}}
  const s=Math.max(0,Math.ceil(left)),tt=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if($('time').textContent!==tt){$('time').textContent=tt;$('time').style.color=s<=10?'#d61f4e':'';if(s<=5&&s>0&&stage<3)tone(660,.08,'square',.03)}}
-let last=0;function frame(t){requestAnimationFrame(frame);const dt=clamp((t-last)/1000,0,.05);last=t;const stop=!$('adult').hidden||!$('bye').hidden||!$('grade').hidden;if(!stop)update(dt);draw()}
+let last=0,wasPaused=false;function frame(t){requestAnimationFrame(frame);const dt=clamp((t-last)/1000,0,.05);last=t;const stop=!$('adult').hidden||!$('bye').hidden||!$('grade').hidden;
+ // Keep the paused canvas until a resize, setting or loaded image needs a fresh picture.
+ if(stop&&wasPaused&&!viewDirty)return;wasPaused=stop;viewDirty=false;if(!stop)update(dt);draw()}
 
 /* ---------- touch and keys ---------- */
 const touches=new Map(),canSteer=()=>mode==='play'&&!timeUp&&$('adult').hidden&&$('grade').hidden&&!document.hidden;
@@ -405,7 +407,7 @@ $('gback').onclick=()=>{$('gr').hidden=false;$('gok').hidden=true};$('ggo').oncl
 function openGate(){hush();clearSteering();const a=12+Math.floor(R(7)),b=6+Math.floor(R(4));gate=a*b;$('sum').textContent=a+' × '+b+' = ?';$('ans').value='';$('ask').hidden=false;$('opts').hidden=true;$('wrong').textContent='';$('adult').hidden=false}
 all('.grown',b=>b.onclick=openGate);$('ca').onclick=$('ca2').onclick=()=>$('adult').hidden=true;
 $('askform').onsubmit=e=>{e.preventDefault();if(+$('ans').value===gate){$('ask').hidden=true;$('opts').hidden=false;marks()}else $('wrong').textContent='Not quite. Try again.'};
-function marks(){checkTime();const on=(q,f)=>all('#opts '+q,b=>b.setAttribute('aria-pressed',f(b.dataset)));on('[data-m]',d=>+d.m===T.lim);on('[data-g]',d=>+d.g===S.grade);on('[data-u]',d=>!!+d.u===(S.music!==false));on('[data-t]',d=>!!+d.t===S.treats);on('[data-s]',d=>+d.s===(S.sk<1?-2:S.sk<5?2:6));$('sn').textContent='Now: '+(S.sk<1?'calm.':S.sk<5?'about usual.':S.sk<9?'quick.':'very quick.');
+function marks(){viewDirty=true;checkTime();const on=(q,f)=>all('#opts '+q,b=>b.setAttribute('aria-pressed',f(b.dataset)));on('[data-m]',d=>+d.m===T.lim);on('[data-g]',d=>+d.g===S.grade);on('[data-u]',d=>!!+d.u===(S.music!==false));on('[data-t]',d=>!!+d.t===S.treats);on('[data-s]',d=>+d.s===(S.sk<1?-2:S.sk<5?2:6));$('sn').textContent='Now: '+(S.sk<1?'calm.':S.sk<5?'about usual.':S.sk<9?'quick.':'very quick.');
  const h=$('how');h.textContent='';const row=(a,b)=>{const d=document.createElement('div'),s=document.createElement('b');d.textContent=a;s.textContent=b;d.append(s);h.append(d)};if(!S.grade){row('No rounds played yet','');return}const o=lev()-S.grade;row('Numbers',GN[S.grade]+', up to '+fmt(G[S.grade].B[2][2]));row('Golden cards',GN[lev()]+(o>0?' (moved up)':o<0?' (moved down)':''));if(S.cmp[0])row('Snake bites with a number that fitted',S.cmp[1]+' of '+S.cmp[0]);for(const k in S.stat)row(KIND[k],S.stat[k][1]+' of '+S.stat[k][0]+' right first time');row('Rounds played',S.round)}
 all('#opts [data-m]',b=>b.onclick=()=>{T.lim=+b.dataset.m;T.used=0;store.set('playtime',T);marks()});all('#opts [data-u]',b=>b.onclick=()=>{S.music=!!+b.dataset.u;save();tune();marks()});all('#opts [data-t]',b=>b.onclick=()=>{S.treats=!!+b.dataset.t;save();marks()});all('#opts [data-s]',b=>b.onclick=()=>{S.sk=+b.dataset.s;save();marks()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearSteering();S.coins+=spill;save();S.coins-=spill}});addEventListener('pagehide',()=>{clearSteering();const n=spill;S.coins+=n;save();S.coins-=n});
