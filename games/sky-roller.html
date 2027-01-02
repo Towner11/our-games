@@ -70,10 +70,13 @@ button[aria-pressed=true]{background:#ffc928;color:#17325c;box-shadow:0 5px 0 #d
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const $=i=>document.getElementById(i);
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-let T=store.get('playtime',{lim:0,day:dayKey(),used:0}),timeUp=false,gate=0,viewDirty=true;
+let T=store.get('playtime',{lim:0,day:dayKey(),used:0}),timeUp=false,gate=0,viewDirty=true,timePending=false;
+// Save only unsaved timer changes so a later pagehide cannot overwrite a newer count.
+function savePlayTime(){if(timePending){store.set('playtime',T);timePending=false}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)savePlayTime()});addEventListener('pagehide',savePlayTime);
 function timerText(){const m=Math.max(0,Math.ceil((T.lim*60-T.used)/60));$('left').textContent=T.lim?m+' min left today':'No time limit set'}
-function checkTime(){if(T.day!==dayKey()){T.day=dayKey();T.used=0}const was=timeUp;timeUp=T.lim>0&&T.used>=T.lim*60;if(timeUp&&!was){clearSteering();say('All done for today. Great playing!')}if(timeUp!==was)tune();$('bye').hidden=!timeUp;timerText()}
-setInterval(()=>{if(document.hidden||timeUp&&T.day===dayKey())return;T.used++;if(T.used%5===0)store.set('playtime',T);checkTime()},1000);
+function checkTime(){if(T.day!==dayKey()){T.day=dayKey();T.used=0;timePending=true}const was=timeUp;timeUp=T.lim>0&&T.used>=T.lim*60;if(timeUp&&!was){clearSteering();say('All done for today. Great playing!')}if(timeUp!==was)tune();$('bye').hidden=!timeUp;timerText()}
+setInterval(()=>{if(document.hidden||timeUp&&T.day===dayKey())return;T.used++;timePending=true;if(T.used%5===0)savePlayTime();checkTime()},1000);
 function openGate(){clearSteering();const a=12+Math.floor(Math.random()*7),b=6+Math.floor(Math.random()*4);gate=a*b;$('sum').textContent=a+' × '+b+' = ?';$('ans').value='';$('ask').hidden=false;$('opts').hidden=true;$('wrong').textContent='';$('adult').hidden=false}
 document.querySelectorAll('.grown').forEach(b=>b.onclick=openGate);
 $('askform').onsubmit=e=>{e.preventDefault();if(+$('ans').value===gate){$('ask').hidden=true;$('opts').hidden=false;marks()}else $('wrong').textContent='Not quite. Try again.'};
@@ -83,7 +86,7 @@ function marks(){viewDirty=true;tdSay();document.querySelectorAll('#opts [data-b
   if(S.moved){const d=new Date(S.moved[0]),days=Math.round((new Date().setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5);add('div',(S.moved[1]>0?'Moved up ':'Moved to an easier level ')+(days<1?'today':days<2?'yesterday':days<7?'on '+d.toLocaleDateString(undefined,{weekday:'long'}):'on '+d.toLocaleDateString(undefined,{month:'long',day:'numeric'})))}
   if(S.lock)add('div','Staying where you set it');else if(S.place)add('div','Still finding the right level')}
  let any=0;for(let k=1;k<=MAXM;k++){const st=S.stat[k];if(st?.[0]){if(!any)add('b','So far');any=1;add('div',SKILL[k],st[1]+' of '+st[0])}}}
-document.querySelectorAll('#opts [data-m]').forEach(b=>b.onclick=()=>{T.lim=+b.dataset.m;T.used=0;store.set('playtime',T);marks();checkTime()});
+document.querySelectorAll('#opts [data-m]').forEach(b=>b.onclick=()=>{T.lim=+b.dataset.m;T.used=0;timePending=true;savePlayTime();marks();checkTime()});
 document.querySelectorAll('#opts [data-k]').forEach(b=>b.onclick=()=>{{const g=+b.dataset.k;if(g&&g===S.grade&&S.math)return;S.math=GL[g];if(g){S.grade=g;S.td=GTD[g];tdSay()}}S.pf=0;S.fresh=false;S.sub=0;S.run=0;S.hist=[];S.ease=0;S.place=true;delete S.moved;save();marks();if(mode==='home')home()});
 document.querySelectorAll('#opts [data-u]').forEach(b=>b.onclick=()=>{S.music=!!+b.dataset.u;save();marks();tune();tone(500)});
 document.querySelectorAll('#opts [data-b]').forEach(b=>b.onclick=()=>{S.bumpers=!!+b.dataset.b;save();marks();if(bwall)bwall.visible=bumpOn()});
